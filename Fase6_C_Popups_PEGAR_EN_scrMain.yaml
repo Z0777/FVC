@@ -1,0 +1,1128 @@
+- cntPopOvr:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Fill: |-
+        =RGBA(17, 24, 39, 0.45)
+      Height: =Parent.Height
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      Visible: |-
+        =varPop = "OVR"
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - btnPopOvrFondo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: |-
+              =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.Solid
+            BorderThickness: =0
+            Color: =ColorValue(nfCol.Ink)
+            DisabledColor: |-
+              =RGBA(148, 163, 184, 1)
+            DisabledFill: |-
+              =RGBA(229, 231, 235, 1)
+            Fill: |-
+              =RGBA(0, 0, 0, 0)
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =Parent.Height
+            HoverColor: =ColorValue(nfCol.Ink)
+            HoverFill: |-
+              =RGBA(0, 0, 0, 0)
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            OnSelect: |-
+              =Set(varPop, "")
+            PressedColor: =ColorValue(nfCol.Ink)
+            PressedFill: |-
+              =RGBA(0, 0, 0, 0)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            TabIndex: |-
+              =-1
+            Text: |-
+              =""
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - cntPopOvrBox:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.ExtraBold
+            Fill: |-
+              =RGBA(255, 255, 255, 1)
+            Height: |-
+              =If(nfMovil, Parent.Height, Min(Parent.Height - 24, 340))
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            PaddingBottom: =14
+            PaddingLeft: |-
+              =If(nfMovil, 10, 16)
+            PaddingRight: |-
+              =If(nfMovil, 10, 16)
+            PaddingTop: =14
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: |-
+              =If(nfMovil, Parent.Width, Min(Parent.Width - 24, 420))
+            X: =(Parent.Width - Self.Width) / 2
+            Y: |-
+              =Max(0, (Parent.Height - Self.Height) / 2)
+          Children:
+            - cntPopOvrHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =36
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblPopOvrTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        FillPortions: =1
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =36
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =13
+                        Text: |-
+                          ="Override · " & varCfgCrop
+                        VerticalAlign: =VerticalAlign.Middle
+                  - icoPopOvrX:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        Height: =36
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: |-
+                          =RGBA(0, 0, 0, 0.05)
+                        Icon: =Icon.Cancel
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varPop, "")
+                        PaddingBottom: =9
+                        PaddingLeft: =9
+                        PaddingRight: =9
+                        PaddingTop: =9
+                        Width: =36
+            - btnOvrTI:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  DisabledColor: |-
+                    =RGBA(148, 163, 184, 1)
+                  DisabledFill: |-
+                    =RGBA(229, 231, 235, 1)
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  HoverColor: =ColorValue(nfCol.Ink)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =ClearCollect(colPickItems, ForAll(Filter(colCat, Tipo = "Trial intent" && Cultivo = varCfgCrop) As t, {V: t.Valor, T: t.Valor, S: "", Hex: ""})); Clear(colPickSel); Set(varPickCtx, "CFG:ovrti"); Set(varPickTit, "Trial intent"); Set(varPickMulti, false); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, "any"); Set(varPick, true)
+                  PressedColor: =ColorValue(nfCol.Ink)
+                  PressedFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    ="Trial intent: " & Coalesce(varOvrTI, "any") & "  ▾"
+            - btnOvrSt:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  DisabledColor: |-
+                    =RGBA(148, 163, 184, 1)
+                  DisabledFill: |-
+                    =RGBA(229, 231, 235, 1)
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  HoverColor: =ColorValue(nfCol.Ink)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =ClearCollect(colPickItems, ForAll(Filter(colCfgEt, Aplica) As e, {V: e.Key, T: e.Nombre, S: e.Dias & " d", Hex: ""})); Clear(colPickSel); Set(varPickCtx, "CFG:ovrst"); Set(varPickTit, "Stage"); Set(varPickMulti, false); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, ""); Set(varPick, true)
+                  PressedColor: =ColorValue(nfCol.Ink)
+                  PressedFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    ="Stage: " & Coalesce(LookUp(nfEtapas, Key = varOvrSt).Nombre, "choose") & "  ▾"
+            - txtOvrDias:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  Default: |-
+                    =""
+                  DelayOutput: =true
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  FocusedBorderColor: =ColorValue(nfCol.G7)
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Format: =TextFormat.Number
+                  Height: =36
+                  HintText: |-
+                    ="Days from sowing"
+                  HoverBorderColor: =ColorValue(nfCol.G7)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnChange: =false
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =10
+            - spOvr:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  Height: =4
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =0
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Width: =4
+            - cntPopOvrPie:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =40
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - spOvrPie:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        Height: =4
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =4
+                  - btnOvrOk:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: |-
+                          =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =0
+                        Color: |-
+                          =RGBA(255, 255, 255, 1)
+                        DisabledColor: |-
+                          =RGBA(148, 163, 184, 1)
+                        DisabledFill: |-
+                          =RGBA(229, 231, 235, 1)
+                        Fill: =ColorValue(nfCol.G9)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        HoverColor: |-
+                          =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorValue(nfCol.G9)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =Select(btnOvrGuardar)
+                        PressedColor: |-
+                          =RGBA(255, 255, 255, 1)
+                        PressedFill: =ColorValue(nfCol.G9)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          ="Add"
+                        Width: =100
+- cntPopCampo:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Fill: |-
+        =RGBA(17, 24, 39, 0.45)
+      Height: =Parent.Height
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      Visible: |-
+        =varPop = "CAMPO"
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - btnPopCampoFondo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: |-
+              =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.Solid
+            BorderThickness: =0
+            Color: =ColorValue(nfCol.Ink)
+            DisabledColor: |-
+              =RGBA(148, 163, 184, 1)
+            DisabledFill: |-
+              =RGBA(229, 231, 235, 1)
+            Fill: |-
+              =RGBA(0, 0, 0, 0)
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =Parent.Height
+            HoverColor: =ColorValue(nfCol.Ink)
+            HoverFill: |-
+              =RGBA(0, 0, 0, 0)
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            OnSelect: |-
+              =Set(varPop, "")
+            PressedColor: =ColorValue(nfCol.Ink)
+            PressedFill: |-
+              =RGBA(0, 0, 0, 0)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            TabIndex: |-
+              =-1
+            Text: |-
+              =""
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - cntPopCampoBox:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.ExtraBold
+            Fill: |-
+              =RGBA(255, 255, 255, 1)
+            Height: |-
+              =If(nfMovil, Parent.Height, Min(Parent.Height - 24, 520))
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            PaddingBottom: =14
+            PaddingLeft: |-
+              =If(nfMovil, 10, 16)
+            PaddingRight: |-
+              =If(nfMovil, 10, 16)
+            PaddingTop: =14
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: |-
+              =If(nfMovil, Parent.Width, Min(Parent.Width - 24, 560))
+            X: =(Parent.Width - Self.Width) / 2
+            Y: |-
+              =Max(0, (Parent.Height - Self.Height) / 2)
+          Children:
+            - cntPopCampoHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =36
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblPopCampoTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        FillPortions: =1
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =36
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =13
+                        Text: |-
+                          ="New column (CFG_CAMPOS)"
+                        VerticalAlign: =VerticalAlign.Middle
+                  - icoPopCampoX:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        Height: =36
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: |-
+                          =RGBA(0, 0, 0, 0.05)
+                        Icon: =Icon.Cancel
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varPop, "")
+                        PaddingBottom: =9
+                        PaddingLeft: =9
+                        PaddingRight: =9
+                        PaddingTop: =9
+                        Width: =36
+            - txtCampoEt:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  Default: |-
+                    =""
+                  DelayOutput: =true
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  FocusedBorderColor: =ColorValue(nfCol.G7)
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Height: =36
+                  HintText: |-
+                    ="Label"
+                  HoverBorderColor: =ColorValue(nfCol.G7)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnChange: =false
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =10
+            - lblCampoTipo:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.G9)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =18
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =8
+                  Text: |-
+                    ="TYPE"
+            - galCampoTipo:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =0
+                  Height: |-
+                    =If(nfMovil, 3, 1) * 34
+                  Items: |-
+                    =Table({V: "Text"}, {V: "Multiline text"}, {V: "Number"}, {V: "Date"}, {V: "Yes/No"})
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =34
+                  WrapCount: |-
+                    =If(nfMovil, 2, 5)
+                Children:
+                  - btnCampoTipo:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: |-
+                          =If(varCampoTipo = ThisItem.V, ColorValue(nfCol.G7), ColorValue(nfCol.Line2))
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: |-
+                          =If(varCampoTipo = ThisItem.V, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                        DisabledColor: |-
+                          =RGBA(148, 163, 184, 1)
+                        DisabledFill: |-
+                          =RGBA(229, 231, 235, 1)
+                        Fill: |-
+                          =If(varCampoTipo = ThisItem.V, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight - 4
+                        HoverColor: |-
+                          =If(varCampoTipo = ThisItem.V, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                        HoverFill: |-
+                          =If(varCampoTipo = ThisItem.V, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varCampoTipo, ThisItem.V)
+                        PressedColor: |-
+                          =If(varCampoTipo = ThisItem.V, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                        PressedFill: |-
+                          =If(varCampoTipo = ThisItem.V, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =8
+                        Text: =ThisItem.V
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =2
+            - lblCampoSec:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.G9)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =18
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =8
+                  Text: |-
+                    ="SECTION"
+            - galCampoSec:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =0
+                  Height: |-
+                    =If(nfMovil, 3, 2) * 34
+                  Items: |-
+                    =Table({V: "Identification"}, {V: "Initial planning"}, {V: "Production & count"}, {V: "Traceability"}, {V: "Lab samples"}, {V: "Tracking"})
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =34
+                  WrapCount: |-
+                    =If(nfMovil, 2, 3)
+                Children:
+                  - btnCampoSec:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: |-
+                          =If(varCampoSec = ThisItem.V, ColorValue(nfCol.G7), ColorValue(nfCol.Line2))
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: |-
+                          =If(varCampoSec = ThisItem.V, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                        DisabledColor: |-
+                          =RGBA(148, 163, 184, 1)
+                        DisabledFill: |-
+                          =RGBA(229, 231, 235, 1)
+                        Fill: |-
+                          =If(varCampoSec = ThisItem.V, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight - 4
+                        HoverColor: |-
+                          =If(varCampoSec = ThisItem.V, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                        HoverFill: |-
+                          =If(varCampoSec = ThisItem.V, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varCampoSec, ThisItem.V)
+                        PressedColor: |-
+                          =If(varCampoSec = ThisItem.V, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                        PressedFill: |-
+                          =If(varCampoSec = ThisItem.V, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =8
+                        Text: =ThisItem.V
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =2
+            - btnCampoCrops:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  DisabledColor: |-
+                    =RGBA(148, 163, 184, 1)
+                  DisabledFill: |-
+                    =RGBA(229, 231, 235, 1)
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  HoverColor: =ColorValue(nfCol.Ink)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =ClearCollect(colPickItems, ForAll(colCrops As c, {V: c.Cultivo, T: c.Cultivo, S: c.Familia, Hex: c.Hex})); Clear(colPickSel); Set(varPickCtx, "CFG:campocrops"); Set(varPickTit, "Crops"); Set(varPickMulti, true); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, "All crops"); Set(varPick, true)
+                  PressedColor: =ColorValue(nfCol.Ink)
+                  PressedFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    ="Applies to crops: " & Coalesce(varCampoCrops, "all crops") & "  ▾"
+            - lblCampoNota:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.Muted)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Height: =30
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =8
+                  Text: |-
+                    ="The values go to DATASUMMARY1.CamposExtra, so no SharePoint column has to be created."
+                  Wrap: =true
+            - spCampo:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  Height: =4
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =0
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Width: =4
+            - cntPopCampoPie:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =40
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - spCampoPie:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        Height: =4
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =4
+                  - btnCampoOk:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: |-
+                          =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =0
+                        Color: |-
+                          =RGBA(255, 255, 255, 1)
+                        DisabledColor: |-
+                          =RGBA(148, 163, 184, 1)
+                        DisabledFill: |-
+                          =RGBA(229, 231, 235, 1)
+                        Fill: =ColorValue(nfCol.G9)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        HoverColor: |-
+                          =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorValue(nfCol.G9)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =Select(btnCampoGuardar)
+                        PressedColor: |-
+                          =RGBA(255, 255, 255, 1)
+                        PressedFill: =ColorValue(nfCol.G9)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          ="Create"
+                        Width: =110
+- cntPopMail:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Fill: |-
+        =RGBA(17, 24, 39, 0.45)
+      Height: =Parent.Height
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      Visible: |-
+        =varPop = "MAIL"
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - btnPopMailFondo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: |-
+              =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.Solid
+            BorderThickness: =0
+            Color: =ColorValue(nfCol.Ink)
+            DisabledColor: |-
+              =RGBA(148, 163, 184, 1)
+            DisabledFill: |-
+              =RGBA(229, 231, 235, 1)
+            Fill: |-
+              =RGBA(0, 0, 0, 0)
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =Parent.Height
+            HoverColor: =ColorValue(nfCol.Ink)
+            HoverFill: |-
+              =RGBA(0, 0, 0, 0)
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            OnSelect: |-
+              =Set(varPop, "")
+            PressedColor: =ColorValue(nfCol.Ink)
+            PressedFill: |-
+              =RGBA(0, 0, 0, 0)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            TabIndex: |-
+              =-1
+            Text: |-
+              =""
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - cntPopMailBox:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.ExtraBold
+            Fill: |-
+              =RGBA(255, 255, 255, 1)
+            Height: |-
+              =If(nfMovil, Parent.Height, Min(Parent.Height - 24, 560))
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            PaddingBottom: =14
+            PaddingLeft: |-
+              =If(nfMovil, 10, 16)
+            PaddingRight: |-
+              =If(nfMovil, 10, 16)
+            PaddingTop: =14
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: |-
+              =If(nfMovil, Parent.Width, Min(Parent.Width - 24, 620))
+            X: =(Parent.Width - Self.Width) / 2
+            Y: |-
+              =Max(0, (Parent.Height - Self.Height) / 2)
+          Children:
+            - cntPopMailHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =36
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblPopMailTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        FillPortions: =1
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =36
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =13
+                        Text: |-
+                          =If(varMailId = 0, "New email group", "Email group")
+                        VerticalAlign: =VerticalAlign.Middle
+                  - icoPopMailX:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        Height: =36
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: |-
+                          =RGBA(0, 0, 0, 0.05)
+                        Icon: =Icon.Cancel
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varPop, "")
+                        PaddingBottom: =9
+                        PaddingLeft: =9
+                        PaddingRight: =9
+                        PaddingTop: =9
+                        Width: =36
+            - txtMailGrupo:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  Default: =varMailG
+                  DelayOutput: =true
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  FocusedBorderColor: =ColorValue(nfCol.G7)
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Height: =36
+                  HintText: |-
+                    ="Group name"
+                  HoverBorderColor: =ColorValue(nfCol.G7)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnChange: =false
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =10
+            - btnMailCrops:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  DisabledColor: |-
+                    =RGBA(148, 163, 184, 1)
+                  DisabledFill: |-
+                    =RGBA(229, 231, 235, 1)
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  HoverColor: =ColorValue(nfCol.Ink)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =ClearCollect(colPickItems, ForAll(colCrops As c, {V: c.Cultivo, T: c.Cultivo, S: c.Familia, Hex: c.Hex})); ClearCollect(colPickSel, ForAll(Filter(Split(varMailCrops, ";"), !IsBlank(Value)) As x, {V: x.Value})); Set(varPickCtx, "CFG:mailcrops"); Set(varPickTit, "Crops"); Set(varPickMulti, true); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, "All crops"); Set(varPick, true)
+                  PressedColor: =ColorValue(nfCol.Ink)
+                  PressedFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    ="Crops: " & Coalesce(varMailCrops, "all crops") & "  ▾"
+            - btnMailActs:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  DisabledColor: |-
+                    =RGBA(148, 163, 184, 1)
+                  DisabledFill: |-
+                    =RGBA(229, 231, 235, 1)
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  HoverColor: =ColorValue(nfCol.Ink)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =ClearCollect(colPickItems, ForAll(nfActs As a, {V: a.K, T: a.N, S: a.K, Hex: ""})); ClearCollect(colPickSel, ForAll(Filter(Split(varMailActs, ";"), !IsBlank(Value)) As x, {V: x.Value})); Set(varPickCtx, "CFG:mailacts"); Set(varPickTit, "Actividad"); Set(varPickMulti, true); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, ""); Set(varPick, true)
+                  PressedColor: =ColorValue(nfCol.Ink)
+                  PressedFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    ="Actividad: " & Coalesce(varMailActs, "choose") & "  ▾"
+            - lblMailParaT:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.G9)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =18
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =8
+                  Text: |-
+                    ="TO (separate with ;)"
+            - txtMailPara:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  Default: =varMailPara
+                  DelayOutput: =true
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  FocusedBorderColor: =ColorValue(nfCol.G7)
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Height: =60
+                  HintText: |-
+                    =""
+                  HoverBorderColor: =ColorValue(nfCol.G7)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Mode: =TextMode.MultiLine
+                  OnChange: =false
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =10
+            - lblMailCCT:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.G9)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =18
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =8
+                  Text: |-
+                    ="CC (separate with ;)"
+            - txtMailCC:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  Default: =varMailCC
+                  DelayOutput: =true
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  FocusedBorderColor: =ColorValue(nfCol.G7)
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Height: =60
+                  HintText: |-
+                    =""
+                  HoverBorderColor: =ColorValue(nfCol.G7)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Mode: =TextMode.MultiLine
+                  OnChange: =false
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =10
+            - spMail:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  Height: =4
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =0
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Width: =4
+            - cntPopMailPie:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =40
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - spMailPie:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        Height: =4
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =4
+                  - btnMailOk:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: |-
+                          =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =0
+                        Color: |-
+                          =RGBA(255, 255, 255, 1)
+                        DisabledColor: |-
+                          =RGBA(148, 163, 184, 1)
+                        DisabledFill: |-
+                          =RGBA(229, 231, 235, 1)
+                        Fill: =ColorValue(nfCol.G9)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        HoverColor: |-
+                          =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorValue(nfCol.G9)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =Select(btnMailGuardar)
+                        PressedColor: |-
+                          =RGBA(255, 255, 255, 1)
+                        PressedFill: =ColorValue(nfCol.G9)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          ="Save"
+                        Width: =110

@@ -1,0 +1,527 @@
+[
+ {
+  "lista": "CFG_ETAPAS",
+  "descripcion": "Pipeline · stages per crop: applies + days from sowing (+ override by Trial intent)",
+  "soloSiExiste": false,
+  "campos": [
+   {
+    "nombre": "Cultivo",
+    "titulo": "Cultivo",
+    "xml": "<Field Type='Text' Name='Cultivo' StaticName='Cultivo' DisplayName='Cultivo' Indexed='TRUE' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Etapa",
+    "titulo": "Etapa",
+    "xml": "<Field Type='Text' Name='Etapa' StaticName='Etapa' DisplayName='Etapa' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Aplica",
+    "titulo": "Aplica",
+    "xml": "<Field Type='Boolean' Name='Aplica' StaticName='Aplica' DisplayName='Aplica'><Default>1</Default></Field>"
+   },
+   {
+    "nombre": "Dias",
+    "titulo": "Dias",
+    "xml": "<Field Type='Number' Name='Dias' StaticName='Dias' DisplayName='Dias' Decimals='2'/>"
+   },
+   {
+    "nombre": "TrialIntent",
+    "titulo": "TrialIntent",
+    "xml": "<Field Type='Text' Name='TrialIntent' StaticName='TrialIntent' DisplayName='TrialIntent' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Orden",
+    "titulo": "Orden",
+    "xml": "<Field Type='Number' Name='Orden' StaticName='Orden' DisplayName='Orden' Decimals='2'/>"
+   }
+  ]
+ },
+ {
+  "lista": "CFG_CATALOGOS",
+  "descripcion": "Pipeline · catalogs per crop (FTS Program, Generation, Gen>>Gen, MCT, Trial intent) and global lists (Operation type, Workflow, Family)",
+  "soloSiExiste": false,
+  "campos": [
+   {
+    "nombre": "Tipo",
+    "titulo": "Tipo",
+    "xml": "<Field Type='Text' Name='Tipo' StaticName='Tipo' DisplayName='Tipo' Indexed='TRUE' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Cultivo",
+    "titulo": "Cultivo",
+    "xml": "<Field Type='Text' Name='Cultivo' StaticName='Cultivo' DisplayName='Cultivo' Indexed='TRUE' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Workflow",
+    "titulo": "Workflow",
+    "xml": "<Field Type='Text' Name='Workflow' StaticName='Workflow' DisplayName='Workflow' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Orden",
+    "titulo": "Orden",
+    "xml": "<Field Type='Number' Name='Orden' StaticName='Orden' DisplayName='Orden' Decimals='2'/>"
+   },
+   {
+    "nombre": "Activo",
+    "titulo": "Activo",
+    "xml": "<Field Type='Boolean' Name='Activo' StaticName='Activo' DisplayName='Activo'><Default>1</Default></Field>"
+   }
+  ]
+ },
+ {
+  "lista": "CFG_COLUMNAS",
+  "descripcion": "Pipeline · Summary columns: section, type, families where they apply, default visible",
+  "soloSiExiste": false,
+  "campos": [
+   {
+    "nombre": "Clave",
+    "titulo": "Clave",
+    "xml": "<Field Type='Text' Name='Clave' StaticName='Clave' DisplayName='Clave' Indexed='TRUE' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Seccion",
+    "titulo": "Seccion",
+    "xml": "<Field Type='Text' Name='Seccion' StaticName='Seccion' DisplayName='Seccion' MaxLength='255'/>"
+   },
+   {
+    "nombre": "TipoDato",
+    "titulo": "TipoDato",
+    "xml": "<Field Type='Text' Name='TipoDato' StaticName='TipoDato' DisplayName='TipoDato' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Familias",
+    "titulo": "Familias",
+    "xml": "<Field Type='Text' Name='Familias' StaticName='Familias' DisplayName='Familias' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Orden",
+    "titulo": "Orden",
+    "xml": "<Field Type='Number' Name='Orden' StaticName='Orden' DisplayName='Orden' Decimals='2'/>"
+   },
+   {
+    "nombre": "PorDefecto",
+    "titulo": "PorDefecto",
+    "xml": "<Field Type='Boolean' Name='PorDefecto' StaticName='PorDefecto' DisplayName='PorDefecto'><Default>0</Default></Field>"
+   },
+   {
+    "nombre": "Calculada",
+    "titulo": "Calculada",
+    "xml": "<Field Type='Boolean' Name='Calculada' StaticName='Calculada' DisplayName='Calculada'><Default>0</Default></Field>"
+   },
+   {
+    "nombre": "Protegida",
+    "titulo": "Protegida",
+    "xml": "<Field Type='Boolean' Name='Protegida' StaticName='Protegida' DisplayName='Protegida'><Default>0</Default></Field>"
+   }
+  ]
+ },
+ {
+  "lista": "CFG_CAMPOS",
+  "descripcion": "Pipeline · custom fields per crop (values in DATASUMMARY1.CamposExtra)",
+  "soloSiExiste": false,
+  "campos": [
+   {
+    "nombre": "Clave",
+    "titulo": "Clave",
+    "xml": "<Field Type='Text' Name='Clave' StaticName='Clave' DisplayName='Clave' Indexed='TRUE' MaxLength='255'/>"
+   },
+   {
+    "nombre": "TipoCampo",
+    "titulo": "TipoCampo",
+    "xml": "<Field Type='Text' Name='TipoCampo' StaticName='TipoCampo' DisplayName='TipoCampo' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Seccion",
+    "titulo": "Seccion",
+    "xml": "<Field Type='Text' Name='Seccion' StaticName='Seccion' DisplayName='Seccion' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Cultivos",
+    "titulo": "Cultivos",
+    "xml": "<Field Type='Note' Name='Cultivos' StaticName='Cultivos' DisplayName='Cultivos' NumLines='6' RichText='FALSE' UnlimitedLengthInDocumentLibrary='FALSE'/>"
+   },
+   {
+    "nombre": "Opciones",
+    "titulo": "Opciones",
+    "xml": "<Field Type='Note' Name='Opciones' StaticName='Opciones' DisplayName='Opciones' NumLines='6' RichText='FALSE' UnlimitedLengthInDocumentLibrary='FALSE'/>"
+   },
+   {
+    "nombre": "Orden",
+    "titulo": "Orden",
+    "xml": "<Field Type='Number' Name='Orden' StaticName='Orden' DisplayName='Orden' Decimals='2'/>"
+   },
+   {
+    "nombre": "Activo",
+    "titulo": "Activo",
+    "xml": "<Field Type='Boolean' Name='Activo' StaticName='Activo' DisplayName='Activo'><Default>1</Default></Field>"
+   }
+  ]
+ },
+ {
+  "lista": "CFG_CORREOS",
+  "descripcion": "Pipeline · email groups for New request (Actividad + crops → To / CC)",
+  "soloSiExiste": false,
+  "campos": [
+   {
+    "nombre": "Cultivos",
+    "titulo": "Cultivos",
+    "xml": "<Field Type='Note' Name='Cultivos' StaticName='Cultivos' DisplayName='Cultivos' NumLines='6' RichText='FALSE' UnlimitedLengthInDocumentLibrary='FALSE'/>"
+   },
+   {
+    "nombre": "Actividades",
+    "titulo": "Actividades",
+    "xml": "<Field Type='Note' Name='Actividades' StaticName='Actividades' DisplayName='Actividades' NumLines='6' RichText='FALSE' UnlimitedLengthInDocumentLibrary='FALSE'/>"
+   },
+   {
+    "nombre": "Para",
+    "titulo": "Para",
+    "xml": "<Field Type='Note' Name='Para' StaticName='Para' DisplayName='Para' NumLines='6' RichText='FALSE' UnlimitedLengthInDocumentLibrary='FALSE'/>"
+   },
+   {
+    "nombre": "CC",
+    "titulo": "CC",
+    "xml": "<Field Type='Note' Name='CC' StaticName='CC' DisplayName='CC' NumLines='6' RichText='FALSE' UnlimitedLengthInDocumentLibrary='FALSE'/>"
+   },
+   {
+    "nombre": "Activo",
+    "titulo": "Activo",
+    "xml": "<Field Type='Boolean' Name='Activo' StaticName='Activo' DisplayName='Activo'><Default>1</Default></Field>"
+   }
+  ]
+ },
+ {
+  "lista": "LOG_CARGA",
+  "descripcion": "Pipeline · log of every Excel load (row, column, value, action)",
+  "soloSiExiste": false,
+  "campos": [
+   {
+    "nombre": "Archivo",
+    "titulo": "Archivo",
+    "xml": "<Field Type='Text' Name='Archivo' StaticName='Archivo' DisplayName='Archivo' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Destino",
+    "titulo": "Destino",
+    "xml": "<Field Type='Text' Name='Destino' StaticName='Destino' DisplayName='Destino' Indexed='TRUE' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Fila",
+    "titulo": "Fila",
+    "xml": "<Field Type='Number' Name='Fila' StaticName='Fila' DisplayName='Fila' Decimals='2'/>"
+   },
+   {
+    "nombre": "Columna",
+    "titulo": "Columna",
+    "xml": "<Field Type='Text' Name='Columna' StaticName='Columna' DisplayName='Columna' MaxLength='255'/>"
+   },
+   {
+    "nombre": "ValorExcel",
+    "titulo": "ValorExcel",
+    "xml": "<Field Type='Note' Name='ValorExcel' StaticName='ValorExcel' DisplayName='ValorExcel' NumLines='6' RichText='FALSE' UnlimitedLengthInDocumentLibrary='FALSE'/>"
+   },
+   {
+    "nombre": "Accion",
+    "titulo": "Accion",
+    "xml": "<Field Type='Text' Name='Accion' StaticName='Accion' DisplayName='Accion' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Nivel",
+    "titulo": "Nivel",
+    "xml": "<Field Type='Text' Name='Nivel' StaticName='Nivel' DisplayName='Nivel' MaxLength='255'/>"
+   },
+   {
+    "nombre": "FechaCarga",
+    "titulo": "FechaCarga",
+    "xml": "<Field Type='DateTime' Name='FechaCarga' StaticName='FechaCarga' DisplayName='FechaCarga' Indexed='TRUE' Format='DateTime'/>"
+   },
+   {
+    "nombre": "Usuario",
+    "titulo": "Usuario",
+    "xml": "<Field Type='Text' Name='Usuario' StaticName='Usuario' DisplayName='Usuario' MaxLength='255'/>"
+   }
+  ]
+ },
+ {
+  "lista": "DATASUMMARY1",
+  "descripcion": "",
+  "soloSiExiste": true,
+  "campos": [
+   {
+    "nombre": "Key",
+    "titulo": "Key Set",
+    "xml": "<Field Type='Text' Name='Key' StaticName='Key' DisplayName='Key Set' Indexed='TRUE' MaxLength='255'/>"
+   },
+   {
+    "nombre": "SyncHash",
+    "titulo": "SyncHash",
+    "xml": "<Field Type='Text' Name='SyncHash' StaticName='SyncHash' DisplayName='SyncHash' MaxLength='255'/>"
+   },
+   {
+    "nombre": "EnExcel",
+    "titulo": "EnExcel",
+    "xml": "<Field Type='Boolean' Name='EnExcel' StaticName='EnExcel' DisplayName='EnExcel'><Default>1</Default></Field>"
+   },
+   {
+    "nombre": "FechaSync",
+    "titulo": "FechaSync",
+    "xml": "<Field Type='DateTime' Name='FechaSync' StaticName='FechaSync' DisplayName='FechaSync' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "CamposExtra",
+    "titulo": "CamposExtra",
+    "xml": "<Field Type='Note' Name='CamposExtra' StaticName='CamposExtra' DisplayName='CamposExtra' NumLines='6' RichText='FALSE' UnlimitedLengthInDocumentLibrary='FALSE'/>"
+   },
+   {
+    "nombre": "SowingPlan",
+    "titulo": "Planned sowing date",
+    "xml": "<Field Type='DateTime' Name='SowingPlan' StaticName='SowingPlan' DisplayName='Planned sowing date' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "StatusManual",
+    "titulo": "StatusManual",
+    "xml": "<Field Type='Boolean' Name='StatusManual' StaticName='StatusManual' DisplayName='StatusManual'><Default>0</Default></Field>"
+   },
+   {
+    "nombre": "IDOrigen",
+    "titulo": "IDOrigen",
+    "xml": "<Field Type='Number' Name='IDOrigen' StaticName='IDOrigen' DisplayName='IDOrigen' Indexed='TRUE' Decimals='2'/>"
+   },
+   {
+    "nombre": "Remarks",
+    "titulo": "Remarks",
+    "xml": "<Field Type='Note' Name='Remarks' StaticName='Remarks' DisplayName='Remarks' NumLines='6' RichText='FALSE' UnlimitedLengthInDocumentLibrary='FALSE'/>"
+   },
+   {
+    "nombre": "GermPct",
+    "titulo": "GERM %",
+    "xml": "<Field Type='Number' Name='GermPct' StaticName='GermPct' DisplayName='GERM %' Decimals='2'/>"
+   },
+   {
+    "nombre": "Attempts",
+    "titulo": "Attemps Poll Stat",
+    "xml": "<Field Type='Number' Name='Attempts' StaticName='Attempts' DisplayName='Attemps Poll Stat' Decimals='2'/>"
+   },
+   {
+    "nombre": "CompositeSampling",
+    "titulo": "Expected Composite sampling date",
+    "xml": "<Field Type='DateTime' Name='CompositeSampling' StaticName='CompositeSampling' DisplayName='Expected Composite sampling date' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "PostHarvFinish",
+    "titulo": "Post Harvesting Finish Date",
+    "xml": "<Field Type='DateTime' Name='PostHarvFinish' StaticName='PostHarvFinish' DisplayName='Post Harvesting Finish Date' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "FNSC",
+    "titulo": "Final Stand Count - FNSC",
+    "xml": "<Field Type='Number' Name='FNSC' StaticName='FNSC' DisplayName='Final Stand Count - FNSC' Decimals='2'/>"
+   },
+   {
+    "nombre": "Mapped",
+    "titulo": "Mapped",
+    "xml": "<Field Type='Choice' Name='Mapped' StaticName='Mapped' DisplayName='Mapped'><CHOICES><CHOICE>Yes</CHOICE><CHOICE>No</CHOICE></CHOICES></Field>"
+   },
+   {
+    "nombre": "FruitCount",
+    "titulo": "Real FRUIT COUNT",
+    "xml": "<Field Type='Number' Name='FruitCount' StaticName='FruitCount' DisplayName='Real FRUIT COUNT' Decimals='2'/>"
+   },
+   {
+    "nombre": "FRNUM",
+    "titulo": "FRNUM",
+    "xml": "<Field Type='Text' Name='FRNUM' StaticName='FRNUM' DisplayName='FRNUM' MaxLength='255'/>"
+   },
+   {
+    "nombre": "PlantsToHarvest",
+    "titulo": "# de Plantas a Cosechar",
+    "xml": "<Field Type='Number' Name='PlantsToHarvest' StaticName='PlantsToHarvest' DisplayName='# de Plantas a Cosechar' Decimals='2'/>"
+   },
+   {
+    "nombre": "AreaM2",
+    "titulo": "Area Total (Mts2)",
+    "xml": "<Field Type='Number' Name='AreaM2' StaticName='AreaM2' DisplayName='Area Total (Mts2)' Decimals='2'/>"
+   },
+   {
+    "nombre": "GrSemilla",
+    "titulo": "Gr. de Semilla",
+    "xml": "<Field Type='Number' Name='GrSemilla' StaticName='GrSemilla' DisplayName='Gr. de Semilla' Decimals='2'/>"
+   },
+   {
+    "nombre": "SourceSet",
+    "titulo": "Source set/Factura",
+    "xml": "<Field Type='Text' Name='SourceSet' StaticName='SourceSet' DisplayName='Source set/Factura' MaxLength='255'/>"
+   },
+   {
+    "nombre": "HARVINS",
+    "titulo": "HARVINS",
+    "xml": "<Field Type='Text' Name='HARVINS' StaticName='HARVINS' DisplayName='HARVINS' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Modulo",
+    "titulo": "Modulo",
+    "xml": "<Field Type='Text' Name='Modulo' StaticName='Modulo' DisplayName='Modulo' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Linea",
+    "titulo": "Linea",
+    "xml": "<Field Type='Text' Name='Linea' StaticName='Linea' DisplayName='Linea' MaxLength='255'/>"
+   },
+   {
+    "nombre": "MASSampling",
+    "titulo": "MAS Tissue Sampling Date",
+    "xml": "<Field Type='DateTime' Name='MASSampling' StaticName='MASSampling' DisplayName='MAS Tissue Sampling Date' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "MASShipment",
+    "titulo": "MAS Shipment date",
+    "xml": "<Field Type='DateTime' Name='MASShipment' StaticName='MASShipment' DisplayName='MAS Shipment date' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "MASResults",
+    "titulo": "MAS Results Available Date",
+    "xml": "<Field Type='DateTime' Name='MASResults' StaticName='MASResults' DisplayName='MAS Results Available Date' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "MASSelection",
+    "titulo": "MAS Selection Date",
+    "xml": "<Field Type='DateTime' Name='MASSelection' StaticName='MASSelection' DisplayName='MAS Selection Date' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "HandOff",
+    "titulo": "Hand Off",
+    "xml": "<Field Type='Text' Name='HandOff' StaticName='HandOff' DisplayName='Hand Off' MaxLength='255'/>"
+   },
+   {
+    "nombre": "SowingDateHO",
+    "titulo": "Sowing Date HO",
+    "xml": "<Field Type='DateTime' Name='SowingDateHO' StaticName='SowingDateHO' DisplayName='Sowing Date HO' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "GermcountPct",
+    "titulo": "Germcount %",
+    "xml": "<Field Type='Number' Name='GermcountPct' StaticName='GermcountPct' DisplayName='Germcount %' Decimals='2'/>"
+   },
+   {
+    "nombre": "PIPAA",
+    "titulo": "Muestreo PIPAA-MAGA/CPE",
+    "xml": "<Field Type='DateTime' Name='PIPAA' StaticName='PIPAA' DisplayName='Muestreo PIPAA-MAGA/CPE' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "ReciboUVG",
+    "titulo": "Recibo de resultados de Lab. UVG",
+    "xml": "<Field Type='DateTime' Name='ReciboUVG' StaticName='ReciboUVG' DisplayName='Recibo de resultados de Lab. UVG' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "EnvioToBRFV",
+    "titulo": "Envío para analisis ToBRFV a semillas",
+    "xml": "<Field Type='DateTime' Name='EnvioToBRFV' StaticName='EnvioToBRFV' DisplayName='Envío para analisis ToBRFV a semillas' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "ReciboToBRFV",
+    "titulo": "Recibo de resultados ToBRFV de Lab. UVG",
+    "xml": "<Field Type='DateTime' Name='ReciboToBRFV' StaticName='ReciboToBRFV' DisplayName='Recibo de resultados ToBRFV de Lab. UVG' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "ToBRFVResult2",
+    "titulo": "ToBRFV Result2",
+    "xml": "<Field Type='Choice' Name='ToBRFVResult2' StaticName='ToBRFVResult2' DisplayName='ToBRFV Result2'><CHOICES><CHOICE>Negative</CHOICE><CHOICE>Positive</CHOICE><CHOICE>Pending</CHOICE></CHOICES></Field>"
+   },
+   {
+    "nombre": "FPPO",
+    "titulo": "Inspección plantas madre (FPPO)",
+    "xml": "<Field Type='DateTime' Name='FPPO' StaticName='FPPO' DisplayName='Inspección plantas madre (FPPO)' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "Successes",
+    "titulo": "Successes Poll Stat",
+    "xml": "<Field Type='Number' Name='Successes' StaticName='Successes' DisplayName='Successes Poll Stat' Decimals='2'/>"
+   },
+   {
+    "nombre": "GPS",
+    "titulo": "GPS",
+    "xml": "<Field Type='Text' Name='GPS' StaticName='GPS' DisplayName='GPS' MaxLength='255'/>"
+   },
+   {
+    "nombre": "GermcountDate",
+    "titulo": "GERMCOUNT Date",
+    "xml": "<Field Type='DateTime' Name='GermcountDate' StaticName='GermcountDate' DisplayName='GERMCOUNT Date' Format='DateOnly'/>"
+   },
+   {
+    "nombre": "NurseFate",
+    "titulo": "Real NURSE FATE",
+    "xml": "<Field Type='Text' Name='NurseFate' StaticName='NurseFate' DisplayName='Real NURSE FATE' MaxLength='255'/>"
+   },
+   {
+    "nombre": "ShipTo",
+    "titulo": "Ship to",
+    "xml": "<Field Type='Text' Name='ShipTo' StaticName='ShipTo' DisplayName='Ship to' MaxLength='255'/>"
+   }
+  ]
+ },
+ {
+  "lista": "SOLICITUDESPA1",
+  "descripcion": "",
+  "soloSiExiste": true,
+  "campos": [
+   {
+    "nombre": "NoSolicitud",
+    "titulo": "NoSolicitud",
+    "xml": "<Field Type='Text' Name='NoSolicitud' StaticName='NoSolicitud' DisplayName='NoSolicitud' Indexed='TRUE' MaxLength='255'/>"
+   },
+   {
+    "nombre": "SetID",
+    "titulo": "SetID",
+    "xml": "<Field Type='Number' Name='SetID' StaticName='SetID' DisplayName='SetID' Indexed='TRUE' Decimals='2'/>"
+   }
+  ]
+ },
+ {
+  "lista": "PLN_INVERNADEROS",
+  "descripcion": "",
+  "soloSiExiste": true,
+  "campos": [
+   {
+    "nombre": "PlanPeriodos",
+    "titulo": "PlanPeriodos",
+    "xml": "<Field Type='Note' Name='PlanPeriodos' StaticName='PlanPeriodos' DisplayName='PlanPeriodos' NumLines='6' RichText='FALSE' UnlimitedLengthInDocumentLibrary='FALSE'/>"
+   },
+   {
+    "nombre": "Bloque",
+    "titulo": "Bloque",
+    "xml": "<Field Type='Text' Name='Bloque' StaticName='Bloque' DisplayName='Bloque' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Tipo",
+    "titulo": "Tipo",
+    "xml": "<Field Type='Text' Name='Tipo' StaticName='Tipo' DisplayName='Tipo' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Sitio",
+    "titulo": "Sitio",
+    "xml": "<Field Type='Text' Name='Sitio' StaticName='Sitio' DisplayName='Sitio' MaxLength='255'/>"
+   }
+  ]
+ },
+ {
+  "lista": "PLN_Parametros",
+  "descripcion": "",
+  "soloSiExiste": true,
+  "campos": [
+   {
+    "nombre": "Familia",
+    "titulo": "Familia",
+    "xml": "<Field Type='Text' Name='Familia' StaticName='Familia' DisplayName='Familia' MaxLength='255'/>"
+   },
+   {
+    "nombre": "ColorHex",
+    "titulo": "ColorHex",
+    "xml": "<Field Type='Text' Name='ColorHex' StaticName='ColorHex' DisplayName='ColorHex' MaxLength='255'/>"
+   },
+   {
+    "nombre": "Orden",
+    "titulo": "Orden",
+    "xml": "<Field Type='Number' Name='Orden' StaticName='Orden' DisplayName='Orden' Decimals='2'/>"
+   }
+  ]
+ }
+]

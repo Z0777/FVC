@@ -1,0 +1,254 @@
+- btnSumBuild:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =If(IsEmpty(colVisCols),
+            ClearCollect(colVisCols, ForAll(SortByColumns(Filter(colCfgCols, PorDefecto), "Orden", SortOrder.Ascending) As c, {K: c.Clave})));
+        ClearCollect(colVisColsF,
+            ForAll(SortByColumns(Filter(colCfgCols, Clave in colVisCols.K && (Familias = "all" || varSumFam = "" || Familias = varSumFam || (Familias = "Cucumber" && varSumFam = "Cucurbits"))), "Orden", SortOrder.Ascending) As c,
+                {K: c.Clave, Etiqueta: c.Etiqueta, Fam: c.Familias, Auto: c.Calculada, Ancho: If(c.Clave in ["SetName", "Remarks"], 190, 120)}));
+        With({rD: Coalesce(varSumWkD, varRngD), rH: Coalesce(varSumWkH, varRngH)},
+            Set(varSumUsaSt, varSumOver || !IsEmpty(colFCur) || !IsBlank(rD) || !IsBlank(rH));
+            ClearCollect(colStIDs,
+                If(varSumOver,
+                    ForAll(Filter(colEtSet, K in colFCur.K && Cur && Exp < Today()) As e, {ID: e.SetID}),
+                   !IsEmpty(colFCur) && (!IsBlank(rD) || !IsBlank(rH)),
+                    ForAll(Filter(colEtSet, K in colFCur.K && IsBlank(Real) && !IsBlank(Exp) && (IsBlank(rD) || Exp >= rD) && (IsBlank(rH) || Exp <= rH)) As e, {ID: e.SetID}),
+                   !IsEmpty(colFCur),
+                    ForAll(Filter(colSets, Cur in colFCur.K) As e, {ID: e.ID}),
+                   !IsBlank(rD) || !IsBlank(rH),
+                    ForAll(Filter(colSets, !IsBlank(Coalesce(SowingMaleReal, SowingPlan)) && (IsBlank(rD) || Coalesce(SowingMaleReal, SowingPlan) >= rD) && (IsBlank(rH) || Coalesce(SowingMaleReal, SowingPlan) <= rH)) As e, {ID: e.ID}),
+                    Table({ID: -1}))));
+        ClearCollect(colFSumK, ForAll(Distinct(colFSum, Col) As c, {Col: c.Value}));
+        ClearCollect(colSumF,
+            Sort(
+                Filter(colSets As r,
+                    (varSumFam = "" || r.Fam = varSumFam) && (varSumWf = "" || r.Wf = varSumWf)
+                    && (IsEmpty(colSeasonsSel) || r.Season in colSeasonsSel.S)
+                    && (!varSumUsaSt || r.ID in colStIDs.ID)
+                    && (IsBlank(varSumQ) || varSumQ in r.SetName || varSumQ in r.VCR || varSumQ in r.Field || varSumQ in r.Rank)
+                    && CountRows(Filter(colFSumK As fc, !(Switch(fc.Col, "VCR", r.VCR, "SetName", r.SetName, "Field", r.Field, "Rank", r.Rank, "Season", r.Season, "Crop", r.Crop, "MCT", r.MCT, "Program", r.Program, "TrialIntent", r.TrialIntent, "Generation", r.Generation, "GenGen", r.GenGen, "OperationType", r.OperationType, "Status", r.Status, "CycleLength", Text(r.CycleLength), "Remarks", r.Remarks, "PlantsRequired", Text(r.PlantsRequired), "Nursery", r.Nursery, "NurseryTime", Text(r.NurseryTime), "Greenhouse", r.Greenhouse, "PlantsTransplanted", Text(r.PlantsTransplanted), "PEA", r.PEA, "EarliestStartDate", Text(r.EarliestStartDate, "[$-es]dd/mm/yyyy"), "LatestStartDate", Text(r.LatestStartDate, "[$-es]dd/mm/yyyy"), "SowingPlan", Text(r.SowingPlan, "[$-es]dd/mm/yyyy"), "SowingMaleReal", Text(r.SowingMaleReal, "[$-es]dd/mm/yyyy"), "SowingFemReal", Text(r.SowingFemReal, "[$-es]dd/mm/yyyy"), "GermPct", Text(r.GermPct), "TissuePreReal", Text(r.TissuePreReal, "[$-es]dd/mm/yyyy"), "TransplantExp", Text(r.TransplantExp, "[$-es]dd/mm/yyyy"), "TransplantReal", Text(r.TransplantReal, "[$-es]dd/mm/yyyy"), "DDS", Text(r.DDS), "PolStartExp", Text(r.PolStartExp, "[$-es]dd/mm/yyyy"), "PolStartReal", Text(r.PolStartReal, "[$-es]dd/mm/yyyy"), "PolEndExp", Text(r.PolEndExp, "[$-es]dd/mm/yyyy"), "PolEndReal", Text(r.PolEndReal, "[$-es]dd/mm/yyyy"), "Attempts", Text(r.Attempts), "HarvestFirstExp", Text(r.HarvestFirstExp, "[$-es]dd/mm/yyyy"), "HarvestFirstReal", Text(r.HarvestFirstReal, "[$-es]dd/mm/yyyy"), "HarvestLastExp", Text(r.HarvestLastExp, "[$-es]dd/mm/yyyy"), "HarvestLastReal", Text(r.HarvestLastReal, "[$-es]dd/mm/yyyy"), "CycleLengthReal", Text(r.CycleLengthReal), "CompositeSampling", Text(r.CompositeSampling, "[$-es]dd/mm/yyyy"), "ProcessingReal", Text(r.ProcessingReal, "[$-es]dd/mm/yyyy"), "PostHarvFinish", Text(r.PostHarvFinish, "[$-es]dd/mm/yyyy"), "PostHarvTime", Text(r.PostHarvTime), "FNSC", Text(r.FNSC), "Mapped", r.Mapped, "FruitCount", Text(r.FruitCount), "FRNUM", r.FRNUM, "PlantsToHarvest", Text(r.PlantsToHarvest), "AreaM2", Text(r.AreaM2), "AreaHas", Text(r.AreaHas), "GrSemilla", Text(r.GrSemilla), "KlsSemilla", Text(r.KlsSemilla), "SourceSet", r.SourceSet, "HARVINS", r.HARVINS, "Modulo", r.Modulo, "Linea", r.Linea, "MASSampling", Text(r.MASSampling, "[$-es]dd/mm/yyyy"), "MASShipment", Text(r.MASShipment, "[$-es]dd/mm/yyyy"), "MASResults", Text(r.MASResults, "[$-es]dd/mm/yyyy"), "MASSelection", Text(r.MASSelection, "[$-es]dd/mm/yyyy"), "HandOff", r.HandOff, "DDSS", Text(r.DDSS), "SowingDateHO", Text(r.SowingDateHO, "[$-es]dd/mm/yyyy"), "GermcountPct", Text(r.GermcountPct), "PIPAA", Text(r.PIPAA, "[$-es]dd/mm/yyyy"), "ReciboUVG", Text(r.ReciboUVG, "[$-es]dd/mm/yyyy"), "EnvioToBRFV", Text(r.EnvioToBRFV, "[$-es]dd/mm/yyyy"), "ReciboToBRFV", Text(r.ReciboToBRFV, "[$-es]dd/mm/yyyy"), "ToBRFVResult2", r.ToBRFVResult2, "FPPO", Text(r.FPPO, "[$-es]dd/mm/yyyy"), "SPAReal", Text(r.SPAReal, "[$-es]dd/mm/yyyy"), "Successes", Text(r.Successes), "GPS", r.GPS, "GermcountDate", Text(r.GermcountDate, "[$-es]dd/mm/yyyy"), "NurseFate", r.NurseFate, "ShipTo", r.ShipTo, "") in Filter(colFSum, Col = fc.Col).V))) = 0
+                    && CountRows(Filter(colFTx As ft, !(ft.T in Switch(ft.Col, "VCR", r.VCR, "SetName", r.SetName, "Field", r.Field, "Rank", r.Rank, "Season", r.Season, "Crop", r.Crop, "MCT", r.MCT, "Program", r.Program, "TrialIntent", r.TrialIntent, "Generation", r.Generation, "GenGen", r.GenGen, "OperationType", r.OperationType, "Status", r.Status, "CycleLength", Text(r.CycleLength), "Remarks", r.Remarks, "PlantsRequired", Text(r.PlantsRequired), "Nursery", r.Nursery, "NurseryTime", Text(r.NurseryTime), "Greenhouse", r.Greenhouse, "PlantsTransplanted", Text(r.PlantsTransplanted), "PEA", r.PEA, "EarliestStartDate", Text(r.EarliestStartDate, "[$-es]dd/mm/yyyy"), "LatestStartDate", Text(r.LatestStartDate, "[$-es]dd/mm/yyyy"), "SowingPlan", Text(r.SowingPlan, "[$-es]dd/mm/yyyy"), "SowingMaleReal", Text(r.SowingMaleReal, "[$-es]dd/mm/yyyy"), "SowingFemReal", Text(r.SowingFemReal, "[$-es]dd/mm/yyyy"), "GermPct", Text(r.GermPct), "TissuePreReal", Text(r.TissuePreReal, "[$-es]dd/mm/yyyy"), "TransplantExp", Text(r.TransplantExp, "[$-es]dd/mm/yyyy"), "TransplantReal", Text(r.TransplantReal, "[$-es]dd/mm/yyyy"), "DDS", Text(r.DDS), "PolStartExp", Text(r.PolStartExp, "[$-es]dd/mm/yyyy"), "PolStartReal", Text(r.PolStartReal, "[$-es]dd/mm/yyyy"), "PolEndExp", Text(r.PolEndExp, "[$-es]dd/mm/yyyy"), "PolEndReal", Text(r.PolEndReal, "[$-es]dd/mm/yyyy"), "Attempts", Text(r.Attempts), "HarvestFirstExp", Text(r.HarvestFirstExp, "[$-es]dd/mm/yyyy"), "HarvestFirstReal", Text(r.HarvestFirstReal, "[$-es]dd/mm/yyyy"), "HarvestLastExp", Text(r.HarvestLastExp, "[$-es]dd/mm/yyyy"), "HarvestLastReal", Text(r.HarvestLastReal, "[$-es]dd/mm/yyyy"), "CycleLengthReal", Text(r.CycleLengthReal), "CompositeSampling", Text(r.CompositeSampling, "[$-es]dd/mm/yyyy"), "ProcessingReal", Text(r.ProcessingReal, "[$-es]dd/mm/yyyy"), "PostHarvFinish", Text(r.PostHarvFinish, "[$-es]dd/mm/yyyy"), "PostHarvTime", Text(r.PostHarvTime), "FNSC", Text(r.FNSC), "Mapped", r.Mapped, "FruitCount", Text(r.FruitCount), "FRNUM", r.FRNUM, "PlantsToHarvest", Text(r.PlantsToHarvest), "AreaM2", Text(r.AreaM2), "AreaHas", Text(r.AreaHas), "GrSemilla", Text(r.GrSemilla), "KlsSemilla", Text(r.KlsSemilla), "SourceSet", r.SourceSet, "HARVINS", r.HARVINS, "Modulo", r.Modulo, "Linea", r.Linea, "MASSampling", Text(r.MASSampling, "[$-es]dd/mm/yyyy"), "MASShipment", Text(r.MASShipment, "[$-es]dd/mm/yyyy"), "MASResults", Text(r.MASResults, "[$-es]dd/mm/yyyy"), "MASSelection", Text(r.MASSelection, "[$-es]dd/mm/yyyy"), "HandOff", r.HandOff, "DDSS", Text(r.DDSS), "SowingDateHO", Text(r.SowingDateHO, "[$-es]dd/mm/yyyy"), "GermcountPct", Text(r.GermcountPct), "PIPAA", Text(r.PIPAA, "[$-es]dd/mm/yyyy"), "ReciboUVG", Text(r.ReciboUVG, "[$-es]dd/mm/yyyy"), "EnvioToBRFV", Text(r.EnvioToBRFV, "[$-es]dd/mm/yyyy"), "ReciboToBRFV", Text(r.ReciboToBRFV, "[$-es]dd/mm/yyyy"), "ToBRFVResult2", r.ToBRFVResult2, "FPPO", Text(r.FPPO, "[$-es]dd/mm/yyyy"), "SPAReal", Text(r.SPAReal, "[$-es]dd/mm/yyyy"), "Successes", Text(r.Successes), "GPS", r.GPS, "GermcountDate", Text(r.GermcountDate, "[$-es]dd/mm/yyyy"), "NurseFate", r.NurseFate, "ShipTo", r.ShipTo, "")))) = 0
+                    && CountRows(Filter(colFRg As fr, !(If(fr.T = "d", With({v: Switch(fr.Col, "EarliestStartDate", r.EarliestStartDate, "LatestStartDate", r.LatestStartDate, "SowingPlan", r.SowingPlan, "SowingMaleReal", r.SowingMaleReal, "SowingFemReal", r.SowingFemReal, "TissuePreReal", r.TissuePreReal, "TransplantExp", r.TransplantExp, "TransplantReal", r.TransplantReal, "PolStartExp", r.PolStartExp, "PolStartReal", r.PolStartReal, "PolEndExp", r.PolEndExp, "PolEndReal", r.PolEndReal, "HarvestFirstExp", r.HarvestFirstExp, "HarvestFirstReal", r.HarvestFirstReal, "HarvestLastExp", r.HarvestLastExp, "HarvestLastReal", r.HarvestLastReal, "CompositeSampling", r.CompositeSampling, "ProcessingReal", r.ProcessingReal, "PostHarvFinish", r.PostHarvFinish, "MASSampling", r.MASSampling, "MASShipment", r.MASShipment, "MASResults", r.MASResults, "MASSelection", r.MASSelection, "SowingDateHO", r.SowingDateHO, "PIPAA", r.PIPAA, "ReciboUVG", r.ReciboUVG, "EnvioToBRFV", r.EnvioToBRFV, "ReciboToBRFV", r.ReciboToBRFV, "FPPO", r.FPPO, "SPAReal", r.SPAReal, "GermcountDate", r.GermcountDate, Blank())}, If(fr.M = "none", IsBlank(v), fr.M = "any", !IsBlank(v), !IsBlank(v) && (IsBlank(fr.D1) || v >= fr.D1) && (IsBlank(fr.D2) || v <= fr.D2))), With({v: Switch(fr.Col, "CycleLength", r.CycleLength, "PlantsRequired", r.PlantsRequired, "NurseryTime", r.NurseryTime, "PlantsTransplanted", r.PlantsTransplanted, "GermPct", r.GermPct, "DDS", r.DDS, "Attempts", r.Attempts, "CycleLengthReal", r.CycleLengthReal, "PostHarvTime", r.PostHarvTime, "FNSC", r.FNSC, "FruitCount", r.FruitCount, "PlantsToHarvest", r.PlantsToHarvest, "AreaM2", r.AreaM2, "AreaHas", r.AreaHas, "GrSemilla", r.GrSemilla, "KlsSemilla", r.KlsSemilla, "DDSS", r.DDSS, "GermcountPct", r.GermcountPct, "Successes", r.Successes, Blank())}, If(fr.M = "none", IsBlank(v), fr.M = "any", !IsBlank(v), !IsBlank(v) && (IsBlank(fr.N1) || v >= fr.N1) && (IsBlank(fr.N2) || v <= fr.N2))))))) = 0),
+                If(Live, "0", "1") & Text(Coalesce(SowingMaleReal, SowingPlan, Date(2100, 1, 1)), "yyyymmdd")));
+        Set(varSumTot, CountRows(colSumF));
+        Set(varSumPlReq, Sum(colSumF, PlantsRequired));
+        Set(varSumPlTr, Sum(colSumF, PlantsTransplanted));
+        If(varSumView = "table",
+            ClearCollect(colSumPage,
+                ForAll(FirstN(colSumF, varSumLim) As r,
+                    {ID: r.ID, Cel: ForAll(colVisColsF As c,
+                        {K: c.K, ID: r.ID, V: If(c.Fam = "all" || c.Fam = r.Fam || c.Fam = r.Crop, Switch(c.K, "VCR", r.VCR, "SetName", r.SetName, "Field", r.Field, "Rank", r.Rank, "Season", r.Season, "Crop", r.Crop, "MCT", r.MCT, "Program", r.Program, "TrialIntent", r.TrialIntent, "Generation", r.Generation, "GenGen", r.GenGen, "OperationType", r.OperationType, "Status", r.Status, "CycleLength", Text(r.CycleLength), "Remarks", r.Remarks, "PlantsRequired", Text(r.PlantsRequired), "Nursery", r.Nursery, "NurseryTime", Text(r.NurseryTime), "Greenhouse", r.Greenhouse, "PlantsTransplanted", Text(r.PlantsTransplanted), "PEA", r.PEA, "EarliestStartDate", Text(r.EarliestStartDate, "[$-es]dd/mm/yyyy"), "LatestStartDate", Text(r.LatestStartDate, "[$-es]dd/mm/yyyy"), "SowingPlan", Text(r.SowingPlan, "[$-es]dd/mm/yyyy"), "SowingMaleReal", Text(r.SowingMaleReal, "[$-es]dd/mm/yyyy"), "SowingFemReal", Text(r.SowingFemReal, "[$-es]dd/mm/yyyy"), "GermPct", Text(r.GermPct), "TissuePreReal", Text(r.TissuePreReal, "[$-es]dd/mm/yyyy"), "TransplantExp", Text(r.TransplantExp, "[$-es]dd/mm/yyyy"), "TransplantReal", Text(r.TransplantReal, "[$-es]dd/mm/yyyy"), "DDS", Text(r.DDS), "PolStartExp", Text(r.PolStartExp, "[$-es]dd/mm/yyyy"), "PolStartReal", Text(r.PolStartReal, "[$-es]dd/mm/yyyy"), "PolEndExp", Text(r.PolEndExp, "[$-es]dd/mm/yyyy"), "PolEndReal", Text(r.PolEndReal, "[$-es]dd/mm/yyyy"), "Attempts", Text(r.Attempts), "HarvestFirstExp", Text(r.HarvestFirstExp, "[$-es]dd/mm/yyyy"), "HarvestFirstReal", Text(r.HarvestFirstReal, "[$-es]dd/mm/yyyy"), "HarvestLastExp", Text(r.HarvestLastExp, "[$-es]dd/mm/yyyy"), "HarvestLastReal", Text(r.HarvestLastReal, "[$-es]dd/mm/yyyy"), "CycleLengthReal", Text(r.CycleLengthReal), "CompositeSampling", Text(r.CompositeSampling, "[$-es]dd/mm/yyyy"), "ProcessingReal", Text(r.ProcessingReal, "[$-es]dd/mm/yyyy"), "PostHarvFinish", Text(r.PostHarvFinish, "[$-es]dd/mm/yyyy"), "PostHarvTime", Text(r.PostHarvTime), "FNSC", Text(r.FNSC), "Mapped", r.Mapped, "FruitCount", Text(r.FruitCount), "FRNUM", r.FRNUM, "PlantsToHarvest", Text(r.PlantsToHarvest), "AreaM2", Text(r.AreaM2), "AreaHas", Text(r.AreaHas), "GrSemilla", Text(r.GrSemilla), "KlsSemilla", Text(r.KlsSemilla), "SourceSet", r.SourceSet, "HARVINS", r.HARVINS, "Modulo", r.Modulo, "Linea", r.Linea, "MASSampling", Text(r.MASSampling, "[$-es]dd/mm/yyyy"), "MASShipment", Text(r.MASShipment, "[$-es]dd/mm/yyyy"), "MASResults", Text(r.MASResults, "[$-es]dd/mm/yyyy"), "MASSelection", Text(r.MASSelection, "[$-es]dd/mm/yyyy"), "HandOff", r.HandOff, "DDSS", Text(r.DDSS), "SowingDateHO", Text(r.SowingDateHO, "[$-es]dd/mm/yyyy"), "GermcountPct", Text(r.GermcountPct), "PIPAA", Text(r.PIPAA, "[$-es]dd/mm/yyyy"), "ReciboUVG", Text(r.ReciboUVG, "[$-es]dd/mm/yyyy"), "EnvioToBRFV", Text(r.EnvioToBRFV, "[$-es]dd/mm/yyyy"), "ReciboToBRFV", Text(r.ReciboToBRFV, "[$-es]dd/mm/yyyy"), "ToBRFVResult2", r.ToBRFVResult2, "FPPO", Text(r.FPPO, "[$-es]dd/mm/yyyy"), "SPAReal", Text(r.SPAReal, "[$-es]dd/mm/yyyy"), "Successes", Text(r.Successes), "GPS", r.GPS, "GermcountDate", Text(r.GermcountDate, "[$-es]dd/mm/yyyy"), "NurseFate", r.NurseFate, "ShipTo", r.ShipTo, ""), "n/a")})})));
+        Clear(colChips);
+        If(!IsBlank(varSumWkD), Collect(colChips, {Id: "WK", Col: "", Txt: "📅 " & Text(varSumWkD, "[$-es]dd/mm") & " – " & Text(varSumWkH, "[$-es]dd/mm") & " · from Pipeline status"}),
+           !IsBlank(varRngD) || !IsBlank(varRngH), Collect(colChips, {Id: "RNG", Col: "", Txt: "📅 " & Coalesce(Text(varRngD, "[$-es]dd/mm"), "…") & " – " & Coalesce(Text(varRngH, "[$-es]dd/mm"), "…") & " · " & If(IsEmpty(colFCur), "Sowing (real or planned)", Concat(colFCur, LookUp(nfEtapas, Key = K).Nombre, ", ") & " expected")}));
+        If(varSumOver, Collect(colChips, {Id: "OVER", Col: "", Txt: "Overdue (expected date passed)"}));
+        ForAll(colFSumK As c, Collect(colChips, {Id: "SUM", Col: c.Col, Txt: LookUp(colCfgCols, Clave = c.Col).Etiqueta & ": " & With({n: CountRows(Filter(colFSum, Col = c.Col))}, If(n = 1, Coalesce(LookUp(colFSum, Col = c.Col).V, "(empty)"), n & " selected"))}));
+        ForAll(colFTx As c, Collect(colChips, {Id: "TX", Col: c.Col, Txt: If(c.Col = "VCRWITH", "VCR: " & c.T, LookUp(colCfgCols, Clave = c.Col).Etiqueta & " contains “" & c.T & "”")}));
+        ForAll(colFRg As c, Collect(colChips, {Id: "RG", Col: c.Col, Txt: LookUp(colCfgCols, Clave = c.Col).Etiqueta & ": " &
+            If(c.M = "none", "empty", c.M = "any", "has value",
+               If(c.T = "d", Coalesce(Text(c.D1, "[$-es]dd/mm"), "…") & " – " & Coalesce(Text(c.D2, "[$-es]dd/mm"), "…"), Coalesce(Text(c.N1), "…") & " – " & Coalesce(Text(c.N2), "…")))}))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnSumBuild"
+      Width: =1
+      X: =5
+      Y: =0
+- btnSumColFilt:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =With({tp: LookUp(colCfgCols, Clave = varFCol).Tipo, et: LookUp(colCfgCols, Clave = varFCol).Etiqueta},
+            Set(varFTipo, If(varFCol in ["Season", "GenGen", "Status", "Nursery", "Greenhouse", "PEA"] || tp = "Choice", "c", tp in ["Text", "Multiline text"], "t", tp = "Date" || EndsWith(varFCol, "Exp"), "d", "n"));
+            Switch(varFTipo,
+                "c",
+                    ClearCollect(colPickItems,
+                        ForAll(Sort(Distinct(Filter(colSets, varSumFam = "" || Fam = varSumFam), Switch(varFCol, "VCR", VCR, "SetName", SetName, "Field", Field, "Rank", Rank, "Season", Season, "Crop", Crop, "MCT", MCT, "Program", Program, "TrialIntent", TrialIntent, "Generation", Generation, "GenGen", GenGen, "OperationType", OperationType, "Status", Status, "CycleLength", Text(CycleLength), "Remarks", Remarks, "PlantsRequired", Text(PlantsRequired), "Nursery", Nursery, "NurseryTime", Text(NurseryTime), "Greenhouse", Greenhouse, "PlantsTransplanted", Text(PlantsTransplanted), "PEA", PEA, "EarliestStartDate", Text(EarliestStartDate, "[$-es]dd/mm/yyyy"), "LatestStartDate", Text(LatestStartDate, "[$-es]dd/mm/yyyy"), "SowingPlan", Text(SowingPlan, "[$-es]dd/mm/yyyy"), "SowingMaleReal", Text(SowingMaleReal, "[$-es]dd/mm/yyyy"), "SowingFemReal", Text(SowingFemReal, "[$-es]dd/mm/yyyy"), "GermPct", Text(GermPct), "TissuePreReal", Text(TissuePreReal, "[$-es]dd/mm/yyyy"), "TransplantExp", Text(TransplantExp, "[$-es]dd/mm/yyyy"), "TransplantReal", Text(TransplantReal, "[$-es]dd/mm/yyyy"), "DDS", Text(DDS), "PolStartExp", Text(PolStartExp, "[$-es]dd/mm/yyyy"), "PolStartReal", Text(PolStartReal, "[$-es]dd/mm/yyyy"), "PolEndExp", Text(PolEndExp, "[$-es]dd/mm/yyyy"), "PolEndReal", Text(PolEndReal, "[$-es]dd/mm/yyyy"), "Attempts", Text(Attempts), "HarvestFirstExp", Text(HarvestFirstExp, "[$-es]dd/mm/yyyy"), "HarvestFirstReal", Text(HarvestFirstReal, "[$-es]dd/mm/yyyy"), "HarvestLastExp", Text(HarvestLastExp, "[$-es]dd/mm/yyyy"), "HarvestLastReal", Text(HarvestLastReal, "[$-es]dd/mm/yyyy"), "CycleLengthReal", Text(CycleLengthReal), "CompositeSampling", Text(CompositeSampling, "[$-es]dd/mm/yyyy"), "ProcessingReal", Text(ProcessingReal, "[$-es]dd/mm/yyyy"), "PostHarvFinish", Text(PostHarvFinish, "[$-es]dd/mm/yyyy"), "PostHarvTime", Text(PostHarvTime), "FNSC", Text(FNSC), "Mapped", Mapped, "FruitCount", Text(FruitCount), "FRNUM", FRNUM, "PlantsToHarvest", Text(PlantsToHarvest), "AreaM2", Text(AreaM2), "AreaHas", Text(AreaHas), "GrSemilla", Text(GrSemilla), "KlsSemilla", Text(KlsSemilla), "SourceSet", SourceSet, "HARVINS", HARVINS, "Modulo", Modulo, "Linea", Linea, "MASSampling", Text(MASSampling, "[$-es]dd/mm/yyyy"), "MASShipment", Text(MASShipment, "[$-es]dd/mm/yyyy"), "MASResults", Text(MASResults, "[$-es]dd/mm/yyyy"), "MASSelection", Text(MASSelection, "[$-es]dd/mm/yyyy"), "HandOff", HandOff, "DDSS", Text(DDSS), "SowingDateHO", Text(SowingDateHO, "[$-es]dd/mm/yyyy"), "GermcountPct", Text(GermcountPct), "PIPAA", Text(PIPAA, "[$-es]dd/mm/yyyy"), "ReciboUVG", Text(ReciboUVG, "[$-es]dd/mm/yyyy"), "EnvioToBRFV", Text(EnvioToBRFV, "[$-es]dd/mm/yyyy"), "ReciboToBRFV", Text(ReciboToBRFV, "[$-es]dd/mm/yyyy"), "ToBRFVResult2", ToBRFVResult2, "FPPO", Text(FPPO, "[$-es]dd/mm/yyyy"), "SPAReal", Text(SPAReal, "[$-es]dd/mm/yyyy"), "Successes", Text(Successes), "GPS", GPS, "GermcountDate", Text(GermcountDate, "[$-es]dd/mm/yyyy"), "NurseFate", NurseFate, "ShipTo", ShipTo, "")), Value) As d,
+                            {V: d.Value, T: If(IsBlank(d.Value), "(empty)", d.Value), S: "", Hex: ""}));
+                    ClearCollect(colPickSel, ForAll(Filter(colFSum, Col = varFCol) As x, {V: x.V}));
+                    Set(varPickCtx, "SUMCOL"); Set(varPickTit, et); Set(varPickMulti, true); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPick, true),
+                "t",
+                    Set(varTxtCtx, "SUMTX"); Set(varTxtTit, et & " · contains"); Set(varTxtVal, LookUp(colFTx, Col = varFCol).T); Set(varTxtVcr, varFCol = "VCR"); Reset(txtPopTexto); Set(varTxt, true),
+                With({x: LookUp(colFRg, Col = varFCol)},
+                    Set(varRgCtx, "SUMRG"); Set(varRgTit, et); Set(varRgTipo, varFTipo); Set(varRgModo, Coalesce(x.M, "range"));
+                    Set(varRgD1, x.D1); Set(varRgD2, x.D2); Set(varRgN1, x.N1); Set(varRgN2, x.N2);
+                    Reset(dpRg1); Reset(dpRg2); Reset(txtRg1); Reset(txtRg2); Set(varRg, true))))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnSumColFilt"
+      Width: =1
+      X: =6
+      Y: =0
+- btnLabGuardar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =If(IsEmpty(colSumSel), Notify("Select sets first", NotificationType.Warning),
+         varLabCol = "ToBRFVResult2" && IsBlank(varLabRes), Notify("Choose the result", NotificationType.Warning),
+         varLabCol <> "ToBRFVResult2" && IsBlank(dpLab.SelectedDate), Notify("Choose the date", NotificationType.Warning),
+         ClearCollect(colLabIds, ForAll(colSumSel As x, {ID: x.ID}));
+         Switch(varLabCol,
+          "MASSampling", ForAll(colLabIds As x, Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = x.ID), {MASSampling: dpLab.SelectedDate})); UpdateIf(colSets, ID in colLabIds.ID, {MASSampling: dpLab.SelectedDate}),
+          "MASShipment", ForAll(colLabIds As x, Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = x.ID), {MASShipment: dpLab.SelectedDate})); UpdateIf(colSets, ID in colLabIds.ID, {MASShipment: dpLab.SelectedDate}),
+          "MASResults", ForAll(colLabIds As x, Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = x.ID), {MASResults: dpLab.SelectedDate})); UpdateIf(colSets, ID in colLabIds.ID, {MASResults: dpLab.SelectedDate}),
+          "MASSelection", ForAll(colLabIds As x, Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = x.ID), {MASSelection: dpLab.SelectedDate})); UpdateIf(colSets, ID in colLabIds.ID, {MASSelection: dpLab.SelectedDate}),
+          "PIPAA", ForAll(colLabIds As x, Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = x.ID), {PIPAA: dpLab.SelectedDate})); UpdateIf(colSets, ID in colLabIds.ID, {PIPAA: dpLab.SelectedDate}),
+          "ReciboUVG", ForAll(colLabIds As x, Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = x.ID), {ReciboUVG: dpLab.SelectedDate})); UpdateIf(colSets, ID in colLabIds.ID, {ReciboUVG: dpLab.SelectedDate}),
+          "EnvioToBRFV", ForAll(colLabIds As x, Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = x.ID), {EnvioToBRFV: dpLab.SelectedDate})); UpdateIf(colSets, ID in colLabIds.ID, {EnvioToBRFV: dpLab.SelectedDate}),
+          "ReciboToBRFV", ForAll(colLabIds As x, Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = x.ID), {ReciboToBRFV: dpLab.SelectedDate})); UpdateIf(colSets, ID in colLabIds.ID, {ReciboToBRFV: dpLab.SelectedDate}),
+          "FPPO", ForAll(colLabIds As x, Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = x.ID), {FPPO: dpLab.SelectedDate})); UpdateIf(colSets, ID in colLabIds.ID, {FPPO: dpLab.SelectedDate}),
+          "ToBRFVResult2", ForAll(colLabIds As x, Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = x.ID), {ToBRFVResult2: {Value: varLabRes}})); UpdateIf(colSets, ID in colLabIds.ID, {ToBRFVResult2: varLabRes}));
+         Notify(CountRows(colLabIds) & " set(s) updated", NotificationType.Success);
+         Set(varPop, ""); Select(btnSumBuild))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnLabGuardar"
+      Width: =1
+      X: =7
+      Y: =0
+- btnXlsGenerar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =With({rows: If(varXlsTodo, colSumF, Filter(colSumF, ID in colSumSel.ID))},
+            Set(varXlsJson,
+                "{""nombre"":""Summary_" & varAnio & "_" & Text(Now(), "yyyymmdd_hhmm") & """,""h"":[" & Concat(colVisColsF, JSON(Etiqueta), ",") & "],""r"":[" &
+                Concat(rows As r, "[" & Concat(colVisColsF As c, JSON(If(c.Fam = "all" || c.Fam = r.Fam || c.Fam = r.Crop, Switch(c.K, "VCR", r.VCR, "SetName", r.SetName, "Field", r.Field, "Rank", r.Rank, "Season", r.Season, "Crop", r.Crop, "MCT", r.MCT, "Program", r.Program, "TrialIntent", r.TrialIntent, "Generation", r.Generation, "GenGen", r.GenGen, "OperationType", r.OperationType, "Status", r.Status, "CycleLength", Text(r.CycleLength), "Remarks", r.Remarks, "PlantsRequired", Text(r.PlantsRequired), "Nursery", r.Nursery, "NurseryTime", Text(r.NurseryTime), "Greenhouse", r.Greenhouse, "PlantsTransplanted", Text(r.PlantsTransplanted), "PEA", r.PEA, "EarliestStartDate", Text(r.EarliestStartDate, "[$-es]dd/mm/yyyy"), "LatestStartDate", Text(r.LatestStartDate, "[$-es]dd/mm/yyyy"), "SowingPlan", Text(r.SowingPlan, "[$-es]dd/mm/yyyy"), "SowingMaleReal", Text(r.SowingMaleReal, "[$-es]dd/mm/yyyy"), "SowingFemReal", Text(r.SowingFemReal, "[$-es]dd/mm/yyyy"), "GermPct", Text(r.GermPct), "TissuePreReal", Text(r.TissuePreReal, "[$-es]dd/mm/yyyy"), "TransplantExp", Text(r.TransplantExp, "[$-es]dd/mm/yyyy"), "TransplantReal", Text(r.TransplantReal, "[$-es]dd/mm/yyyy"), "DDS", Text(r.DDS), "PolStartExp", Text(r.PolStartExp, "[$-es]dd/mm/yyyy"), "PolStartReal", Text(r.PolStartReal, "[$-es]dd/mm/yyyy"), "PolEndExp", Text(r.PolEndExp, "[$-es]dd/mm/yyyy"), "PolEndReal", Text(r.PolEndReal, "[$-es]dd/mm/yyyy"), "Attempts", Text(r.Attempts), "HarvestFirstExp", Text(r.HarvestFirstExp, "[$-es]dd/mm/yyyy"), "HarvestFirstReal", Text(r.HarvestFirstReal, "[$-es]dd/mm/yyyy"), "HarvestLastExp", Text(r.HarvestLastExp, "[$-es]dd/mm/yyyy"), "HarvestLastReal", Text(r.HarvestLastReal, "[$-es]dd/mm/yyyy"), "CycleLengthReal", Text(r.CycleLengthReal), "CompositeSampling", Text(r.CompositeSampling, "[$-es]dd/mm/yyyy"), "ProcessingReal", Text(r.ProcessingReal, "[$-es]dd/mm/yyyy"), "PostHarvFinish", Text(r.PostHarvFinish, "[$-es]dd/mm/yyyy"), "PostHarvTime", Text(r.PostHarvTime), "FNSC", Text(r.FNSC), "Mapped", r.Mapped, "FruitCount", Text(r.FruitCount), "FRNUM", r.FRNUM, "PlantsToHarvest", Text(r.PlantsToHarvest), "AreaM2", Text(r.AreaM2), "AreaHas", Text(r.AreaHas), "GrSemilla", Text(r.GrSemilla), "KlsSemilla", Text(r.KlsSemilla), "SourceSet", r.SourceSet, "HARVINS", r.HARVINS, "Modulo", r.Modulo, "Linea", r.Linea, "MASSampling", Text(r.MASSampling, "[$-es]dd/mm/yyyy"), "MASShipment", Text(r.MASShipment, "[$-es]dd/mm/yyyy"), "MASResults", Text(r.MASResults, "[$-es]dd/mm/yyyy"), "MASSelection", Text(r.MASSelection, "[$-es]dd/mm/yyyy"), "HandOff", r.HandOff, "DDSS", Text(r.DDSS), "SowingDateHO", Text(r.SowingDateHO, "[$-es]dd/mm/yyyy"), "GermcountPct", Text(r.GermcountPct), "PIPAA", Text(r.PIPAA, "[$-es]dd/mm/yyyy"), "ReciboUVG", Text(r.ReciboUVG, "[$-es]dd/mm/yyyy"), "EnvioToBRFV", Text(r.EnvioToBRFV, "[$-es]dd/mm/yyyy"), "ReciboToBRFV", Text(r.ReciboToBRFV, "[$-es]dd/mm/yyyy"), "ToBRFVResult2", r.ToBRFVResult2, "FPPO", Text(r.FPPO, "[$-es]dd/mm/yyyy"), "SPAReal", Text(r.SPAReal, "[$-es]dd/mm/yyyy"), "Successes", Text(r.Successes), "GPS", r.GPS, "GermcountDate", Text(r.GermcountDate, "[$-es]dd/mm/yyyy"), "NurseFate", r.NurseFate, "ShipTo", r.ShipTo, ""), "n/a")), ",") & "]", ",") & "]}"));
+        Set(varMsgCarga, "Creating Excel…");
+        Set(varXlsRes, PIPE_ExportXlsx.Run(varXlsJson));
+        Set(varMsgCarga, "");
+        If(IsBlank(varXlsRes.url), Notify("The Excel could not be created", NotificationType.Error), Launch(varXlsRes.url); Set(varPop, ""))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnXlsGenerar"
+      Width: =1
+      X: =8
+      Y: =0

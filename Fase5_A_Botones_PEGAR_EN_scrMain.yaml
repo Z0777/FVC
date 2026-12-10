@@ -1,0 +1,1374 @@
+- btnPlanCargar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varAnioOk, varAnio);
+        Set(varMsg, "Loading…");
+        Set(varGracia, Coalesce(LookUp(colPlnCfg, K = "Gracia").V, 21));
+        Set(varAgrupar, Coalesce(LookUp(colPlnCfg, K = "Agrupar").V, 7));
+        Set(varSobre, Coalesce(LookUp(colPlnCfg, K = "Sobre").V, 5));
+        Set(varProx, Coalesce(LookUp(colPlnCfg, K = "Prox").V, 10));
+        Set(varVentTras, Coalesce(LookUp(colPlnCfg, K = "VentTras").V, 14));
+        Set(varGBase, If(Coalesce(LookUp(colPlnCfg, K = "Criterio").V, 0) = 1, "early", "last"));
+        Set(varIniPlan, Date(varAnio - 1, 10, 1));
+        Set(varFinPlan, Date(varAnio + 1, 3, 31));
+        ClearCollect(colSemanas, ForAll(Sequence(RoundUp((DateDiff(varIniPlan, varFinPlan, TimeUnit.Days) + 1) / 7, 0)) As n,
+            With({i: DateAdd(varIniPlan, (n.Value - 1) * 7, TimeUnit.Days)}, {Sem: n.Value, WN: ISOWeekNum(i), Ini: i, Fin: DateAdd(i, 6, TimeUnit.Days), Mes: If(Day(i) <= 7, Upper(Text(i, "mmm", "en-US")), "")})));
+        Set(varSemanas, CountRows(colSemanas));
+        ClearCollect(colCultivos, ForAll(SortByColumns(colCrops, "Orden", SortOrder.Ascending) As c, {Cultivo: c.Cultivo, ES: c.Cultivo, Semillero: c.Nur, Ciclo: c.Gh, Ventana: c.Win, Hex: c.Hex, Fam: c.Familia, SpId: c.SpId}));
+        Set(varRegCuc, ";" & Concat(Filter(colCrops, Familia = "Cucurbits"), Cultivo, ";") & ";");
+        Set(varRegSol, ";" & Concat(Filter(colCrops, Familia = "Solanaceas"), Cultivo, ";") & ";");
+        ClearCollect(colInv, ForAll(Filter(PLN_INVERNADEROS, IsBlank(Sitio) || Sitio = varSitio) As g,
+            {Cod: g.Codigo, Bloque: Coalesce(g.Bloque, ""), Tipo: Coalesce(g.Tipo, "Transplant"), Cap: Coalesce(g.CapacidadPlantas, 0), Area: g.AreaM2,
+             Cultivos: Coalesce(g.CultivosPermitidos, ""), Disp: Coalesce(g.DisponibleDesde, varIniPlan), Per: Coalesce(g.PlanPeriodos, ""), SpId: g.ID}));
+        Set(varCapTotal, Sum(colInv, Cap));
+        Set(varCapCuc, Sum(Filter(colInv, CountRows(Filter(colCrops, Familia = "Cucurbits" && Find(";" & Cultivo & ";", Cultivos) > 0)) > 0), Cap));
+        Set(varCapSol, Sum(Filter(colInv, CountRows(Filter(colCrops, Familia = "Solanaceas" && Find(";" & Cultivo & ";", Cultivos) > 0)) > 0), Cap));
+        Set(varFCultivo, ""); Set(varFEstVCR, "PEND"); Set(varFCultivoVCR, ""); Set(varVDesde, Date(2000, 1, 1)); Set(varVHasta, Date(2100, 1, 1));
+        Set(varFCambio, "*"); Clear(colAsgFInv); Clear(colAsgFCrop); Set(varAsgFVcr, "");
+        Select(btnRecalcular)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnPlanCargar"
+      Width: =1
+      X: =26
+      Y: =0
+- btnRecalcular:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varMsg, "Loading...");
+             Concurrent(
+                 ClearCollect(colVcrSp, Filter(PLN_VCR,
+                     Anio = varAnioOk && SiteName = varSitio && VCRPlants > 0)),
+                 ClearCollect(colCicSp, Filter(PLN_Ciclos,
+                     Anio = varAnioOk && Sitio = varSitio)),
+                 ClearCollect(colAsgSp, Filter(PLN_Asignacion,
+                     Anio = varAnioOk && Sitio = varSitio)));
+
+             ClearCollect(colVCR,
+                 ForAll(colVcrSp As V,
+                     With({cu: LookUp(colCultivos, Cultivo = V.CropName)},
+                         {VCRID:     Text(V.VCRID),
+                          SpId:      V.ID,
+                          Nombre:    Coalesce(V.VCRName, "(no name)"),
+                          Cultivo:   V.CropName,
+                          ES:        Coalesce(cu.ES, V.CropName),
+                          Early:     V.EarliestStartDate,
+                          Last:      V.LatestStartDate,
+                          Plantas:   V.VCRPlants,
+                          Semillero: Coalesce(cu.Semillero, 0),
+                          Ciclo:     Coalesce(cu.Ciclo, 0),
+                          Ventana:   Coalesce(cu.Ventana, 0),
+                          TEarly:    DateAdd(V.EarliestStartDate, Coalesce(cu.Semillero, 0), TimeUnit.Days),
+                          TLast:     DateAdd(V.LatestStartDate,   Coalesce(cu.Semillero, 0), TimeUnit.Days),
+                          Hex:       Coalesce(cu.Hex, "#9a9a90"),
+                          Estado:    Coalesce(V.Estado, "Pendiente"),
+                          Vence:     DateAdd(V.LatestStartDate, varGracia, TimeUnit.Days),
+                          Expirado:  Today() > DateAdd(V.LatestStartDate, varGracia, TimeUnit.Days)})));
+             RemoveIf(colVCR, Estado = "Cancelado");
+
+             Clear(colCiclos);
+             Clear(colCiclosIni);
+             ForAll(colCicSp As C,
+                 With({cu: LookUp(colCultivos, Cultivo = C.Cultivo)},
+                     With({r: {Lote:            C.Title,
+                               Inv:             C.Invernadero,
+                               Tipo:            "Transplant",
+                               Cultivo:         C.Cultivo,
+                               ES:              Coalesce(cu.ES, C.Cultivo),
+                               FechaTrasplante: C.FechaTrasplante,
+                               FechaFin:        C.FechaFinCiclo,
+                               FechaLibre:      C.FechaLibre,
+                               Cap:             Coalesce(C.CapacidadLote, 0),
+                               Plantas:         Coalesce(C.PlantasLote, 0),
+                               Origen:          Coalesce(C.Origen.Value, "Auto"),
+                               Hex:             Coalesce(cu.Hex, "#9a9a90")}},
+                         If(C.TipoPlan = "Inicial",
+                             Collect(colCiclosIni, r),
+                             Collect(colCiclos, r)))));
+
+             Clear(colAsign);
+             Clear(colAsignIni);
+             ForAll(colAsgSp As A,
+                 With({cu: LookUp(colCultivos, Cultivo = A.Cultivo)},
+                     With({r: {Lote:       A.LoteId,
+                               VCRID:      Text(A.VCRID),
+                               Nombre:     Coalesce(A.VCRName, ""),
+                               Cultivo:    A.Cultivo,
+                               ES:         Coalesce(cu.ES, A.Cultivo),
+                               Inv:        A.Invernadero,
+                               Plantas:    Coalesce(A.Plantas, 0),
+                               Siembra:    A.FechaSiembra,
+                               Trasplante: A.FechaTrasplante,
+                               Fin:        A.FechaFin,
+                               Estado:     Coalesce(A.Estado.Value, "Programado"),
+                               Origen:     Coalesce(A.Origen.Value, "Auto"),
+                               Hex:        Coalesce(cu.Hex, "#9a9a90")}},
+                         If(A.TipoPlan = "Inicial",
+                             Collect(colAsignIni, r),
+                             Collect(colAsign, r)))));
+
+             ClearCollect(colCicDb,
+                 ForAll(Filter(colCicSp, TipoPlan <> "Inicial") As C,
+                     {SpId:  C.ID,
+                      Lote:  C.Title,
+                      Firma: C.Invernadero & "|" & Text(C.FechaTrasplante, "yyyymmdd") & "|" &
+                             C.PlantasLote & "|" & C.CapacidadLote & "|" & Coalesce(C.Origen.Value, "Auto")}));
+
+             ClearCollect(colAsgDb,
+                 ForAll(Filter(colAsgSp, TipoPlan <> "Inicial") As A,
+                     {SpId:  A.ID,
+                      Clave: A.LoteId & "|" & Text(A.VCRID),
+                      Firma: A.Invernadero & "|" & A.Plantas & "|" &
+                             Text(A.FechaTrasplante, "yyyymmdd") & "|" & Coalesce(A.Estado.Value, "Programado")}));
+
+             Set(varHayIni, CountRows(colCiclosIni) > 0);
+             Clear(colPer);
+             ForAll(Filter(colInv, !IsBlank(Per)) As g,
+                 ForAll(Sequence(CountRows(Split(g.Per, "§"))) As n,
+                     With({p: Split(Index(Split(g.Per, "§"), n.Value).Value, "|")},
+                         Collect(colPer, {Cod: g.Cod, N: n.Value,
+                             Ini: Date(Value(Left(Index(p, 1).Value, 4)), Value(Mid(Index(p, 1).Value, 6, 2)), Value(Mid(Index(p, 1).Value, 9, 2))),
+                             Cultivos: Index(p, 2).Value, Chain: Index(p, 3).Value = "1",
+                             Fin: Date(Value(Left(Index(p, 4).Value, 4)), Value(Mid(Index(p, 4).Value, 6, 2)), Value(Mid(Index(p, 4).Value, 9, 2))),
+                             Libre: Date(Value(Left(Index(p, 5).Value, 4)), Value(Mid(Index(p, 5).Value, 6, 2)), Value(Mid(Index(p, 5).Value, 9, 2)))}))));
+             // greenhouses without saved periods: one period per cycle of the initial plan (default of the real plan)
+             ForAll(Filter(colInv, IsBlank(Per)) As g,
+                 ForAll(SortByColumns(Filter(colCiclosIni, Inv = g.Cod), "FechaTrasplante", SortOrder.Ascending) As c,
+                     Collect(colPer, {Cod: g.Cod, N: CountRows(Filter(colPer, Cod = g.Cod)) + 1, Ini: c.FechaTrasplante, Cultivos: ";" & c.Cultivo & ";", Chain: false, Fin: c.FechaFin, Libre: c.FechaLibre})));
+             Clear(colVcrSp);
+             Clear(colCicSp);
+             Clear(colAsgSp);
+             Clear(colSel);
+             Set(varPendGuardar, false);
+             Set(varConfReplan, false);
+             Set(varConfIni, false);
+             Set(varMsg,
+                 CountRows(colVCR) & " VCR  -  " & CountRows(colCiclos) & " cycles" &
+                 If(varHayIni,
+                     "  -  initial plan: " & CountRows(colCiclosIni) & " cycles",
+                     "  -  no initial plan yet"));
+
+             Set(varTab, Coalesce(varTab, "INI"));
+             ClearCollect(colVista, If(varTab = "INI", colCiclosIni, colCiclos));
+             Select(btnAgrupar);
+             If(CountRows(colCiclos) = 0 && CountRows(colVCR) > 0,
+                 Set(varModoAuto, "PEND"); Select(btnAuto),
+                 Select(btnKPI))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnRecalcular"
+      Width: =1
+      X: =27
+      Y: =0
+- btnAgrupar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =ClearCollect(colGEst, {GN: 0, Crop: "", LastMin: varIniPlan});
+        Clear(colGid);
+        ClearCollect(colOrdG,
+            If(varGBase = "early",
+               SortByColumns(SortByColumns(colVCR, "Early", SortOrder.Ascending),
+                             "Cultivo", SortOrder.Ascending),
+               SortByColumns(SortByColumns(colVCR, "Last", SortOrder.Ascending),
+                             "Cultivo", SortOrder.Ascending)));
+
+        ForAll(colOrdG As V,
+            Patch(colGEst, First(colGEst),
+                {GN: If(V.Cultivo <> First(colGEst).Crop
+                        || V.Early > DateAdd(First(colGEst).LastMin, varProx, TimeUnit.Days),
+                        First(colGEst).GN + 1, First(colGEst).GN),
+                 Crop: V.Cultivo,
+                 LastMin: If(V.Cultivo <> First(colGEst).Crop
+                             || V.Early > DateAdd(First(colGEst).LastMin, varProx, TimeUnit.Days),
+                             V.Last,
+                             If(V.Last < First(colGEst).LastMin, V.Last, First(colGEst).LastMin))});
+            Collect(colGid, {VCRID: V.VCRID, Gid: First(colGEst).GN}));
+
+        ClearCollect(colVG,
+            ForAll(colGid As K,
+                With({V: LookUp(colVCR, VCRID = K.VCRID)},
+                    {Gid: K.Gid, Cultivo: V.Cultivo, ES: V.ES, Hex: V.Hex,
+                     Early: V.Early, Last: V.Last, Plantas: V.Plantas})));
+
+        ClearCollect(colGrupos,
+            ForAll(Distinct(colVG, Gid) As G,
+                With({it: Filter(colVG, Gid = G.Value)},
+                    {Gid: G.Value,
+                     Cultivo: First(it).Cultivo, ES: First(it).ES, Hex: First(it).Hex,
+                     Ini:   First(SortByColumns(it, "Early", SortOrder.Ascending)).Early,
+                     Fin:   First(SortByColumns(it, "Last",  SortOrder.Descending)).Last,
+                     Comun: First(SortByColumns(it, "Last",  SortOrder.Ascending)).Last,
+                     VCRs: CountRows(it),
+                     Plantas: Sum(it, Plantas)})))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnAgrupar"
+      Width: =1
+      X: =28
+      Y: =0
+- btnAuto:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varMsg, "Planning...");
+             RemoveIf(colAsign, Estado = "Sin cupo");
+             If(varModoAuto = "TODO",
+                 RemoveIf(colAsign, Trasplante >= Today());
+                 RemoveIf(colCiclos, FechaTrasplante >= Today()));
+
+             Set(varLoteBase,
+                 Coalesce(Max(ForAll(colCiclos As C, {n: IfError(Value(Mid(C.Lote, 2)), 0)}), n), 0));
+
+             ClearCollect(colLibre,
+                 ForAll(colInv As G,
+                     With({u: First(SortByColumns(Filter(colCiclos, Inv = G.Cod),
+                                    "FechaLibre", SortOrder.Descending)).FechaLibre},
+                         {Cod: G.Cod, Libre: If(!IsBlank(u) && u > G.Disp, u, G.Disp)})));
+
+             ClearCollect(colPend,
+                 ForAll(Filter(colVCR, !Expirado && Ciclo > 0) As V,
+                     With({tm: DateAdd(Today(), V.Semillero, TimeUnit.Days),
+                           jm: DateAdd(V.TEarly, -varAgrupar, TimeUnit.Days),
+                           a:  Sum(Filter(colAsign, VCRID = V.VCRID), Plantas)},
+                         {VCRID: V.VCRID, Nombre: V.Nombre, Cultivo: V.Cultivo, ES: V.ES,
+                          Early: V.Early, Last: V.Last, TEarly: V.TEarly, TLast: V.TLast,
+                          Semillero: V.Semillero, Ciclo: V.Ciclo, Ventana: V.Ventana, Hex: V.Hex,
+                          TMin: If(V.TEarly > tm, V.TEarly, tm),
+                          JMin: If(jm > tm, jm, tm),
+                          JMax: DateAdd(V.TLast, varAgrupar, TimeUnit.Days),
+                          Rest: V.Plantas - a})));
+             RemoveIf(colPend, Rest <= 0);
+             If(varModoAuto = "SEL", RemoveIf(colPend, !(VCRID in colSel.VCRID)));
+
+             ForAll(Sequence(6) As Pasada,
+                 ForAll(SortByColumns(Filter(colPend, Rest > 0), "TLast", SortOrder.Ascending) As V,
+
+                     Collect(colCiclos,
+                         With({R:  LookUp(colPend, VCRID = V.VCRID).Rest,
+                               NJ: CountRows(Filter(colCiclos,
+                                     Cultivo = V.Cultivo && Plantas < Cap
+                                     && FechaTrasplante >= V.JMin
+                                     && FechaTrasplante <= V.JMax))},
+                             If(R > 0 && NJ = 0,
+                                 With({C: First(SortByColumns(SortByColumns(
+                                         Filter(ForAll(Filter(colInv, Cap > 0) As G,
+                                             With({L: LookUp(colLibre, Cod = G.Cod).Libre},
+                                                 With({ini: If(L > V.TMin, L, V.TMin)},
+                                                     {Cod: G.Cod, Cap: G.Cap, Tipo: G.Tipo, Ini: ini,
+                                                      Ok: With({ps: Filter(colPer, Cod = G.Cod)}, If(IsEmpty(ps), Find(";" & V.Cultivo & ";", G.Cultivos) > 0, ini < Min(ps, Ini), Find(";" & V.Cultivo & ";", G.Cultivos) > 0, CountRows(Filter(ps, ini >= Ini && ini <= Fin)) > 0, CountRows(Filter(ps, ini >= Ini && ini <= Fin && Find(";" & V.Cultivo & ";", Cultivos) > 0)) > 0, ini >= Max(ps, Libre), Find(";" & V.Cultivo & ";", G.Cultivos) > 0, false))}))), Ok),
+                                         "Cap", SortOrder.Descending), "Ini", SortOrder.Ascending))},
+                                     If(C.Cod <> "" && C.Ini <= varFinPlan,
+                                         Table({Lote: "L" & Text(varLoteBase + CountRows(colCiclos) + 1, "[$-en-US]0000"),
+                                                Inv: C.Cod, Tipo: C.Tipo, Cultivo: V.Cultivo, ES: V.ES,
+                                                FechaTrasplante: C.Ini,
+                                                FechaFin:   DateAdd(C.Ini, V.Ciclo, TimeUnit.Days),
+                                                FechaLibre: DateAdd(C.Ini, V.Ciclo + V.Ventana, TimeUnit.Days),
+                                                Cap: C.Cap, Plantas: 0, Origen: "Auto", Hex: V.Hex}),
+                                         Filter(colCiclos, false))),
+                                 Filter(colCiclos, false))));
+
+                     Collect(colAsign,
+                         With({R: LookUp(colPend, VCRID = V.VCRID).Rest,
+                               Z: First(Filter(colCiclos, Plantas = 0 && Cultivo = V.Cultivo))},
+                             With({T: If(!IsBlank(Z.Lote),
+                                         Z,
+                                         First(SortByColumns(Filter(colCiclos,
+                                             Cultivo = V.Cultivo && Plantas < Cap
+                                             && FechaTrasplante >= V.JMin
+                                             && FechaTrasplante <= V.JMax),
+                                             "FechaTrasplante", SortOrder.Ascending)))},
+                                 If(R > 0 && T.Lote <> "",
+                                     Table({Lote: T.Lote, VCRID: V.VCRID, Nombre: V.Nombre,
+                                            Cultivo: V.Cultivo, ES: V.ES, Inv: T.Inv,
+                                            Plantas: If(R <= (T.Cap - T.Plantas) + T.Cap * varSobre / 100,
+                                                        R, T.Cap - T.Plantas),
+                                            Siembra: DateAdd(T.FechaTrasplante,
+                                                     -If(T.Tipo = "Direct", 0, V.Semillero), TimeUnit.Days),
+                                            Trasplante: T.FechaTrasplante,
+                                            Fin: T.FechaFin,
+                                            Estado: If(T.FechaTrasplante > V.TLast, "Atrasado", "Programado"),
+                                            Origen: "Auto", Hex: V.Hex}),
+                                     Filter(colAsign, false)))));
+
+                     With({U: Last(colAsign)},
+                         If(U.VCRID = V.VCRID && U.Lote <> "",
+                             Patch(colCiclos, LookUp(colCiclos, Lote = U.Lote),
+                                 {Plantas: Sum(Filter(colAsign, Lote = U.Lote), Plantas)});
+                             With({a: LookUp(colLibre, Cod = U.Inv).Libre,
+                                   b: LookUp(colCiclos, Lote = U.Lote).FechaLibre},
+                                 Patch(colLibre, LookUp(colLibre, Cod = U.Inv),
+                                     {Libre: If(b > a, b, a)}));
+                             Patch(colPend, LookUp(colPend, VCRID = V.VCRID),
+                                 {Rest: LookUp(colVCR, VCRID = V.VCRID).Plantas
+                                        - Sum(Filter(colAsign, VCRID = V.VCRID), Plantas)})))
+                 ));
+
+             RemoveIf(colCiclos, Plantas <= 0);
+
+             Collect(colAsign,
+                 ForAll(Filter(colPend, Rest > 0) As V,
+                     {Lote: "", VCRID: V.VCRID, Nombre: V.Nombre, Cultivo: V.Cultivo, ES: V.ES,
+                      Inv: "-", Plantas: V.Rest, Siembra: V.Early, Trasplante: V.TMin, Fin: V.TMin,
+                      Estado: "Sin cupo", Origen: "Auto", Hex: V.Hex}));
+
+             Set(varPendGuardar, true);
+             Set(varConfReplan, false);
+             Set(varMsg,
+                 If(varModoAuto = "TODO", "Future re-planned: ", "Pending placed: ") &
+                 CountRows(colCiclos) & " cycles  -  press Save");
+             If(varModoAuto = "SEL", Clear(colSel));
+             Select(btnKPI)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnAuto"
+      Width: =1
+      X: =29
+      Y: =0
+- btnKPI:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =ClearCollect(colLibre,
+                 ForAll(colInv As G,
+                     With({u: First(SortByColumns(Filter(colCiclos, Inv = G.Cod),
+                                    "FechaLibre", SortOrder.Descending)).FechaLibre},
+                         {Cod: G.Cod, Libre: If(!IsBlank(u) && u > G.Disp, u, G.Disp)})));
+
+             ClearCollect(colOcup,
+                 ForAll(colSemanas As S,
+                     With({ct: Filter(colCiclos, FechaTrasplante <= S.Fin && FechaFin >= S.Ini)},
+                         {Sem:     S.Sem,
+                          Ini:     S.Ini,
+                          Plantas: Sum(ct, Plantas),
+                          Casas:   CountRows(ct),
+                          Cuc:     Sum(Filter(ct, Find(";" & Cultivo & ";", varRegCuc) > 0), Plantas),
+                          Sol:     Sum(Filter(ct, Find(";" & Cultivo & ";", varRegSol) > 0), Plantas)})));
+
+             If(varHayIni,
+                 ClearCollect(colOcupIni,
+                     ForAll(colSemanas As S,
+                         With({ct: Filter(colCiclosIni, FechaTrasplante <= S.Fin && FechaFin >= S.Ini)},
+                             {Sem:     S.Sem,
+                              Ini:     S.Ini,
+                              Plantas: Sum(ct, Plantas),
+                              Casas:   CountRows(ct),
+                              Cuc:     Sum(Filter(ct, Find(";" & Cultivo & ";", varRegCuc) > 0), Plantas),
+                              Sol:     Sum(Filter(ct, Find(";" & Cultivo & ";", varRegSol) > 0), Plantas)}))),
+                 Clear(colOcupIni));
+
+             ClearCollect(colVcrEst,
+                 ForAll(AddColumns(GroupBy(Filter(colAsign, Estado <> "Sin cupo"), VCRID, g),
+                                   Asig, Sum(g, Plantas),
+                                   Atr,  CountRows(Filter(g, Estado = "Atrasado"))) As A,
+                     {VCRID: A.VCRID, Asignado: A.Asig, Atrasado: A.Atr > 0}));
+
+             If(varHayIni,
+                 ClearCollect(colRIni,
+                     ForAll(Distinct(colAsignIni, VCRID) As K,
+                         With({g: Filter(colAsignIni, VCRID = K.Value)},
+                             {VCRID:  K.Value,
+                              Casas:  Concat(Sort(Distinct(g, Inv), Value), Value, ", "),
+                              NCasas: CountRows(Distinct(g, Inv)),
+                              Pl:     Sum(g, Plantas),
+                              Tr:     First(SortByColumns(g, "Trasplante", SortOrder.Ascending)).Trasplante})));
+                 ClearCollect(colRReal,
+                     ForAll(Distinct(Filter(colAsign, Estado <> "Sin cupo"), VCRID) As K,
+                         With({g: Filter(colAsign, VCRID = K.Value && Estado <> "Sin cupo")},
+                             {VCRID:  K.Value,
+                              Casas:  Concat(Sort(Distinct(g, Inv), Value), Value, ", "),
+                              NCasas: CountRows(Distinct(g, Inv)),
+                              Pl:     Sum(g, Plantas),
+                              Tr:     First(SortByColumns(g, "Trasplante", SortOrder.Ascending)).Trasplante})));
+                 ClearCollect(colIds, ForAll(colRIni As R, {VCRID: R.VCRID}));
+                 Collect(colIds,
+                     ForAll(Filter(colRReal As R, IsBlank(LookUp(colRIni, VCRID = R.VCRID))) As R,
+                         {VCRID: R.VCRID}));
+                 ClearCollect(colCambios,
+                     ForAll(colIds As K,
+                         With({i: LookUp(colRIni,  VCRID = K.VCRID),
+                               r: LookUp(colRReal, VCRID = K.VCRID),
+                               v: LookUp(colVCR,   VCRID = K.VCRID),
+                               a: LookUp(colAsignIni, VCRID = K.VCRID)},
+                             With({cam: If(IsBlank(i.VCRID),       "New",
+                                           IsBlank(r.VCRID),       "Removed",
+                                           r.NCasas > i.NCasas,    "Split",
+                                           r.Casas <> i.Casas,     "Moved",
+                                           r.Tr <> i.Tr,           "Rescheduled",
+                                           r.Pl <> i.Pl,           "Quantity",
+                                           "No change")},
+                                 {VCRID:    K.VCRID,
+                                  Nombre:   Coalesce(v.Nombre, a.Nombre, ""),
+                                  Cultivo:  Coalesce(v.Cultivo, a.Cultivo, ""),
+                                  CasaIni:  Coalesce(i.Casas, "-"),
+                                  CasaReal: Coalesce(r.Casas, "-"),
+                                  TrIni:    i.Tr,
+                                  TrReal:   r.Tr,
+                                  PlIni:    Coalesce(i.Pl, 0),
+                                  PlReal:   Coalesce(r.Pl, 0),
+                                  Dias:     If(IsBlank(i.VCRID) || IsBlank(r.VCRID), 0,
+                                               DateDiff(i.Tr, r.Tr, TimeUnit.Days)),
+                                  Cambio:   cam,
+                                  Orden:    Switch(cam, "Removed", 1, "New", 2, "Split", 3,
+                                                   "Moved", 4, "Rescheduled", 5, "Quantity", 6, 9)})))),
+                 Clear(colCambios));
+
+             Set(varCambios, CountRows(Filter(colCambios, Cambio <> "No change")));
+             Set(varUsoCuc, Coalesce(Max(colOcup, Cuc), 0));
+             Set(varUsoSol, Coalesce(Max(colOcup, Sol), 0));
+             Set(varPedido,   Sum(Filter(colVCR, !Expirado), Plantas));
+             Set(varColocado, Sum(Filter(colAsign, Estado <> "Sin cupo"), Plantas));
+             Set(varSinCupo,
+                 Sum(ForAll(Filter(colVCR, !Expirado) As V,
+                     {p: Max(0, V.Plantas - Coalesce(LookUp(colVcrEst, VCRID = V.VCRID).Asignado, 0))}), p));
+             Set(varAtrasados, CountRows(Filter(colVcrEst, Atrasado)));
+             Set(varPartidos,
+                 CountRows(Filter(AddColumns(GroupBy(Filter(colAsign, Estado <> "Sin cupo"), VCRID, g),
+                                             n, CountRows(Distinct(g, Inv))), n > 1)));
+             Set(varExpirados, CountRows(Filter(colVCR, Expirado)));
+             Set(varUtil,
+                 Sum(ForAll(colCiclos As C,
+                     {v: C.Plantas * DateDiff(C.FechaTrasplante, C.FechaFin, TimeUnit.Days)/7}), v)
+                 / Max(1, varCapTotal * varSemanas) * 100);
+
+             ClearCollect(colKPI,
+                 {Orden:1, Lab:"Plants requested",
+                  Val: Text(varPedido, "[$-en-US]#,##0"),
+                  Sub: CountRows(Filter(colVCR, !Expirado)) & " valid VCR", Alerta:"n"},
+                 {Orden:2, Lab:"Plants placed",
+                  Val: Text(varColocado, "[$-en-US]#,##0"),
+                  Sub: Text(varColocado / Max(1, varPedido) * 100, "[$-en-US]0") & "% of demand",
+                  Alerta: If(varColocado >= varPedido, "ok", "n")},
+                 {Orden:3, Lab:"Plants not placed",
+                  Val: Text(varSinCupo, "[$-en-US]#,##0"),
+                  Sub: If(varSinCupo > 0, "Press Plan pending or add space", "All valid demand placed"),
+                  Alerta: If(varSinCupo > 0, "mal", "ok")},
+                 {Orden:4, Lab:"Expired VCR",
+                  Val: Text(varExpirados, "[$-en-US]#,##0"),
+                  Sub: "past Latest + " & varGracia & " days",
+                  Alerta: If(varExpirados > 0, "mal", "ok")},
+                 {Orden:5, Lab:"Cycles scheduled",
+                  Val: Text(CountRows(colCiclos), "[$-en-US]#,##0"),
+                  Sub: varPartidos & " VCR split between houses", Alerta:"n"},
+                 {Orden:6, Lab:"Changes vs initial",
+                  Val: If(varHayIni, Text(varCambios, "[$-en-US]#,##0"), "-"),
+                  Sub: If(varHayIni, "VCR moved, split or rescheduled", "No initial plan frozen"),
+                  Alerta: If(varHayIni && varCambios > 0, "n", "ok")},
+                 {Orden:7, Lab:"Capacity utilization",
+                  Val: Text(varUtil, "[$-en-US]0") & "%",
+                  Sub: "plant-weeks over " & varSemanas & " weeks", Alerta:"n"},
+                 {Orden:8, Lab:"Installed capacity",
+                  Val: Text(varCapTotal, "[$-en-US]#,##0"),
+                  Sub: CountRows(colInv) & " greenhouses", Alerta:"n"},
+                 {Orden:9, Lab:"Cucurbits available",
+                  Val: Text(varCapCuc - varUsoCuc, "[$-en-US]#,##0"),
+                  Sub: Text(varUsoCuc / Max(1, varCapCuc) * 100, "[$-en-US]0") & "% used at peak",
+                  Alerta: If(varUsoCuc > varCapCuc, "mal", "ok")},
+                 {Orden:10, Lab:"Solanaceae available",
+                  Val: Text(varCapSol - varUsoSol, "[$-en-US]#,##0"),
+                  Sub: Text(varUsoSol / Max(1, varCapSol) * 100, "[$-en-US]0") & "% used at peak",
+                  Alerta: If(varUsoSol > varCapSol, "mal", "ok")});
+             ClearCollect(colVista, If(varTab = "INI", colCiclosIni, colCiclos));
+             ClearCollect(colOcupVista, If(varTab = "INI", colOcupIni, colOcup))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnKPI"
+      Width: =1
+      X: =30
+      Y: =0
+- btnGuardar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varMsg, "Saving...");
+
+             If(!IsBlank(LookUp(colVerEsc, Ver = "Inicial")),
+                 Remove(PLN_Asignacion, Filter(PLN_Asignacion,
+                     Anio = varAnioOk && Sitio = varSitio && TipoPlan = "Inicial"));
+                 Remove(PLN_Ciclos, Filter(PLN_Ciclos,
+                     Anio = varAnioOk && Sitio = varSitio && TipoPlan = "Inicial"));
+                 Collect(PLN_Ciclos,
+                     ForAll(colCiclos As C,
+                         {Title: C.Lote, Invernadero: C.Inv, Cultivo: C.Cultivo,
+                          FechaTrasplante: C.FechaTrasplante, FechaFinCiclo: C.FechaFin,
+                          FechaLibre: C.FechaLibre, PlantasLote: C.Plantas, CapacidadLote: C.Cap,
+                          Origen: {Value: C.Origen}, Anio: varAnioOk, Sitio: varSitio, TipoPlan: "Inicial"}));
+                 Collect(PLN_Asignacion,
+                     ForAll(Filter(colAsign, Estado <> "Sin cupo") As A,
+                         {Title: A.VCRID & "-" & A.Lote, LoteId: A.Lote, VCRID: A.VCRID,
+                          VCRName: A.Nombre, Invernadero: A.Inv, Cultivo: A.Cultivo, Plantas: A.Plantas,
+                          FechaSiembra: A.Siembra, FechaTrasplante: A.Trasplante, FechaFin: A.Fin,
+                          SemanaIni: RoundDown(DateDiff(varIniPlan, A.Trasplante, TimeUnit.Days)/7, 0) + 1,
+                          SemanaFin: RoundDown(DateDiff(varIniPlan, A.Fin, TimeUnit.Days)/7, 0) + 1,
+                          Estado: {Value: A.Estado}, Origen: {Value: A.Origen},
+                          Anio: varAnioOk, Sitio: varSitio, TipoPlan: "Inicial"})));
+
+             ForAll(Filter(colAsgDb As D,
+                     IsBlank(LookUp(colAsign, Estado <> "Sin cupo" && Lote & "|" & VCRID = D.Clave))) As X,
+                 RemoveIf(PLN_Asignacion, ID = X.SpId));
+             ForAll(Filter(colCicDb As D, IsBlank(LookUp(colCiclos, Lote = D.Lote))) As X,
+                 RemoveIf(PLN_Ciclos, ID = X.SpId));
+
+             ForAll(colCiclos As C,
+                 With({d: LookUp(colCicDb, Lote = C.Lote),
+                       f: C.Inv & "|" & Text(C.FechaTrasplante, "yyyymmdd") & "|" &
+                          C.Plantas & "|" & C.Cap & "|" & C.Origen,
+                       r: {Title: C.Lote, Invernadero: C.Inv, Cultivo: C.Cultivo,
+                           FechaTrasplante: C.FechaTrasplante, FechaFinCiclo: C.FechaFin,
+                           FechaLibre: C.FechaLibre, PlantasLote: C.Plantas, CapacidadLote: C.Cap,
+                           Origen: {Value: C.Origen}, Anio: varAnioOk, Sitio: varSitio, TipoPlan: "Real"}},
+                     If(IsBlank(d.SpId),
+                         Patch(PLN_Ciclos, Defaults(PLN_Ciclos), r),
+                        d.Firma <> f,
+                         Patch(PLN_Ciclos, LookUp(PLN_Ciclos, ID = d.SpId), r))));
+
+             ForAll(Filter(colAsign, Estado <> "Sin cupo") As A,
+                 With({d: LookUp(colAsgDb, Clave = A.Lote & "|" & A.VCRID),
+                       f: A.Inv & "|" & A.Plantas & "|" & Text(A.Trasplante, "yyyymmdd") & "|" & A.Estado,
+                       r: {Title: A.VCRID & "-" & A.Lote, LoteId: A.Lote, VCRID: A.VCRID,
+                           VCRName: A.Nombre, Invernadero: A.Inv, Cultivo: A.Cultivo, Plantas: A.Plantas,
+                           FechaSiembra: A.Siembra, FechaTrasplante: A.Trasplante, FechaFin: A.Fin,
+                           SemanaIni: RoundDown(DateDiff(varIniPlan, A.Trasplante, TimeUnit.Days)/7, 0) + 1,
+                           SemanaFin: RoundDown(DateDiff(varIniPlan, A.Fin, TimeUnit.Days)/7, 0) + 1,
+                           Estado: {Value: A.Estado}, Origen: {Value: A.Origen},
+                           Anio: varAnioOk, Sitio: varSitio, TipoPlan: "Real"}},
+                     If(IsBlank(d.SpId),
+                         Patch(PLN_Asignacion, Defaults(PLN_Asignacion), r),
+                        d.Firma <> f,
+                         Patch(PLN_Asignacion, LookUp(PLN_Asignacion, ID = d.SpId), r))));
+
+             ClearCollect(colEstNuevo,
+                 ForAll(colVCR As V,
+                     With({a: Coalesce(LookUp(colVcrEst, VCRID = V.VCRID).Asignado, 0)},
+                         {VCRID: V.VCRID, SpId: V.SpId, Viejo: V.Estado,
+                          Nuevo: If(a >= V.Plantas, "Asignado",
+                                    a > 0,         "Parcial",
+                                    V.Expirado,    "Cancelado",
+                                    "Pendiente")})));
+             RemoveIf(colEstNuevo, Nuevo = Viejo);
+             ForAll(colEstNuevo As X,
+                 Patch(PLN_VCR, LookUp(PLN_VCR, ID = X.SpId), {Estado: X.Nuevo}));
+
+             Notify("Plan saved" &
+                    If(!IsBlank(LookUp(colVerEsc, Ver = "Inicial")), " and frozen as initial plan", ""),
+                    NotificationType.Success);
+             Clear(colVerEsc);
+             Set(varPendGuardar, false);
+             Set(varConfIni, false);
+             Select(btnRecalcular)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnGuardar"
+      Width: =1
+      X: =31
+      Y: =0
+- btnAsignarManual:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =ClearCollect(colSelV, ForAll(colSel As S, LookUp(colVCR, VCRID = S.VCRID)));
+             Set(varGh, LookUp(colInv, Cod = varGhManual));
+             Set(varT, dpManFecha.SelectedDate);
+             Set(varOkM, false);
+
+             If(CountRows(colSelV) = 0,
+                 Set(varMsg, "Select at least one VCR"),
+                IsBlank(varGh.Cod),
+                 Set(varMsg, "Select a greenhouse"),
+                CountRows(Distinct(colSelV, Cultivo)) > 1,
+                 Set(varMsg, "A batch must have a single crop"),
+                !(With({ps: Filter(colPer, Cod = varGh.Cod)}, If(IsEmpty(ps), Find(";" & First(colSelV).Cultivo & ";", varGh.Cultivos) > 0, varT < Min(ps, Ini), Find(";" & First(colSelV).Cultivo & ";", varGh.Cultivos) > 0, CountRows(Filter(ps, varT >= Ini && varT <= Fin)) > 0, CountRows(Filter(ps, varT >= Ini && varT <= Fin && Find(";" & First(colSelV).Cultivo & ";", Cultivos) > 0)) > 0, varT >= Max(ps, Libre), Find(";" & First(colSelV).Cultivo & ";", varGh.Cultivos) > 0, false))),
+                 Set(varMsg, "The crop plan of " & varGh.Cod & " does not allow " & First(colSelV).Cultivo & " on " & Text(varT, "[$-es]dd/mm/yyyy")),
+                IsBlank(varT),
+                 Set(varMsg, "Set the transplant date"),
+                varT < DateAdd(Today(), First(colSelV).Semillero, TimeUnit.Days),
+                 Set(varMsg, "Too early: seedlings need " & First(colSelV).Semillero &
+                     " days. Earliest transplant " &
+                     Text(DateAdd(Today(), First(colSelV).Semillero, TimeUnit.Days), "dd/mm/yyyy")),
+                varT < LookUp(colLibre, Cod = varGh.Cod).Libre,
+                 Set(varMsg, varGh.Cod & " is busy until " &
+                     Text(LookUp(colLibre, Cod = varGh.Cod).Libre, "dd/mm/yyyy")),
+                 Set(varOkM, true));
+
+             If(varOkM,
+                 Set(varLoteBase,
+                     Coalesce(Max(ForAll(colCiclos As C, {n: IfError(Value(Mid(C.Lote, 2)), 0)}), n), 0));
+                 Set(varLoteM, "M" & Text(varLoteBase + 1, "[$-en-US]0000"));
+                 Collect(colCiclos,
+                     {Lote: varLoteM, Inv: varGh.Cod, Tipo: varGh.Tipo,
+                      Cultivo: First(colSelV).Cultivo, ES: First(colSelV).ES,
+                      FechaTrasplante: varT,
+                      FechaFin:   DateAdd(varT, First(colSelV).Ciclo, TimeUnit.Days),
+                      FechaLibre: DateAdd(varT, First(colSelV).Ciclo + First(colSelV).Ventana, TimeUnit.Days),
+                      Cap: varGh.Cap, Plantas: 0, Origen: "Manual", Hex: First(colSelV).Hex});
+                 ForAll(SortByColumns(colSelV, "TLast", SortOrder.Ascending) As V,
+                     Collect(colAsign,
+                         With({L:     LookUp(colCiclos, Lote = varLoteM),
+                               usado: Sum(Filter(colAsign, Lote = varLoteM), Plantas),
+                               rest:  V.Plantas - Sum(Filter(colAsign, VCRID = V.VCRID && Estado <> "Sin cupo"), Plantas)},
+                             If(rest > 0 && usado < L.Cap,
+                                 Table({Lote: L.Lote, VCRID: V.VCRID, Nombre: V.Nombre,
+                                        Cultivo: V.Cultivo, ES: V.ES, Inv: L.Inv,
+                                        Plantas: If(rest <= L.Cap - usado + L.Cap * varSobre / 100,
+                                                    rest, L.Cap - usado),
+                                        Siembra: DateAdd(L.FechaTrasplante, -V.Semillero, TimeUnit.Days),
+                                        Trasplante: L.FechaTrasplante, Fin: L.FechaFin,
+                                        Estado: If(L.FechaTrasplante > V.TLast, "Atrasado", "Programado"),
+                                        Origen: "Manual", Hex: V.Hex}),
+                                 Filter(colAsign, false)))));
+                 Patch(colCiclos, LookUp(colCiclos, Lote = varLoteM),
+                     {Plantas: Sum(Filter(colAsign, Lote = varLoteM), Plantas)});
+                 RemoveIf(colCiclos, Lote = varLoteM && Plantas <= 0);
+                 ForAll(colSelV As V, RemoveIf(colAsign, Estado = "Sin cupo" && VCRID = V.VCRID));
+                 ClearCollect(colResto,
+                     Filter(ForAll(colSelV As V,
+                         {VCRID: V.VCRID, Nombre: V.Nombre, Cultivo: V.Cultivo,
+                          Colocado: Sum(Filter(colAsign, VCRID = V.VCRID && Lote = varLoteM), Plantas),
+                          Casas: Concat(Filter(colAsign, VCRID = V.VCRID && Estado <> "Sin cupo"), Inv & " (" & Text(Plantas, "[$-en-US]#,##0") & ")", ", "),
+                          Rest: V.Plantas - Sum(Filter(colAsign, VCRID = V.VCRID && Estado <> "Sin cupo"), Plantas)}), Rest > 0));
+                 ClearCollect(colSel, ForAll(colResto As R, {VCRID: R.VCRID}));
+                 Set(varPop, If(IsEmpty(colResto), "", "RESTO"));
+                 Set(varPendGuardar, true);
+                 Select(btnKPI);
+                 Set(varMsg, "Batch " & varLoteM & " created in " & varGh.Cod & ": " &
+                     Text(Coalesce(LookUp(colCiclos, Lote = varLoteM).Plantas, 0), "[$-en-US]#,##0") & " plants"));
+         If(!varOkM, Notify(varMsg, NotificationType.Warning))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnAsignarManual"
+      Width: =1
+      X: =32
+      Y: =0
+- btnPlnMover:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =If(!IsBlank(varMvDest0),
+                 Set(varMvLote,  varMvRow.Lote);
+                 Set(varMvVcrId, varMvRow.VCRID);
+                 Set(varMvN,     varMvRow.Plantas);
+                 Set(varMvDest,  varMvDest0);
+                 Set(varMvV,     LookUp(colVCR, VCRID = varMvVcrId));
+                 Set(varMvG,     LookUp(colInv, Cod = varMvDest));
+
+                 ClearCollect(colBkCiclos, colCiclos);
+                 ClearCollect(colBkAsign,  colAsign);
+
+                 Patch(colCiclos, LookUp(colCiclos, Lote = varMvLote),
+                     {Plantas: LookUp(colCiclos, Lote = varMvLote).Plantas - varMvN});
+                 RemoveIf(colAsign, Lote = varMvLote && VCRID = varMvVcrId);
+                 RemoveIf(colCiclos, Lote = varMvLote && Plantas <= 0);
+
+                 Set(varMvTMin,
+                     If(varMvV.TEarly > DateAdd(Today(), varMvV.Semillero, TimeUnit.Days),
+                        varMvV.TEarly, DateAdd(Today(), varMvV.Semillero, TimeUnit.Days)));
+
+                 Set(varMvJoin,
+                     First(SortByColumns(Filter(colCiclos,
+                         Inv = varMvDest && Cultivo = varMvV.Cultivo && Plantas < Cap
+                         && FechaTrasplante >= DateAdd(Today(), varMvV.Semillero, TimeUnit.Days)
+                         && FechaTrasplante >= DateAdd(varMvV.TEarly, -varAgrupar, TimeUnit.Days)
+                         && FechaTrasplante <= DateAdd(varMvV.TLast, varAgrupar, TimeUnit.Days)),
+                         "FechaTrasplante", SortOrder.Ascending)));
+
+                 Set(varMvLibre,
+                     Coalesce(First(SortByColumns(Filter(colCiclos, Inv = varMvDest),
+                              "FechaLibre", SortOrder.Descending)).FechaLibre, varMvG.Disp));
+                 Set(varMvIni, If(varMvLibre > varMvTMin, varMvLibre, varMvTMin));
+
+                 Set(varLoteBase,
+                     Coalesce(Max(ForAll(colCiclos As C, {n: IfError(Value(Mid(C.Lote, 2)), 0)}), n), 0));
+
+                 If(IsBlank(varMvJoin.Lote) && varMvIni <= varFinPlan,
+                     Collect(colCiclos,
+                         {Lote: "M" & Text(varLoteBase + 1, "[$-en-US]0000"),
+                          Inv: varMvDest, Tipo: varMvG.Tipo, Cultivo: varMvV.Cultivo, ES: varMvV.ES,
+                          FechaTrasplante: varMvIni,
+                          FechaFin:   DateAdd(varMvIni, varMvV.Ciclo, TimeUnit.Days),
+                          FechaLibre: DateAdd(varMvIni, varMvV.Ciclo + varMvV.Ventana, TimeUnit.Days),
+                          Cap: varMvG.Cap, Plantas: 0, Origen: "Manual", Hex: varMvV.Hex}));
+
+                 Set(varMvT, If(!IsBlank(varMvJoin.Lote), varMvJoin,
+                     LookUp(colCiclos, Lote = "M" & Text(varLoteBase + 1, "[$-en-US]0000"))));
+
+                 If(!IsBlank(varMvT.Lote) && varMvT.Inv = varMvDest,
+                     Collect(colAsign,
+                         {Lote: varMvT.Lote, VCRID: varMvV.VCRID, Nombre: varMvV.Nombre,
+                          Cultivo: varMvV.Cultivo, ES: varMvV.ES, Inv: varMvDest,
+                          Plantas: If(varMvN <= varMvT.Cap - varMvT.Plantas + varMvT.Cap * varSobre / 100,
+                                      varMvN, varMvT.Cap - varMvT.Plantas),
+                          Siembra: DateAdd(varMvT.FechaTrasplante, -varMvV.Semillero, TimeUnit.Days),
+                          Trasplante: varMvT.FechaTrasplante, Fin: varMvT.FechaFin,
+                          Estado: If(varMvT.FechaTrasplante > varMvV.TLast, "Atrasado", "Programado"),
+                          Origen: "Manual", Hex: varMvV.Hex}));
+
+                 Patch(colCiclos, LookUp(colCiclos, Lote = varMvT.Lote),
+                     {Plantas: Sum(Filter(colAsign, Lote = varMvT.Lote), Plantas)});
+
+                 Set(varMvOk, CountRows(Filter(colAsign, VCRID = varMvVcrId && Inv = varMvDest)) > 0);
+                 If(!varMvOk,
+                     ClearCollect(colCiclos, colBkCiclos);
+                     ClearCollect(colAsign,  colBkAsign),
+                     Set(varPendGuardar, true);
+                     Set(varInvSel, varMvDest);
+                     Set(varLoteVer, varMvT.Lote));
+                 Set(varMsgModal,
+                     If(varMvOk, "VCR moved to " & varMvDest,
+                        varMvDest & " has no space in the horizon; the VCR stays where it was"));
+                 Clear(colBkCiclos);
+                 Clear(colBkAsign);
+                 Select(btnKPI))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnPlnMover"
+      Width: =1
+      X: =33
+      Y: =0
+- btnPlnTab:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varTab, varTabNuevo);
+        ClearCollect(colVista, If(varTab = "INI", colCiclosIni, colCiclos));
+        ClearCollect(colOcupVista, If(varTab = "INI", colOcupIni, colOcup))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnPlnTab"
+      Width: =1
+      X: =34
+      Y: =0
+- btnPerCalc:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =ForAll(Sequence(CountRows(colPerEd)) As n,
+            With({p: LookUp(colPerEd, N = n.Value), prev: LookUp(colPerEd, N = n.Value - 1)},
+                With({ini: If(p.Chain, If(n.Value = 1, varEdDisp, prev.Libre), p.Ini)},
+                    With({fin: DateAdd(ini, Max(Filter(colCultivos, Find(";" & Cultivo & ";", p.Cultivos) > 0), Ciclo) + varVentTras, TimeUnit.Days)},
+                        Patch(colPerEd, p, {Ini: ini, Fin: fin, Libre: DateAdd(fin, Max(Filter(colCultivos, Find(";" & Cultivo & ";", p.Cultivos) > 0), Ventana), TimeUnit.Days)})))))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnPerCalc"
+      Width: =1
+      X: =35
+      Y: =0
+- btnInvAbrir:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varEd, LookUp(colInv, Cod = varEdCod));
+        Set(varEdDisp, varEd.Disp); Set(varEdBase, varEd.Cultivos);
+        ClearCollect(colPerEd, Filter(colPer, Cod = varEdCod));
+        Reset(txtEdCap); Reset(txtEdArea); Reset(dpEdDisp);
+        Set(varPop, "INV")
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnInvAbrir"
+      Width: =1
+      X: =36
+      Y: =0
+- btnInvGuardar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =If(IsBlank(txtEdCap.Text) || Value(txtEdCap.Text) <= 0, Notify("Capacity is required", NotificationType.Error),
+           CountRows(Filter(colPerEd, Len(Cultivos) < 3)) > 0, Notify("Each period needs crops", NotificationType.Error),
+            With({txt: Concat(SortByColumns(colPerEd, "N", SortOrder.Ascending), Text(Ini, "yyyy-mm-dd") & "|" & Cultivos & "|" & If(Chain, "1", "0") & "|" & Text(Fin, "yyyy-mm-dd") & "|" & Text(Libre, "yyyy-mm-dd"), "§")},
+                IfError(
+                    Patch(PLN_INVERNADEROS, LookUp(PLN_INVERNADEROS, ID = varEd.SpId),
+                        {CapacidadPlantas: Value(txtEdCap.Text), AreaM2: If(IsBlank(txtEdArea.Text), Blank(), Value(txtEdArea.Text)), DisponibleDesde: dpEdDisp.SelectedDate,
+                         CultivosPermitidos: varEdBase, PlanPeriodos: txt});
+                    Patch(colInv, LookUp(colInv, Cod = varEdCod), {Cap: Value(txtEdCap.Text), Area: If(IsBlank(txtEdArea.Text), Blank(), Value(txtEdArea.Text)), Disp: dpEdDisp.SelectedDate, Cultivos: varEdBase, Per: txt});
+                    RemoveIf(colPer, Cod = varEdCod);
+                    Collect(colPer, colPerEd);
+                    Set(varCapTotal, Sum(colInv, Cap));
+                    Set(varPop, "");
+                    Set(varMsg, varEdCod & " saved · the crop plan applies to new cycles of the real plan");
+                    Select(btnKPI),
+                    Notify("Not saved: " & FirstError.Message, NotificationType.Error))))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnInvGuardar"
+      Width: =1
+      X: =37
+      Y: =0
+- btnPerDerivar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =ClearCollect(colPerEd, ForAll(Sequence(CountRows(Filter(If(varPerFuente = "INI", colCiclosIni, colCiclos), Inv = varEdCod))) As n,
+            With({c: Index(SortByColumns(Filter(If(varPerFuente = "INI", colCiclosIni, colCiclos), Inv = varEdCod), "FechaTrasplante", SortOrder.Ascending), n.Value)},
+                {Cod: varEdCod, N: n.Value, Ini: c.FechaTrasplante, Cultivos: ";" & c.Cultivo & ";", Chain: false, Fin: c.FechaFin, Libre: c.FechaLibre})))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnPerDerivar"
+      Width: =1
+      X: =38
+      Y: =0
+- btnPlnPick:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =With({v: First(colPickSel).V},
+            Switch(varPickCtx,
+                "PLN:bloque", ClearCollect(colPlnFBloque, ForAll(colPickSel As p, {B: p.V})),
+                "PLN:crop", Set(varFCultivo, v),
+                "PLN:vcrcrop", Set(varFCultivoVCR, v),
+                "PLN:mover", Set(varMvDest0, v); Select(btnPlnMover),
+                "PLN:base", Set(varEdBase, ";" & Concat(colPickSel, V, ";") & ";"),
+                "PLN:percrops", Patch(colPerEd, LookUp(colPerEd, N = varPerN), {Cultivos: ";" & Concat(colPickSel, V, ";") & ";"}); Select(btnPerCalc),
+                "PLN:asginv", ClearCollect(colAsgFInv, ForAll(colPickSel As p, {V: p.V})),
+                "PLN:asgcrop", ClearCollect(colAsgFCrop, ForAll(colPickSel As p, {V: p.V})),
+                "PLN:asgvcr", Set(varAsgFVcr, v),
+                "PLN:cambio", Set(varFCambio, v),
+                "PLN:qty", false))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnPlnPick"
+      Width: =1
+      X: =39
+      Y: =0
+- btnPlnNum:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =With({a: LookUp(colAsign, Lote = varMvRow.Lote && VCRID = varMvRow.VCRID), c: LookUp(colCiclos, Lote = varMvRow.Lote)},
+            If(varNumVal <= 0, Notify("Enter a number of plants", NotificationType.Warning),
+               varNumVal > c.Cap * (1 + varSobre / 100) - c.Plantas + a.Plantas, Notify("Max " & Text(c.Cap * (1 + varSobre / 100) - c.Plantas + a.Plantas, "[$-en-US]#,##0") & " plants in this cycle", NotificationType.Warning),
+                Patch(colAsign, a, {Plantas: varNumVal});
+                Patch(colCiclos, c, {Plantas: Sum(Filter(colAsign, Lote = varMvRow.Lote), Plantas)});
+                Set(varPendGuardar, true); Set(varMsgModal, "Plants updated"); Select(btnKPI)))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnPlnNum"
+      Width: =1
+      X: =0
+      Y: =0
+- btnPlnQuitar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =RemoveIf(colAsign, Lote = varMvRow.Lote && VCRID = varMvRow.VCRID);
+        Patch(colCiclos, LookUp(colCiclos, Lote = varMvRow.Lote), {Plantas: Sum(Filter(colAsign, Lote = varMvRow.Lote), Plantas)});
+        RemoveIf(colCiclos, Lote = varMvRow.Lote && Plantas <= 0);
+        Set(varPendGuardar, true); Set(varMsgModal, "VCR " & varMvRow.VCRID & ": plants back to pending"); Select(btnKPI)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnPlnQuitar"
+      Width: =1
+      X: =41
+      Y: =0

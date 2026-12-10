@@ -1,0 +1,43 @@
+// ===== App → propiedad OnStart  (barra de fórmulas en español) =====
+// Solo valores iniciales y colecciones vacías con su tipo. La carga de datos la hace btnCargar.
+Set(varUsuario; User().FullName);;
+Set(varUsuarioEmail; Lower(User().Email));;
+Set(varSitio; "Salama Station");;
+Set(varAnio; Year(Today()));;
+Set(varAnioTmp; Year(Today()));;
+Set(varPagina; "st");;
+Set(varPop; "");; Set(varPopVolver; "");;
+Set(varPick; false);; Set(varTxt; false);; Set(varRg; false);; Set(varNum; false);; Set(varConf; false);;
+Set(varMsgCarga; "");; Set(varMsg; "");; Set(varMsgModal; "");;
+Set(varCargado; false);; Set(varPlanCargado; false);;
+Set(varRngD; Blank());; Set(varRngH; Blank());;
+Set(varFamSt; "Solanaceas");;
+Set(varSumFam; "");; Set(varSumWf; "");; Set(varSumQ; "");; Set(varSumView; "cards");; Set(varSumLim; 48);; Set(varSumOver; false);;
+Set(varSumWkD; Blank());; Set(varSumWkH; Blank());;
+Set(varTab; "INI");; Set(varCfgTab; "crop");; Set(varCfgCrop; "");;
+Set(varPickVacio; "");; Set(varNSVcrIni; "");;
+ClearCollect(colSitios; {S: "Salama Station"}; {S: "Guatemala-EXT"});;
+ClearCollect(colSeasonsSel; {S: ""});;   Clear(colSeasonsSel);;
+ClearCollect(colSeasonsTmp; {S: ""});;   Clear(colSeasonsTmp);;
+ClearCollect(colFCur; {K: ""});;         Clear(colFCur);;
+ClearCollect(colFSum; {Col: ""; V: ""});; Clear(colFSum);;
+ClearCollect(colFTx; {Col: ""; T: ""});;  Clear(colFTx);;
+ClearCollect(colFRg; {Col: ""; T: ""; M: ""; D1: Today(); D2: Today(); N1: 0; N2: 0});; Clear(colFRg);;
+ClearCollect(colChips; {Id: ""; Col: ""; Txt: ""});; Clear(colChips);;
+ClearCollect(colVisCols; {K: ""});;      Clear(colVisCols);;
+ClearCollect(colVisTmp; {K: ""});;       Clear(colVisTmp);;
+ClearCollect(colSumSel; {ID: 0});;       Clear(colSumSel);;
+ClearCollect(colReqPre; {ID: 0});;       Clear(colReqPre);;
+ClearCollect(colReqSel; {ID: 0});;       Clear(colReqSel);;
+ClearCollect(colReqGsr; {ID: ""; Loc: ""; Col: ""});; Clear(colReqGsr);;
+ClearCollect(colPickItems; {V: ""; T: ""; S: ""; Hex: ""});; Clear(colPickItems);;
+ClearCollect(colPickSel; {V: ""});;      Clear(colPickSel);;
+ClearCollect(colSel; {VCRID: ""});;      Clear(colSel);;
+ClearCollect(colVerEsc; {Ver: ""});;     Clear(colVerEsc);;
+ClearCollect(colPlnFBloque; {B: ""});;   Clear(colPlnFBloque);;
+ClearCollect(colAsgFInv; {V: ""});;      Clear(colAsgFInv);;
+ClearCollect(colAsgFCrop; {V: ""});;     Clear(colAsgFCrop);;
+ClearCollect(colSetKV; {K: ""; V: ""});; Clear(colSetKV)
+
+// ===== scrMain → OnVisible =====
+// If(!varCargado; Set(varCargado; true);; Select(btnCargar))

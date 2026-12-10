@@ -1,0 +1,54 @@
+// ===== App → propiedad Formulas  (barra de fórmulas en español: ; y ;;) =====
+// Cambia SOLO la URL de nfUrlCargas por la de tu biblioteca "Cargas Pipeline".
+nfUrlCargas = "https://TU-TENANT.sharepoint.com/sites/Proyecto-usuarios/Cargas%20Pipeline";
+
+nfMovil = App.Width < 768;
+nfTablet = App.Width < 1100;
+
+nfCol = {
+    Ink: "#12120e"; Txt: "#32312c"; Muted: "#84837a"; Line: "#e0dfd6"; Line2: "#c7c6ba";
+    Bg: "#f2f1ec"; Surf: "#fdfdfb"; Surf2: "#f7f6f1";
+    G9: "#1f5c46"; G7: "#2c7a5d"; Lime: "#98d046"; GSoft: "#eaf4e2";
+    Red: "#d03b3b"; RedSoft: "#fbe9e7"; Amb: "#d68b00"; Blue: "#2a78d6"; BlueSoft: "#e7eefd"
+};
+
+nfPaginas = Table(
+    {K: "st";   T: "Pipeline status"};
+    {K: "sum";  T: "Summary"};
+    {K: "plan"; T: "Greenhouse Planner"};
+    {K: "cfg";  T: "Configuration"}
+);
+
+nfEtapas = Table(
+    {Key: "SowingMale";        Nombre: "Sowing";               Orden: 1};
+    {Key: "SowingFem";         Nombre: "Sowing female";        Orden: 2};
+    {Key: "TissuePre";         Nombre: "Tissue pre-planting";  Orden: 3};
+    {Key: "FingerprintTissue"; Nombre: "Fingerprint tissue";   Orden: 4};
+    {Key: "Transplant";        Nombre: "Transplant";           Orden: 5};
+    {Key: "TissuePost";        Nombre: "Tissue post-planting"; Orden: 6};
+    {Key: "PolStart";          Nombre: "Pollination start";    Orden: 7};
+    {Key: "PolEnd";            Nombre: "Pollination finish";   Orden: 8};
+    {Key: "Miniprint";         Nombre: "Miniprint";            Orden: 9};
+    {Key: "HarvestFirst";      Nombre: "First harvest";        Orden: 10};
+    {Key: "HarvestLast";       Nombre: "Last harvest";         Orden: 11};
+    {Key: "Processing";        Nombre: "Processing";           Orden: 12};
+    {Key: "FingerprintSeeds";  Nombre: "Fingerprint seeds";    Orden: 13};
+    {Key: "SPA";               Nombre: "SPA";                  Orden: 14};
+    {Key: "Shipping";          Nombre: "Shipping";             Orden: 15}
+);
+
+nfStatus = ["New"; "Active"; "In Progress"; "Completed"; "Locked"; "Cancelled"];
+
+nfActs = Table(
+    {K: "Preparacion de semilla para siembra"; N: "Sowing";            Ic: "🌱"; Ex: false; St: "SowingMale"};
+    {K: "Colecta de Tejido";                   N: "Tissue collection"; Ic: "🧪"; Ex: false; St: "TissuePre"};
+    {K: "Envio de semillas";                   N: "Seed export";       Ic: "📦"; Ex: true;  St: "Shipping"};
+    {K: "Envio de tejido";                     N: "Tissue shipment";   Ic: "✈️"; Ex: true;  St: "TissuePre"}
+);
+
+nfRequestTypes = ["Pre-planting"; "Post-planting"; "Miniprint"; "Fingerprint"; "Genotyping by Sequencing (gbs)"];
+
+nfTreatments = Choices([@'EXPORT-IMPORT'].Treatment);
+
+// 7.º día hábil desde hoy (gloFechaEntregaEst de procesos01)
+nfEntregaEst = Last(FirstN(Filter(ForAll(Sequence(15); DateAdd(Today(); Value; TimeUnit.Days)); Weekday(Value) <> 1 && Weekday(Value) <> 7); 7)).Value;

@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breeding Pipeline · v4</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#12120e;--txt:#32312c;--muted:#84837a;--faint:#a9a89e;--bg:#f2f1ec;--surf:#fdfdfb;--surf2:#f7f6f1;--line:#e0dfd6;--line2:#c7c6ba;
+--g9:#1f5c46;--g7:#2c7a5d;--lime:#98d046;--gsoft:#eaf4e2;--red:#d03b3b;--redsoft:#fbe9e7;--amb:#d68b00;--ambsoft:#fbf1dc;--ok:#0ca30c;--oksoft:#e6f6e6;
+--pur:#5c468c;--pursoft:#efeaf7;--blue:#2a78d6;--bluesoft:#e7eefd;--r:10px;--sh:0 6px 22px rgba(18,18,14,.10)}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:13px}
+button,input,select,textarea{font-family:inherit;font-size:13px}button{cursor:pointer}
+.hdr{background:var(--surf);border-bottom:1px solid var(--line);padding:10px 16px 0;position:sticky;top:0;z-index:20}
+.hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{margin-right:auto;min-width:200px}.brand b{display:block;font-size:20px;color:var(--g9)}.brand span{font-size:11px;color:var(--muted)}
+.hbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 11px;font-weight:600;color:var(--ink);white-space:nowrap}
+.hbtn:hover{background:var(--gsoft);border-color:var(--g7)}.hbtn small{color:var(--muted);font-weight:500}
+.av{width:32px;height:32px;border-radius:50%;background:var(--g7);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.nav{display:flex;gap:2px;margin-top:8px;overflow-x:auto}
+.nav button{border:0;background:transparent;padding:10px 14px;font-weight:600;color:#55544c;border-bottom:3px solid transparent;white-space:nowrap}
+.nav button.on{color:var(--g9);border-bottom-color:var(--lime)}
+main{padding:14px 16px 90px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.h1{font-size:17px;font-weight:700;color:var(--ink);margin:0}.sub{font-size:11.5px;color:var(--muted)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r)}.pad{padding:12px 14px}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 12px;font-weight:600;color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--gsoft);border-color:var(--g7)}.btn.pri{background:var(--g9);color:#fff;border-color:var(--g9)}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:#fff}.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{color:var(--red);border-color:#e9b5b0}.btn.sm{padding:4px 9px;font-size:12px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--oksoft);color:#0a7a0a}.p-red{background:var(--redsoft);color:var(--red)}.p-amb{background:var(--ambsoft);color:#9a6400}
+.p-gry{background:#ecebe5;color:#6b6a62}.p-blue{background:var(--bluesoft);color:#1e4fa0}.p-pur{background:var(--pursoft);color:var(--pur)}.p-g{background:var(--gsoft);color:var(--g9)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:7px 11px;font-weight:600;color:#55544c;white-space:nowrap}
+.seg button.on{background:var(--lime);color:#fff}.seg.dk button.on{background:var(--g9)}
+.fbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.fb{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:6px 10px;font-weight:600;color:var(--ink);font-size:12px;white-space:nowrap}
+.fb.on{border-color:var(--g7);background:var(--gsoft);color:var(--g9)}.fb.date{border-color:#9fc3ee;background:#f2f7fe;color:#1e4fa0}
+.search{border:1px solid var(--line2);border-radius:8px;padding:7px 10px;min-width:220px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.kpi .l{font-size:11px;color:var(--muted);font-weight:600}.kpi .v{font-size:23px;font-weight:700;color:#12120e}.kpi .s{font-size:10.5px;color:var(--faint)}
+.v.ok{color:var(--ok)!important}.v.mal{color:var(--red)!important}
+.galkpi{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.galkpi .kpi{min-width:235px;flex:0 0 235px}
+.tabs{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.tabs button{border:0;background:transparent;border-radius:8px;padding:8px 16px;font-weight:600;color:#55544c}
+.tabs button.on{background:#98d046;color:#fff}.tabs .b{background:var(--red);color:#fff;border-radius:8px;font-size:10px;padding:0 5px;margin-left:4px}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:10px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.bar{height:7px;background:#e6e6dd;border-radius:9px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--g7);border-radius:9px}
+table.t{border-collapse:collapse;width:100%;font-size:12px}
+table.t th{position:sticky;top:0;background:var(--surf2);color:#55544c;text-align:left;font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+table.t tr.grp th{background:#e9e8e1;color:var(--g9);text-transform:uppercase;font-size:10.5px;letter-spacing:.3px;border-right:2px solid #fff}
+table.t td{padding:6px 8px;border-bottom:1px solid #efeee8;white-space:nowrap}
+table.t tr:hover td{background:#fafaf6}
+table.t th.hf{cursor:pointer}table.t th.hf:hover{background:#eef5e6}table.t th.hf.on{background:var(--gsoft);color:var(--g9)}
+table.t tr.gr td{background:#f1f0ea;font-weight:700;color:var(--ink);border-top:2px solid #e0dfd6}
+.tsc{overflow:auto;max-height:64vh;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.note{border-left:3px solid var(--lime);background:#f7fbf1;padding:8px 12px;border-radius:6px;font-size:12px;color:#3b4a2e;margin:8px 0}
+.note.w{border-color:var(--amb);background:#fdf7ea;color:#6b4a00}.note.i{border-color:var(--blue);background:#f2f6fe;color:#1e3a8a}
+.devnote{display:none}body.dev .devnote{display:block}
+body.dev [data-ctl]{position:relative;outline:1px dashed rgba(42,120,214,.4)}
+body.dev [data-ctl]::after{content:attr(data-ctl);position:absolute;top:-8px;left:4px;background:#2a78d6;color:#fff;font:600 9px/1.4 Consolas,monospace;padding:0 4px;border-radius:3px;z-index:5;pointer-events:none;white-space:nowrap}
+.sc{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;cursor:pointer;position:relative}
+.sc:hover{border-color:var(--g7);box-shadow:var(--sh)}.sc.sel{outline:2px solid var(--blue);background:#f6f9ff}
+.sc .nm{font-weight:700;color:var(--ink);font-size:12.5px;word-break:break-all;line-height:1.25;margin-top:6px;padding-right:22px}
+.sc .mt{font-size:11px;color:var(--muted);margin-top:3px}
+.sc .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+.sc .kv div{background:var(--surf2);border-radius:6px;padding:4px 6px}.sc .kv b{display:block;font-size:12.5px;color:var(--ink)}.sc .kv span{font-size:10px;color:var(--muted)}
+.lines{display:flex;gap:2px;margin-top:9px}.lines i{flex:1;height:7px;border-radius:3px;background:#e6e6dd}
+.st-COMPLETED{background:#2c7a5d!important}.st-CURRENT{background:#98d046!important}.st-LATE{background:#d03b3b!important}.st-SCHEDULED{background:#e6e6dd!important}
+.prog{position:relative;height:16px;background:#efeee8;border-radius:8px;margin-top:8px;overflow:hidden}
+.prog i{position:absolute;left:0;top:0;bottom:0;background:#c9dfb0}.prog span{position:absolute;inset:0;font-size:10px;font-weight:600;line-height:16px;padding:0 6px;color:var(--ink)}
+.ck{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:6px;border:2px solid var(--line2);background:#fff;display:grid;place-items:center;font-size:12px;color:#fff}
+.sel .ck{background:var(--blue);border-color:var(--blue)}
+.cchip{display:inline-block;border-radius:5px;padding:1px 7px;font-size:10.5px;font-weight:600;color:#fff;margin:1px 3px 1px 0;white-space:nowrap}
+.vc{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;cursor:pointer;position:relative;border-left:5px solid var(--line2)}
+.vc:hover{box-shadow:var(--sh)}.vc.sel{outline:2px solid var(--blue);background:#f6f9ff}
+.vc .ln{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;margin-top:3px}
+.ab{position:fixed;left:0;right:0;bottom:0;background:#12120e;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:30}
+.flow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.flow div{flex:1;min-width:160px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11.5px}.flow b{display:block;color:var(--g9)}
+.tl{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:auto}.tli{min-width:1150px}
+.tr{display:grid;grid-template-columns:78px 70px 1fr;align-items:center;border-bottom:1px solid #e0dfd6}
+.tr.hd{background:#fdfdfb;position:sticky;top:0;z-index:2}
+.tr .c{font-weight:700;color:var(--ink);padding-left:8px;font-size:12px}.tr .k{font-size:11px;color:#55544c;text-align:right;padding-right:6px}
+.tr.click{cursor:pointer}.tr.click:hover{background:#fafaf5}
+.months{display:flex;height:20px}.months div{border-left:3px solid #c7c6ba;font-size:11px;font-weight:700;color:#12120e;text-align:center;line-height:18px;overflow:hidden;white-space:nowrap}
+.wks{display:flex;height:16px;border-top:3px solid #c7c6ba}.wks div{flex:1;font-size:8.5px;font-weight:600;text-align:center;line-height:16px;overflow:hidden;border-left:1px solid #f2f1ec}.wks div.m{border-left-color:#c7c6ba}
+.cells{display:flex;height:30px}.cells i{flex:1;height:28px;margin-top:1px;background:#fdfdfb;border-left:1px solid #f2f1ec}
+.cells i.cl{background:#e6e6dd}.cells i.na{background:#b9b8ac}.cells i.dim{background:#efeee8}
+.cells i.l{border-top-left-radius:6px;border-bottom-left-radius:6px}.cells i.r{border-top-right-radius:6px;border-bottom-right-radius:6px}
+.cells i.dif{box-shadow:inset 0 0 0 2px #d03b3b}
+.ocup{height:114px;border-top:2px solid #c7c6ba;border-bottom:2px solid #c7c6ba;background:#fdfdfb;display:flex;align-items:flex-end}
+.ocup div{flex:1;height:110px;display:flex;align-items:flex-end;justify-content:center;border-left:1px solid #f2f1ec}.ocup div.m{border-left-color:#c7c6ba}
+.ocup div i{width:76%;border-radius:2px 2px 0 0}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#55544c}
+.cyc{border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:10px;overflow:hidden}
+.cyc .ch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#f7f6f1;border-bottom:1px solid var(--line)}
+.vrow{display:grid;grid-template-columns:110px 1fr 90px 150px auto;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #f0efe9;font-size:12px}
+.scrim{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:10px}
+.pop{background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:min(440px,100%);max-height:calc(100vh - 20px);display:flex;flex-direction:column;overflow:hidden}
+.pop.lg{width:min(860px,100%)}.pop.xl{width:min(1160px,100%)}
+.ph{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}.ph b{font-size:15px;color:var(--ink);flex:1}
+.ph .x{border:0;background:transparent;font-size:20px;color:var(--muted);width:34px;height:34px;border-radius:8px}.ph .x:hover{background:#f0efe9}
+.pb{padding:4px 16px 12px;overflow:auto;flex:1}.pf{display:flex;gap:8px;justify-content:flex-end;padding:10px 16px;border-top:1px solid var(--line);background:#fbfbf8;flex-wrap:wrap;align-items:center}
+.pkl{display:flex;flex-direction:column;gap:4px;margin-top:8px;max-height:52vh;overflow:auto}
+.pki{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.pki:hover{background:#f6faf2}.pki.on{border-color:#166534;background:rgba(22,101,52,.08);font-weight:700}.pki .chk{color:#166534;font-weight:700}.pki small{color:var(--muted);font-weight:400}
+.frm{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px}
+.fld label{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.fld input,.fld select,.fld textarea,.fld .ro{width:100%;border:1px solid var(--line2);border-radius:7px;padding:7px 9px;background:#fff}
+.fld .ro{background:var(--surf2);min-height:32px}.fld .ro.auto{background:#f2f7fe;border-color:#c9dcf5}
+.fld .pk{width:100%;text-align:left;border:1px solid var(--line2);border-radius:7px;padding:7px 9px;background:#fff;font-weight:600;color:var(--ink)}
+.sec{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-weight:700;color:var(--g9);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.sec:before{content:"";width:4px;height:16px;background:var(--lime);border-radius:2px}
+.stabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:10px;overflow-x:auto}
+.stabs button{border:0;background:transparent;padding:8px 12px;font-weight:600;color:#55544c;border-bottom:3px solid transparent;white-space:nowrap}
+.stabs button.on{color:var(--g9);border-bottom-color:var(--lime)}
+.steps{display:flex;gap:6px;margin:4px 0 12px}.steps div{flex:1;text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding-top:6px;border-top:4px solid #e6e6dd}
+.steps div.on{color:var(--g9);border-color:var(--lime)}.steps div.dn{color:var(--g7);border-color:var(--g7)}
+.oc{border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;background:#fff}.oc:hover{border-color:var(--g7)}.oc.on{outline:2px solid var(--blue);background:#f6f9ff}
+.oc b{display:block;margin-top:4px;color:var(--ink)}.oc small{color:var(--muted)}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#12120e;color:#fff;padding:10px 16px;border-radius:8px;z-index:200;font-weight:600;max-width:90vw}
+.stg{display:grid;grid-template-columns:180px 1fr 54px 90px 210px;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid #f0efe9}
+.stg.h{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.stg.c{cursor:pointer}.stg.c:hover{background:#fafaf5}
+.stack{display:flex;height:16px;border-radius:5px;overflow:hidden;background:#f2f1ec}.stack i{height:100%}
+.lnk{color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);border-radius:14px;padding:2px 4px 2px 9px;font-size:11.5px;background:#fff;margin:2px}
+.chip button{border:0;background:#eee;border-radius:50%;width:18px;height:18px;font-size:11px;line-height:1}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ptile{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;cursor:pointer}.ptile:hover{border-color:var(--g7);box-shadow:var(--sh)}.ptile .v{font-size:22px;font-weight:700;color:var(--ink)}
+.mx td.n{text-align:center;cursor:pointer}.mx td.n:hover{background:var(--gsoft)}
+@media(max-width:900px){.cols2{grid-template-columns:1fr}.stg{grid-template-columns:120px 1fr 40px;}.stg>*:nth-child(4),.stg>*:nth-child(5){display:none}.vrow{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.hdr{position:static}main{padding:10px 8px 100px}.pop{width:100%!important;max-height:100vh;border-radius:0}.scrim{padding:0}.search{min-width:0;flex:1}.brand{min-width:0;width:100%}}
+.cent .fld input,.cent .fld textarea,.cent .fld .ro,.cent .fld .pk{text-align:center}.cent .fld label{text-align:center}
+.ptl{display:grid;gap:3px;align-items:stretch;min-width:900px}.ptl>div{font-size:11px}
+.ptl .hd{font-size:10px;font-weight:700;color:var(--muted);text-align:center;padding:2px 0;line-height:1.2}.ptl .hd.today{color:var(--g9)}
+.ptl .lb{padding:6px 4px;border-bottom:1px solid #f0efe9}.ptl .lb b{color:var(--ink)}
+.hc{border-radius:5px;display:grid;place-items:center;font-weight:700;min-height:30px;cursor:pointer;color:var(--ink)}
+.hc.z{cursor:default;color:#c7c6ba;font-weight:500}.hc.band{background:#eef5e6}.hc.td{outline:2px solid var(--lime);outline-offset:-2px}
+.hc.ov{background:var(--redsoft);color:var(--red)}.hc.tot{background:var(--surf2)}
+.prd{display:grid;grid-template-columns:70px 1.1fr 1.4fr 1fr 1fr 34px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #f0efe9}
+</style>
+</head>
+<body>
+<header class="hdr" data-ctl="conHeader">
+ <div class="hrow">
+  <div class="brand" data-ctl="lblSeccion"><b id="hTitle"></b></div>
+  <button class="hbtn" data-ctl="btnSitio → popup" onclick="pickSite()">📍 <span id="hSite"></span> ▾</button>
+  <button class="hbtn" data-ctl="btnAnio → popup (varAnio + colSeasons)" onclick="pickYear()"><span id="hYear"></span> ▾</button>
+  <button class="hbtn" data-ctl="btnMisSolicitudes" onclick="myRequests()">📨 My requests</button>
+  <button class="btn blue" data-ctl="btnNewRequest (Button11)" onclick="newRequest()">+ New request</button>
+  <button class="hbtn" onclick="document.body.classList.toggle('dev')" title="Power Apps control names">&lt;/&gt;</button>
+  <div class="av" title="User().FullName">AR</div>
+ </div>
+ <nav class="nav" id="nav" data-ctl="galMenu"></nav>
+</header>
+<main id="main"></main>
+<div id="pops"></div><div id="abar"></div>
+<script>
+/* ============ helpers ============ */
+const TODAY=new Date(2026,11,10);
+const D=(y,m,d)=>new Date(y,m-1,d), addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dd=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear():'';
+const dm=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'):'';
+const iso=d=>d?new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10):'';
+const pd=s=>s?new Date(s+'T00:00'):null;
+const diff=(a,b)=>Math.round((b-a)/864e5), fmt=n=>(n===null||n===undefined||n==='')?'':Math.round(n).toLocaleString('en-US');
+let seed=21;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};const pick=a=>a[Math.floor(rnd()*a.length)];const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const clone=a=>JSON.parse(JSON.stringify(a),(k,x)=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT/.test(x)?new Date(x):x);
+
+/* ============ CONFIGURATION DATA (one place: Configuration) ============ */
+const FAMILIES=[{n:'Solanaceas',ic:'🍅'},{n:'Cucurbits',ic:'🥒'}];          // CFG_CATALOGOS Tipo=Family
+let WORKFLOWS=['SSD','VTI','DISCOVERY','OTHERS'];                            // CFG_CATALOGOS Tipo=Workflow
+const OPTYPES=['Self','Cross','Cross / Self','3 operations'];                // global list (not per crop)
+const SET_STATUS=['New','Active','In Progress','Completed','Locked','Cancelled'];
+const CROPS=[ // PLN_Parametros + CFG: crop → family, color, days
+ {c:'Tomato',es:'Tomate',fam:'Solanaceas',hex:'#B23A32',nur:28,gh:120,win:14},{c:'Tomato Cherry',es:'Tomate cherry',fam:'Solanaceas',hex:'#E0645A',nur:28,gh:115,win:14},
+ {c:'Pepper',es:'Chile',fam:'Solanaceas',hex:'#C97E17',nur:42,gh:150,win:14},{c:'Melon',es:'Melón',fam:'Cucurbits',hex:'#88BC30',nur:14,gh:90,win:10},
+ {c:'Watermelon',es:'Sandía',fam:'Cucurbits',hex:'#7E3A66',nur:14,gh:100,win:10},{c:'Cucumber',es:'Pepino',fam:'Cucurbits',hex:'#17456B',nur:14,gh:85,win:10}];
+const crop=c=>CROPS.find(x=>x.c===c)||{c,es:c,fam:'',hex:'#9a9a90',nur:0,gh:0,win:0};
+const famOf=c=>crop(c).fam;
+/* Stages = colEtapas (DATASUMMARY1 columns <Key>Exp / <Key>Real) */
+const STAGES=[{k:'SowingMale',n:'Sowing'},{k:'SowingFem',n:'Sowing female'},{k:'TissuePre',n:'Tissue pre-planting'},{k:'FingerprintTissue',n:'Fingerprint tissue'},{k:'Transplant',n:'Transplant'},
+ {k:'TissuePost',n:'Tissue post-planting'},{k:'PolStart',n:'Pollination start'},{k:'PolEnd',n:'Pollination finish'},{k:'Miniprint',n:'Miniprint'},{k:'HarvestFirst',n:'First harvest'},
+ {k:'HarvestLast',n:'Last harvest'},{k:'Processing',n:'Processing'},{k:'FingerprintSeeds',n:'Fingerprint seeds'},{k:'SPA',n:'SPA'},{k:'Shipping',n:'Shipping'}];
+const stName=(k,c)=>k==='SowingMale'&&c==='Cucumber'?'Sowing male':(STAGES.find(s=>s.k===k)||{n:k}).n;
+/* Cycle template per crop (PHENOLOGY_CONFIG1): applies + days from sowing. Cucurbits curve = provisional */
+const SOL_OFF={SowingMale:0,SowingFem:6,TissuePre:11,FingerprintTissue:14,Transplant:28,TissuePost:40,PolStart:58,PolEnd:68,Miniprint:75,HarvestFirst:108,HarvestLast:120,Processing:124,FingerprintSeeds:130,SPA:134,Shipping:150};
+const TPL={};CROPS.forEach(c=>{TPL[c.c]={};STAGES.forEach(s=>{const cuc=c.fam==='Cucurbits';TPL[c.c][s.k]={ap:s.k==='SowingFem'?c.c==='Cucumber':!(cuc&&['Miniprint','FingerprintSeeds'].includes(s.k)),off:cuc&&SOL_OFF[s.k]>20?Math.round(SOL_OFF[s.k]*.72):SOL_OFF[s.k]}})});
+const OVR=[{crop:'Tomato',ti:'HMU',k:'HarvestLast',off:128},{crop:'Pepper',ti:'',k:'Transplant',off:42}]; // optional overrides (by Trial intent)
+const off=(s,k)=>{const o=OVR.find(x=>x.crop===s.Crop&&x.k===k&&(!x.ti||x.ti===s.TrialIntent));return o?o.off:TPL[s.Crop][k].off};
+const stagesOf=s=>STAGES.filter(x=>TPL[s.Crop][x.k].ap);
+/* Catalogs per crop (CFG_CATALOGOS: Crop · Tipo · Valor · Siguiente · Workflow) */
+const GEN_SOL=['XD','F1','F2','F3','F4','F5','F6'],GEN_CUC=['XD','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10'],GEN_TI=['NS','NM','BC1','BC2','BC3','BC3F2','BC3F3'];
+const CAT={};CROPS.forEach(c=>{const cuc=c.fam==='Cucurbits',gs=(cuc?GEN_CUC:GEN_SOL);
+ CAT[c.c]={'FTS Program':[{v:'DevX',wf:'SSD'},{v:'VTI',wf:'VTI'},{v:'Discovery',wf:'DISCOVERY'},{v:'R&D',wf:'OTHERS'}],
+  Generation:gs.concat(c.c==='Watermelon'?[]:GEN_TI),'Gen>>Gen':gs.map((g,i)=>g+'>>'+(gs[i+1]||'Hand Off')).concat(c.c==='Watermelon'?[]:GEN_TI.map((g,i)=>g+'>>'+(GEN_TI[i+1]||'Hand Off'))),
+  MCT:cuc?[]:['FIR','FIS','FIP','FDR','PMU','JAL','ANC','BAP','CCT','SLR','TCS','BLK','SFG','AMH','POP','SPE'],'Trial intent':['HMU','MRK','SSD','N','NS','NM','MK','ZY','ST']}});
+const catV=(c,t)=>t==='Operation type'?OPTYPES:(CAT[c]?.[t]||[]).map(x=>typeof x==='string'?x:x.v);
+const wfOf=(c,p)=>(CAT[c]?.['FTS Program'].find(x=>x.v===p)||{wf:'OTHERS'}).wf;
+const genGenOf=(c,g)=>g?((CAT[c]?.['Gen>>Gen']||[]).find(x=>x.startsWith(g+'>>'))||''):''; // suggestion only · Gen>>Gen is its own catalog
+const PEAS=['A. Ramírez','L. Chen','M. Xitumul','R. Pérez','B. Sis','J. Morales'],NURS=['N3','N4','N5','N6','N7','N10','S1','S2'];
+/* Summary columns (Excel order). fam = families where the column applies (CFG_COLUMNAS) · auto = calculated · sp = exists in DATASUMMARY1 */
+const COLS=[
+ ['VCR ID','VCR','Identification','t',1,'all'],['Set Name','SetName','Identification','t',1,'all'],['Field','Field','Identification','t',1,'all'],['Rank','Rank','Identification','t',1,'all'],['Season','Season','Identification','t',1,'all'],
+ ['Crop','Crop','Identification','c',1,'all'],['MCT','MCT','Identification','c',1,'Solanaceas'],['FTS Program','Program','Identification','c',1,'all'],['Trial intent','TrialIntent','Identification','c',1,'all'],['Generation','Generation','Identification','c',1,'all'],
+ ['Gen>>Gen','GenGen','Identification','t',1,'all'],['Operation type','OperationType','Identification','c',1,'all'],['Status','Status','Identification','c',1,'all'],
+ ['Current cycle length','CycleLength','Initial planning','auto',0,'all'],['Remarks','Remarks','Initial planning','m',0,'all'],['Required plants','PlantsRequired','Initial planning','n',1,'all'],['Nursery','Nursery','Initial planning','c',1,'all'],
+ ['Nursery time','NurseryTime','Initial planning','auto',0,'all'],['Greenhouse','Greenhouse','Initial planning','c',1,'all'],['Transplanted plants','PlantsTransplanted','Initial planning','n',1,'all'],['PEA Responsible','PEA','Initial planning','c',1,'all'],
+ ['Earliest start date','EarliestStartDate','VCR range','d',1,'all'],['Latest start date','LatestStartDate','VCR range','d',1,'all'],
+ ['Male Sowing Date','SowingMaleReal','Timeline','d',1,'all'],['Female Sowing Date','SowingFemReal','Timeline','d',1,'Cucumber'],['GERM %','GermPct','Tracking','n',0,'all'],['Tissue collection Date','TissuePreReal','Timeline','d',1,'all'],
+ ['Expected transplanting date','TransplantExp','Timeline','auto',1,'all'],['Real transplanting date','TransplantReal','Timeline','d',1,'all'],['DDS','DDS','Production & count','auto',0,'all'],
+ ['Expected pollination start date','PolStartExp','Timeline','auto',1,'all'],['Real Pollination start date','PolStartReal','Timeline','d',1,'all'],['Expected pollination finish date','PolEndExp','Timeline','auto',1,'all'],['Real Pollination finish date','PolEndReal','Timeline','d',1,'all'],
+ ['Attemps Poll Stat','Attempts','Production & count','n',0,'all'],['Expected First harvest date','HarvestFirstExp','Timeline','auto',1,'all'],['Real first harvest date','HarvestFirstReal','Timeline','d',1,'all'],
+ ['Expected Last harvest date','HarvestLastExp','Timeline','auto',1,'all'],['Real last harvest date','HarvestLastReal','Timeline','d',1,'all'],['Cycle lenght','CycleLengthReal','Production & count','auto',0,'all'],
+ ['Expected Composite sampling date','CompositeSampling','Production & count','d',0,'all'],['Post Harvesting Start Date','ProcessingReal','Production & count','d',1,'all'],['Post Harvesting Finish Date','PostHarvFinish','Production & count','d',0,'all'],
+ ['Post harvesting time','PostHarvTime','Production & count','auto',0,'all'],['Final Stand Count - FNSC','FNSC','Production & count','n',0,'all'],['Mapped','Mapped','Production & count','c',0,'all'],['Real FRUIT COUNT','FruitCount','Production & count','n',0,'all'],
+ ['FRNUM','FRNUM','Production & count','t',0,'all'],['# de Plantas a Cosechar','PlantsToHarvest','Production & count','n',0,'all'],['Area Total (Mts2)','AreaM2','Production & count','n',0,'all'],['Area Total Has','AreaHas','Production & count','auto',0,'all'],
+ ['Gr. de Semilla','GrSemilla','Production & count','n',0,'all'],['Kls Semilla','KlsSemilla','Production & count','auto',0,'all'],['Source set/Factura','SourceSet','Traceability','t',1,'all'],['HARVINS','HARVINS','Traceability','t',0,'all'],
+ ['Modulo','Modulo','Traceability','t',0,'all'],['Linea','Linea','Traceability','t',0,'all'],['MAS Tissue Sampling Date','MASSampling','Lab samples','d',0,'all'],['MAS Shipment date','MASShipment','Lab samples','d',0,'all'],['MAS Results Available Date','MASResults','Lab samples','d',0,'all'],
+ ['MAS Selection Date','MASSelection','Lab samples','d',0,'all'],['Hand Off','HandOff','Traceability','t',0,'all'],['DDSS','DDSS','Production & count','auto',0,'all'],['Sowing Date HO','SowingDateHO','Tracking','d',0,'all'],['Germcount %','GermcountPct','Tracking','n',0,'all'],
+ ['Muestreo PIPAA-MAGA/CPE','PIPAA','Lab samples','d',0,'Solanaceas'],['Recibo de resultados de Lab. UVG','ReciboUVG','Lab samples','d',0,'Solanaceas'],['Envío para analisis ToBRFV a semillas','EnvioToBRFV','Lab samples','d',0,'Solanaceas'],
+ ['Recibo de resultados ToBRFV de Lab. UVG','ReciboToBRFV','Lab samples','d',0,'Solanaceas'],['ToBRFV Result2','ToBRFVResult2','Lab samples','c',0,'Solanaceas'],['Inspección plantas madre (FPPO)','FPPO','Lab samples','d',0,'Cucurbits'],
+ ['Seed reception date','SPAReal','Tracking','d',1,'all'],['Successes Poll Stat','Successes','Production & count','n',0,'all'],['GPS','GPS','Traceability','t',0,'all'],['GERMCOUNT Date','GermcountDate','Tracking','d',0,'all'],['Real NURSE FATE','NurseFate','Tracking','t',0,'all'],['Ship to','ShipTo','Tracking','t',0,'all']];
+const COLMAP=Object.fromEntries(COLS.map(c=>[c[1],c]));
+const colApplies=(k,fam,cr)=>{const a=COLMAP[k][5];return a==='all'||a===fam||a===cr||(a==='Cucumber'&&!cr&&fam==='Cucurbits')};
+const DEF_COLS=['VCR','SetName','Field','Season','Crop','MCT','Program','TrialIntent','Generation','OperationType','Status','PlantsRequired','Greenhouse','PlantsTransplanted','SowingMaleReal','TransplantExp','TransplantReal','PolStartExp','HarvestFirstExp','HarvestLastExp','DDS'];
+const CUSTOM=[{k:'TSWV',et:'TSWV resistance',tipo:'Yes/No',crops:['Tomato'],sec:'Identification'},{k:'Sexing',et:'Sexing notes',tipo:'Multiline text',crops:['Cucumber'],sec:'Production & count'}];
+const CFG={Gracia:21,Agrupar:7,Sobre:5,Ventana:14,Prox:10,VentTras:14,Criterio:'vent'}; // PLN_Config
+const MAILS=[{g:'Sowing · Solanaceas',crops:['Tomato','Tomato Cherry','Pepper'],acts:['Preparacion de semilla para siembra'],to:['spa.siembra@company.com','sol.breeding@company.com'],cc:['spa.lead@company.com']},
+ {g:'Sowing · Cucurbits',crops:['Melon','Watermelon','Cucumber'],acts:['Preparacion de semilla para siembra'],to:['spa.siembra@company.com','cuc.breeding@company.com'],cc:['spa.lead@company.com']},
+ {g:'Tissue collection',crops:[],acts:['Colecta de Tejido'],to:['lab.tejido@company.com'],cc:['vti.lead@company.com']},
+ {g:'Export',crops:[],acts:['Envio de semillas','Envio de tejido'],to:['export@company.com','shipping@company.com'],cc:['spa.lead@company.com']}];
+
+/* ============ GREENHOUSES (PLN_INVERNADEROS) · crop plan by period ============ */
+const INV=[];
+for(let i=1;i<=22;i++){const cuc=i>16,a=['Tomato','Tomato Cherry','Pepper'],b=['Melon','Cucumber','Watermelon'];
+ INV.push({cod:'GH'+i,bloque:i<=8?'A':i<=16?'B':'C',tipo:i%5===0?'Shade':'Greenhouse',cap:ri(26,46)*100,area:rnd()<.7?ri(900,1800):null,disp:D(2025,10,1),
+  plan:cuc?[{ini:D(2025,10,1),fin:D(2027,3,31),cultivos:b}]:i%4===0?[{ini:D(2025,10,1),fin:D(2026,4,30),cultivos:b},{ini:D(2026,5,1),fin:D(2027,3,31),cultivos:a}]:[{ini:D(2025,10,1),fin:D(2027,3,31),cultivos:a.concat(i%3?['Melon','Cucumber']:[])}]})}
+for(let i=1;i<=6;i++)INV.push({cod:'P'+i,bloque:'P',tipo:'Shade house',cap:ri(14,24)*100,area:null,disp:i===6?D(2026,3,1):D(2025,10,1),plan:[{ini:D(2025,10,1),fin:D(2027,3,31),cultivos:['Melon','Watermelon','Cucumber','Tomato']}]});
+INV.forEach(g=>{g.base=[...new Set(g.plan.flatMap(p=>p.cultivos))];g.plan=[]}); // base = crops allowed (initial plan) · plan = periods of the real plan
+/* Initial plan: only the allowed crops. Real plan: the periods (derived from the initial plan, editable). After the last period → allowed crops again. */
+const allowed=(g,c,date,ini)=>{if(ini||!g.plan.length)return g.base.includes(c);if(date<g.plan[0].ini)return g.base.includes(c);const p=g.plan.find(p=>date>=p.ini&&date<=p.fin);if(p)return p.cultivos.includes(c);const l=g.plan[g.plan.length-1];return date>=l.libre&&g.base.includes(c)};
+const maxOf=(cs,k)=>Math.max(0,...cs.map(c=>crop(c)[k]));
+function perCalc(p){p.fin=addD(p.ini,maxOf(p.cultivos,'gh')+CFG.VentTras);p.libre=addD(p.fin,maxOf(p.cultivos,'win'));return p}
+function derivePeriods(g,cs){const L=cs.filter(c=>c.inv===g.cod).sort((a,b)=>a.tras-b.tras),P=[];
+ L.forEach(c=>{const p=P[P.length-1];if(p&&c.tras<=p.fin){p.fin=new Date(Math.max(p.fin,c.fin));p.libre=new Date(Math.max(p.libre,c.libre));if(!p.cultivos.includes(c.cultivo))p.cultivos.push(c.cultivo)}else P.push({ini:c.tras,fin:c.fin,libre:c.libre,cultivos:[c.cultivo],chain:false})});return P}
+
+/* ============ VCR (PLN_VCR: VCRID · VCRName · CropName · VCRPlants · EarliestStartDate · LatestStartDate · Estado) ============ */
+const VCR=[];
+for(let i=0;i<90;i++){const c=pick(CROPS);const e=i<55?addD(D(2025,10,20),ri(0,300)):addD(D(2026,10,15),ri(0,140));
+ VCR.push({id:String(410200+i*7+ri(0,5)),nombre:`${c.c.slice(0,3).toUpperCase()}-${pick(['F2 MRK','F3 SSD','F4 HMU','BC2 MK','NS','F1 Bulk','XD'])}-${ri(1,40)}`,cultivo:c.c,plantas:ri(4,60)*50,early:e,last:addD(e,ri(14,45))})}
+const tE=v=>addD(v.early,crop(v.cultivo).nur),tL=v=>addD(v.last,crop(v.cultivo).nur),vence=v=>addD(v.last,CFG.Gracia);
+let CIC=[],ASG=[],CIC_INI=[],ASG_INI=[],cN=0,pend=false,hayIni=true,MSG='';
+const asig=id=>ASG.filter(a=>a.vcr===id).reduce((s,a)=>s+a.plantas,0);
+const expired=v=>TODAY>vence(v)&&!ASG.some(a=>a.vcr===v.id); // placed VCR are never expired
+const freeOf=(g,cs)=>{const l=cs.filter(c=>c.inv===g.cod).map(c=>c.libre);const m=l.length?new Date(Math.max(...l)):null;return m&&m>g.disp?m:g.disp};
+function place(v,need,cs,as,o={}){const cr=crop(v.cultivo);let rest=need;const TE=tE(v),TLx=tL(v);
+ for(const c of cs){if(rest<=0)break;if(c.cultivo!==v.cultivo||(o.inv&&c.inv!==o.inv)||(o.cyc&&c.cyc!==o.cyc))continue;if(!o.cyc&&Math.abs(diff(c.tras,TE))>CFG.Agrupar&&!(c.tras>=TE&&c.tras<=TLx))continue;
+  const free=Math.round(c.cap*(1+CFG.Sobre/100))-c.plantas;if(free<50)continue;const n=Math.min(rest,free);c.plantas+=n;rest-=n;
+  as.push({cyc:c.cyc,vcr:v.id,cultivo:v.cultivo,inv:c.inv,plantas:n,siembra:addD(c.tras,-cr.nur),tras:c.tras,fin:c.fin,estado:c.tras>TLx?'Atrasado':'Programado',origen:o.origen||'Auto'})}
+ if(o.cyc)return rest;
+ const ghs=INV.filter(g=>!o.inv||g.cod===o.inv).map(g=>({g,f:freeOf(g,cs)})).sort((a,b)=>a.f-b.f);
+ for(const x of ghs){if(rest<=0)break;const tras=o.fecha||new Date(Math.max(TE,x.f));if(!allowed(x.g,v.cultivo,tras,o.ini))continue;if(!o.fecha&&tras>addD(TLx,CFG.Gracia))continue;if(o.fecha&&x.f>tras)continue;
+  const n=Math.min(rest,Math.round(x.g.cap*(1+CFG.Sobre/100)));cN++;const cyc='C'+String(cN).padStart(3,'0'),fin=addD(tras,cr.gh),libre=addD(fin,cr.win);
+  cs.push({cyc,inv:x.g.cod,cultivo:v.cultivo,tras,fin,libre,cap:x.g.cap,plantas:n,origen:o.origen||'Auto'});
+  as.push({cyc,vcr:v.id,cultivo:v.cultivo,inv:x.g.cod,plantas:n,siembra:addD(tras,-cr.nur),tras,fin,estado:tras>TLx?'Atrasado':'Programado',origen:o.origen||'Auto'});rest-=n}
+ return rest}
+(()=>{const s=[...VCR].sort((a,b)=>a.last-b.last);s.slice(0,66).forEach(v=>place(v,v.plantas,CIC_INI,ASG_INI,{ini:true}));INV.forEach(g=>g.plan=derivePeriods(g,CIC_INI));CIC=clone(CIC_INI);ASG=clone(ASG_INI);
+ const one=a=>ASG.filter(x=>x.cyc===a.cyc).length===1;
+ if(ASG[7]&&one(ASG[7])){const a=ASG[7],c=CIC.find(c=>c.cyc===a.cyc);['tras','fin','libre'].forEach(k=>c[k]=addD(c[k],12));a.tras=c.tras;a.fin=c.fin}
+ if(ASG[11])ASG[11].plantas=Math.max(50,ASG[11].plantas-300);s.slice(66,72).forEach(v=>place(v,v.plantas,CIC,ASG))})();
+function vst(v){const a=asig(v.id),late=ASG.some(x=>x.vcr===v.id&&x.estado==='Atrasado');
+ if(a===0&&expired(v))return{t:'Expired',c:'p-gry',k:'EXP',col:'#84837a'};if(a===0)return{t:'Not in plan',c:'p-red',k:'PEND',col:'#d03b3b'};
+ if(a<v.plantas)return{t:'Partial '+Math.round(a/v.plantas*100)+'%',c:'p-amb',k:'PART',col:'#d68b00'};if(late)return{t:'Late',c:'p-amb',k:'DONE',col:'#ec835a'};return{t:'Placed',c:'p-ok',k:'DONE',col:'#0ca30c'}}
+/* cycle number inside each greenhouse (Cycle 1, 2, 3…) */
+const cycNo=(cs,cyc)=>{const c=cs.find(x=>x.cyc===cyc);if(!c)return '';return cs.filter(x=>x.inv===c.inv).sort((a,b)=>a.tras-b.tras).findIndex(x=>x.cyc===cyc)+1};
+
+/* ============ SETS (DATASUMMARY1) — created from a VCR or alone ============ */
+const SETS=[];let setN=1000;
+function newSetObj(o){const s=Object.assign({ID:setN++,VCR:'',SetName:'',Field:'',Rank:'',Season:'',Crop:'Tomato',MCT:'',Program:'',TrialIntent:'',Generation:'',GenGen:'',OperationType:'',Status:'New',StatusManual:false,Remarks:'',PlantsRequired:null,Nursery:'',Greenhouse:'',PlantsTransplanted:null,PEA:'',EarliestStartDate:null,LatestStartDate:null,SowingPlan:null,Extra:{}},o);
+ STAGES.forEach(x=>{if(!(x.k+'Real' in s))s[x.k+'Real']=null});return s}
+const VLINK={}; // VCR → sets created from it
+VCR.forEach((v,i)=>{if(i%7===6||v.early>addD(TODAY,25))return;const c=v.cultivo,prog=pick(catV(c,'FTS Program')),wf=wfOf(c,prog);
+ const gens=catV(c,'Generation').filter(g=>wf==='VTI'?GEN_TI.includes(g):!GEN_TI.includes(g));const gen=pick(gens.length?gens:catV(c,'Generation'));const mct=pick(catV(c,'MCT'))||'';
+ const ti=wf==='VTI'?pick(['NS','NM','MK','ZY','ST']):pick(['HMU','MRK','SSD','N']),op=gen==='XD'||wf==='VTI'?pick(['Cross','Cross / Self']):pick(['Self','Self','Cross / Self','3 operations']);
+ const a=ASG.find(x=>x.vcr===v.id);const sow=addD(v.early,ri(0,8));const yr=String(v.early.getFullYear()).slice(2);
+ const s=newSetObj({VCR:v.id,Crop:c,Program:prog,Workflow:wf,Generation:gen,GenGen:genGenOf(c,gen),MCT:mct,TrialIntent:ti,OperationType:op,
+  SetName:wf==='VTI'?`${yr}-${c[0]}-${ti}-${ri(1,9)}`:`${yr}${pick(['YA','XM','FD','DV','XJ'])}-${mct||c.slice(0,3).toUpperCase()}-${op==='Self'?'S':op==='Cross'?'XD':'SXD'}-${gen==='XD'?'XD':'SSD'+gen}-${ti}-${ri(1000,2999)}`,
+  Field:`${yr}${a?a.inv:'GH'+ri(1,22)}${mct}`,Rank:`${ri(1,200)}-${ri(201,400)}`,Season:`${v.early.getFullYear()}:0${Math.min(4,Math.floor(v.early.getMonth()/3)+1)}`,
+  PlantsRequired:v.plantas,Nursery:pick(NURS),Greenhouse:[...new Set(ASG.filter(x=>x.vcr===v.id).map(x=>x.inv))].join(', '),PEA:pick(PEAS),EarliestStartDate:v.early,LatestStartDate:v.last,SowingPlan:v.early,
+  SourceSet:rnd()<.4?'SRC-'+ri(1000,9999):'',HARVINS:pick(['24 Semillas Individual','100 Semillas Individual','1 Gramo – Cosecha en Masa'])});
+ // real dates following the expected ones
+ stagesOf(s).forEach(x=>{const e=addD(sow,off(s,x.k));if(e<addD(TODAY,-1)&&rnd()<(e<addD(TODAY,-15)?.995:.85))s[x.k+'Real']=addD(e,ri(-2,6))});
+ // keep reals chronological
+ let last=null;stagesOf(s).forEach(x=>{const r=s[x.k+'Real'];if(!r)return;if(last&&r<last)s[x.k+'Real']=addD(last,1);if(s[x.k+'Real']>TODAY)s[x.k+'Real']=null;else last=s[x.k+'Real']});
+ if(s.TransplantReal){s.PlantsTransplanted=Math.round(v.plantas*(.85+rnd()*.15));s.FNSC=Math.round(s.PlantsTransplanted*(.92+rnd()*.08));s.GermPct=ri(82,99);s.AreaM2=Math.round(s.PlantsTransplanted/2.66)}
+ if(s.PolEndReal){s.Attempts=s.PlantsTransplanted*ri(6,12);s.Successes=Math.round(s.Attempts*(.6+rnd()*.3));s.PlantsToHarvest=s.FNSC}
+ if(s.HarvestLastReal)s.FruitCount=(s.PlantsToHarvest||0)*ri(2,6);if(s.ProcessingReal)s.PostHarvFinish=addD(s.ProcessingReal,ri(3,9));if(s.SPAReal)s.GrSemilla=ri(3,250);
+ if(rnd()<.04){s.Status='Cancelled';s.StatusManual=true;s.Remarks='Not Germination'}
+ SETS.push(s);(VLINK[v.id]=VLINK[v.id]||[]).push(s.ID)});
+// sets without VCR (exception requests, recycled seed…)
+for(let i=0;i<14;i++){const c=pick(CROPS).c;const sow=addD(D(2026,1,10),ri(0,330));const gen=pick(catV(c,'Generation').slice(0,5));
+ const s=newSetObj({Crop:c,Program:'R&D',Workflow:'OTHERS',Generation:gen,GenGen:genGenOf(c,gen),MCT:pick(catV(c,'MCT'))||'',TrialIntent:'N',OperationType:'Self',SetName:`26RD-${c.slice(0,3).toUpperCase()}-EXC-${ri(100,999)}`,Field:'26GH'+ri(1,22),Season:`2026:0${Math.min(4,Math.floor(sow.getMonth()/3)+1)}`,SowingPlan:sow,Remarks:'Exception request (no VCR)',PEA:pick(PEAS)});
+ stagesOf(s).forEach(x=>{const e=addD(sow,off(s,x.k));if(e<addD(TODAY,-15))s[x.k+'Real']=addD(e,ri(0,4))});SETS.push(s)}
+
+/* ===== automatic calculations (what Power Apps does in colSets / With()) ===== */
+function sowBase(s){return s.SowingMaleReal||s.SowingPlan||s.EarliestStartDate}
+function exp(s,k){ // cascade: last real date before k + (offset k − offset of that stage)
+ const st=stagesOf(s);let base=sowBase(s),bo=0;if(!base)return null;
+ for(const x of st){if(x.k===k)break;if(s[x.k+'Real']){base=s[x.k+'Real'];bo=off(s,x.k)}}
+ return addD(base,off(s,k)-bo)}
+const planExp=(s,k)=>{const b=s.SowingPlan||s.EarliestStartDate;return b?addD(b,off(s,k)):null};
+function curStage(s){if(['Completed','Cancelled','Locked'].includes(s.Status))return null;for(const x of stagesOf(s))if(!s[x.k+'Real'])return x;return null}
+function nextStage(s,k){const st=stagesOf(s);const i=st.findIndex(x=>x.k===k);return st[i+1]||null}
+function calc(s){const st=stagesOf(s);st.forEach(x=>s[x.k+'Exp']=exp(s,x.k));
+ s.NurseryTime=crop(s.Crop).nur;s.CycleLength=off(s,'HarvestLast');
+ const sw=s.SowingMaleReal;s.DDS=sw?diff(sw,s.HarvestLastReal||TODAY):null;s.CycleLengthReal=sw&&s.HarvestLastReal?diff(sw,s.HarvestLastReal):null;
+ s.PostHarvTime=s.ProcessingReal&&s.PostHarvFinish?diff(s.ProcessingReal,s.PostHarvFinish):null;s.DDSS=s.SPAReal&&sw?diff(sw,s.SPAReal):null;
+ s.AreaHas=s.AreaM2?(s.AreaM2/1e4).toFixed(3):null;s.KlsSemilla=s.GrSemilla?(s.GrSemilla/1000).toFixed(3):null;
+ s.CropFamily=famOf(s.Crop);s.Workflow=s.Program?wfOf(s.Crop,s.Program):'';
+ if(!s.StatusManual)s.Status=!sw?'New':!curStage({...s,Status:'Active'})?'Completed':s.TransplantReal?'In Progress':'Active';
+ const end=s.HarvestLastReal||s.HarvestLastExp,pe=planExp(s,'HarvestLast');s.Dev=end&&pe?diff(pe,end):null;return s}
+const recalc=()=>SETS.forEach(calc);recalc();
+const isLive=s=>['New','Active','In Progress'].includes(s.Status);
+const stCls=(s,k)=>s[k+'Real']?'COMPLETED':curStage(s)?.k===k?(s[k+'Exp']&&s[k+'Exp']<addD(TODAY,-2)?'LATE':'CURRENT'):'SCHEDULED';
+
+/* ============ REQUESTS (SOLICITUDESPA1) ============ */
+const ACTS=[{k:'Preparacion de semilla para siembra',n:'Sowing',ic:'🌱',ex:false,st:'SowingMale'},{k:'Colecta de Tejido',n:'Tissue collection',ic:'🧪',ex:false,st:'TissuePre'},
+ {k:'Envio de semillas',n:'Seed export',ic:'📦',ex:true,st:'Shipping'},{k:'Envio de tejido',n:'Tissue shipment',ic:'🧊',ex:true,st:'TissuePre'}];
+const actN=k=>(ACTS.find(a=>a.k===k)||{n:k}).n;
+const REQ_TYPES=['Pre-planting','Post-planting','Miniprint','Fingerprint','Genotyping by Sequencing (gbs)'];
+const SOL=[];let solN=131;
+for(let i=0;i<40;i++){const s=pick(SETS),a=pick(ACTS),f=addD(TODAY,-ri(0,40));
+ SOL.push({ID:500+i,NoSolicitud:'SOL-2026-'+String(90+Math.floor(i/2)).padStart(5,'0'),Actividad:a.k,SetName:s.SetName,SetID:s.ID,Crop:s.Crop,'Requested Date':addD(f,ri(3,15)),RequestTypes:a.k==='Colecta de Tejido'?pick(REQ_TYPES):'',
+  Estatus:pick(['Solicitado','Recibido','En Proceso','Finalizado','Entregado']),FechaSolicitud:f,BOA:i%3===0?'Ardo R.':pick(PEAS),Prioridad:rnd()<.25?'Alta':'Estandar',Attachments:[]})}
+const GSR=[...Array(10)].map((_,i)=>({ID:3400+i*3,SHIP_TO_LOCATION:pick(['Woodland CA','Culiacán','Almería','Bergschenhoek','Shouguang']),SHIP_TO_COUNTRY:pick(['USA','Mexico','Spain','Netherlands','China']),TYPE_OF_SHIPMENT:pick(['Seed','Tissue']),SHIPMENT_PROGRESS:pick(['New Request','In Progress']),REQUESTED_SHIP_DATE:addD(TODAY,ri(-10,45))}));
+
+/* ============ STATE ============ */
+const S={page:'st',site:'Salama Station',anio:2026,seasons:[],rng:{d:'',h:''},
+ st:{fam:'Solanaceas',d:'',h:''},
+ sum:{fam:'',wf:'',q:'',f:{},tx:{},rg:{},wk:null,over:false,dates:[],view:'cards',cols:[...DEF_COLS],sel:new Set(),lim:48},
+ plan:{tab:'INI',fBloque:[],fCult:'',v:{tab:'PEND',cult:'',q:''},vsel:new Set(),a:{inv:[],cyc:[],crop:[],vcr:''}},cfg:{tab:'crop',crop:'Tomato'}};
+const inYear=s=>String(s.Season).startsWith(S.anio)&&(!S.seasons.length||S.seasons.includes(s.Season));
+const yearSets=()=>SETS.filter(inYear);
+
+/* ============ UI helpers ============ */
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}
+const stack=[];
+function pop(html,cls=''){const w=document.createElement('div');w.className='scrim';w.innerHTML=`<div class="pop ${cls}">${html}</div>`;w.addEventListener('mousedown',e=>{if(e.target===w)closePop()});$('pops').appendChild(w);stack.push(w);return w}
+function closePop(){const w=stack.pop();if(w){w.remove();w._close&&w._close()}}
+const ph=(t,ctl='')=>`<div class="ph" data-ctl="${ctl}"><b>${t}</b><button class="x" onclick="closePop()">✕</button></div>`;
+const kpi=(l,v,s,a='')=>`<div class="kpi"><div class="l">${l}</div><div class="v ${a}">${v}</div><div class="s">${s}</div></div>`;
+function picker({title,items,multi=false,sel=[],all='All',onApply,ctl='cntPick'}){let s=new Set(sel),q='';
+ const w=pop(`${ph(title,ctl)}<div class="pb"><input class="search" style="width:100%" placeholder="Search…"><div class="pkl"></div></div>${multi?`<div class="pf"><button class="btn" data-a="c">Clear</button><button class="btn pri" data-a="o">Apply (<span></span>)</button></div>`:''}`);
+ const L=w.querySelector('.pkl'),I=w.querySelector('input');
+ const draw=()=>{L.innerHTML=[{v:'',t:all}].concat(items).filter(x=>!q||x.v===''||(x.t+' '+(x.s||'')).toLowerCase().includes(q)).map(x=>{const on=x.v===''?s.size===0:s.has(x.v);return `<div class="pki ${on?'on':''}" data-v="${esc(x.v)}"><span>${x.dot?`<i class="dot" style="background:${x.dot}"></i>`:''}${esc(x.t)} ${x.s?`<small>· ${esc(x.s)}</small>`:''}</span><span class="chk">${on?'✓':''}</span></div>`}).join('');if(multi)w.querySelector('.pf span').textContent=s.size||'all'};
+ L.onclick=e=>{const it=e.target.closest('.pki');if(!it)return;const v=it.dataset.v;if(!multi){closePop();onApply(v);return}v===''?s.clear():s.has(v)?s.delete(v):s.add(v);draw()};
+ I.oninput=()=>{q=I.value.toLowerCase();draw()};if(multi){w.querySelector('[data-a=o]').onclick=()=>{closePop();onApply([...s])};w.querySelector('[data-a=c]').onclick=()=>{s.clear();draw()}}draw();setTimeout(()=>I.focus(),30)}
+function confirmPop(t,m,ok,fn){pop(`${ph(t)}<div class="pb"><p style="line-height:1.5">${m}</p></div><div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="cfo">${ok}</button></div>`);$('cfo').onclick=()=>{closePop();fn()}}
+function numPop(t,help,val,onSave){pop(`${ph(t,'cntPopParam')}<div class="pb"><div class="fld"><label>${t}</label><input id="npv" type="number" value="${val}"></div><div class="note">${help}</div></div><div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="npo">Save</button></div>`);$('npo').onclick=()=>{const v=Number($('npv').value);if(isNaN(v)){toast('Enter a number');return}closePop();onSave(v)}}
+function rangePop(title,o,cb){pop(`${ph(title,'cntPopRango')}<div class="pb"><div class="frm"><div class="fld"><label>From</label><input id="rd" type="date" value="${o.d||''}"></div><div class="fld"><label>To</label><input id="rh" type="date" value="${o.h||''}"></div></div></div><div class="pf"><button class="btn" id="rc">Clear</button><button class="btn pri" id="ro">Apply</button></div>`);
+ $('rc').onclick=()=>{o.d=o.h='';closePop();cb()};$('ro').onclick=()=>{const a=$('rd').value,b=$('rh').value;if(a&&b&&a>b){toast('From cannot be greater than To');return}o.d=a;o.h=b;closePop();cb()}}
+
+/* ============ HEADER ============ */
+const PAGES=[['st','Pipeline status'],['sum','Summary'],['plan','Greenhouse Planner'],['cfg','Configuration']];
+function seasonsOfYear(y){return [...new Set(SETS.map(s=>s.Season).filter(x=>String(x).startsWith(y)))].sort().reverse()}
+function header(){$('hSite').textContent=S.site;$('hTitle').textContent=(PAGES.find(p=>p[0]===S.page)||['',''])[1];const R=S.rng;
+ $('hYear').innerHTML=`${S.anio} <small>${S.seasons.length?S.seasons.join(', '):'all seasons'}${R.d||R.h?' · 📅 '+(R.d?dm(pd(R.d)):'…')+' – '+(R.h?dm(pd(R.h)):'…'):''}</small>`;
+ $('nav').innerHTML=PAGES.map(([k,t])=>`<button class="${S.page===k?'on':''}" onclick="go('${k}')">${t}</button>`).join('')}
+function go(p){S.page=p;render()}
+function pickSite(){picker({title:'Site',all:'Salama Station (default)',items:[{v:'Guatemala-EXT',t:'Guatemala-EXT'}],ctl:'cntPopSitio',onApply:v=>{if(pend){toast('Save the plan first, or Reload to discard');return}S.site=v||'Salama Station';render()}})}
+function pickYear(cb){let y=S.anio,sel=new Set(S.seasons);
+ const w=pop(`${ph('Year, seasons and date range','cntPopAnio')}<div class="pb"><div class="row" style="justify-content:center;gap:14px;margin:6px 0 10px"><button class="btn" id="yP">‹</button><b id="yV" style="font-size:24px;color:var(--ink)"></b><button class="btn" id="yN">›</button></div><div class="sub">Seasons of the year · most recent first · choose one or several</div><div class="pkl" id="yL"></div>
+  <div class="sec">Date range (optional)</div><div class="frm"><div class="fld"><label>From</label><input type="date" id="yd" value="${S.rng.d}"></div><div class="fld"><label>To</label><input type="date" id="yh" value="${S.rng.h}"></div></div>
+  <div class="note i">One range for the whole app. <b>Pipeline status</b>: timeline window · <b>Summary</b>: expected date of the stage chosen in Current stage (sowing date when no stage is chosen) · <b>New request</b>: expected date of the activity.</div></div>
+  <div class="pf"><button class="btn" id="yR">Clear range</button><button class="btn" id="yC">All seasons</button><span class="sp"></span><button class="btn pri" id="yO">Apply</button></div>`);
+ const draw=()=>{w.querySelector('#yV').textContent=y;const L=seasonsOfYear(y);w.querySelector('#yL').innerHTML=L.map(x=>`<div class="pki ${sel.has(x)?'on':''}" data-s="${x}"><span>Season ${x} <small>· ${SETS.filter(s=>s.Season===x).length} sets</small></span><span class="chk">${sel.has(x)?'✓':''}</span></div>`).join('')||'<div class="empty">No seasons</div>'};
+ w.querySelector('#yL').onclick=e=>{const i=e.target.closest('[data-s]');if(!i)return;const x=i.dataset.s;sel.has(x)?sel.delete(x):sel.add(x);draw()};
+ w.querySelector('#yP').onclick=()=>{y--;sel.clear();draw()};w.querySelector('#yN').onclick=()=>{y++;sel.clear();draw()};w.querySelector('#yC').onclick=()=>{sel.clear();draw()};
+ w.querySelector('#yR').onclick=()=>{w.querySelector('#yd').value='';w.querySelector('#yh').value=''};
+ w.querySelector('#yO').onclick=()=>{const d=w.querySelector('#yd').value,hh=w.querySelector('#yh').value;if(d&&hh&&d>hh){toast('From cannot be greater than To');return}
+  if(pend&&y!==S.anio){toast('Save the plan first, or Reload to discard');return}S.anio=y;S.seasons=[...sel];S.rng={d,h:hh};S.sum.wk=null;closePop();render();if(cb)cb()};draw()}
+function render(){header();$('abar').innerHTML='';({st:pageSt,sum:pageSum,plan:pagePlan,cfg:pageCfg})[S.page]()}
+
+/* ============ PIPELINE STATUS ============ */
+function wk0(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addD(x,-((x.getDay()+6)%7))}
+function stWeeks(){const W0=S.rng.d?wk0(pd(S.rng.d)):wk0(TODAY),We=S.rng.h?pd(S.rng.h):addD(W0,7*12-1),W=[];for(let d=W0;d<=We&&W.length<26;d=addD(d,7))W.push({ini:d,fin:addD(d,6)});return W}
+function stData(fam){const W=stWeeks(),W0=W[0].ini,We=W[W.length-1].fin,F=yearSets().filter(s=>s.CropFamily===fam),live=F.filter(isLive),fc=CROPS.filter(c=>c.fam===fam).map(c=>c.c);
+ const sown=v=>(VLINK[v.id]||[]).some(id=>{const s=SETS.find(z=>z.ID===id);return s&&s.SowingMaleReal});
+ const vS=VCR.filter(v=>fc.includes(v.cultivo)&&!sown(v)&&!expired(v)),nS=live.filter(s=>!s.VCR&&!s.SowingMaleReal&&s.SowingPlan);
+ const rows=STAGES.filter(x=>fc.some(c=>TPL[c][x.k].ap)).map(x=>{
+  if(x.k==='SowingMale'){const inW=(w0,w1)=>vS.filter(v=>v.early<=w1&&v.last>=w0).length+nS.filter(s=>s.SowingPlan>=w0&&s.SowingPlan<=w1).length;
+   return{x,sow:true,cells:W.map(w=>inW(w.ini,w.fin)),over:vS.filter(v=>v.last<TODAY).length+nS.filter(s=>s.SowingPlan<TODAY).length,tot:inW(W0,We)}}
+  const L=live.filter(s=>TPL[s.Crop][x.k].ap&&!s[x.k+'Real']&&s[x.k+'Exp']),inW=(w0,w1)=>L.filter(s=>s[x.k+'Exp']>=w0&&s[x.k+'Exp']<=w1).length;
+  return{x,cells:W.map(w=>inW(w.ini,w.fin)),over:L.filter(s=>curStage(s)?.k===x.k&&s[x.k+'Exp']<TODAY).length,tot:inW(W0,We)}});
+ return{W,rows,vS,nS,live,F}}
+function pageSt(){const st=S.st,fam=st.fam,D0=stData(fam),W=D0.W,rows=D0.rows,base=yearSets();
+ const mx=Math.max(1,...rows.flatMap(r=>r.cells)),ti=W.findIndex(w=>TODAY>=w.ini&&TODAY<=w.fin),vk=planKPIs();
+ const months=[];W.forEach(w=>{const k=w.ini.getFullYear()*12+w.ini.getMonth(),m=months.find(x=>x.k===k);m?m.n++:months.push({k,n:1,t:w.ini.toLocaleString('en-US',{month:'short'}).toUpperCase()})});
+ const gc=`grid-template-columns:200px 62px repeat(${W.length},minmax(34px,1fr)) 62px`;
+ const row=r=>{const nz=r.cells.map((n,i)=>n?i:-1).filter(i=>i>=0),a=nz[0],b=nz[nz.length-1];
+  return `<div class="lb"><b>${stName(r.x.k)}</b><div class="sub">${r.sow?'VCR Earliest – Latest start':'expected date'}</div></div>
+  <div class="hc ${r.over?'ov':'z'}" ${r.over?`onclick="stGo('${r.x.k}','over')"`:''} title="current stage, expected date passed, no real date">${r.over||'·'}</div>
+  ${r.cells.map((n,i)=>`<div class="hc ${n?'':'z'} ${!n&&i>a&&i<b?'band':''} ${i===ti?'td':''}" style="${n?`background:rgba(152,208,70,${(.18+.7*n/mx).toFixed(2)})`:''}" ${n?`onclick="stGo('${r.x.k}',${i})"`:''} title="${stName(r.x.k)} · W${wn(W[i].ini)} ${dm(W[i].ini)}–${dm(W[i].fin)} · ${n} ${r.sow?'VCR / sets to sow':'sets'}">${n||'·'}</div>`).join('')}
+  <div class="hc tot ${r.tot?'':'z'}" ${r.tot?`onclick="stGo('${r.x.k}','all')"`:''}>${r.tot}</div>`};
+ $('main').innerHTML=`
+ <div class="kpis" data-ctl="galKpiStatus">${kpi('Live sets',base.filter(isLive).length,'New · Active · In Progress')}${kpi('Required plants',fmt(base.filter(isLive).reduce((a,s)=>a+(s.PlantsRequired||0),0)),'live sets')}${kpi('Transplanted plants',fmt(base.filter(isLive).reduce((a,s)=>a+(s.PlantsTransplanted||0),0)),'live sets')}
+  ${kpi('Completed sets',base.filter(s=>s.Status==='Completed').length,'all applicable real dates','ok')}${kpi('Sets without VCR',base.filter(s=>!s.VCR).length,'exception / recycled')}${kpi('VCR without set',VCR.filter(v=>!VLINK[v.id]&&!expired(v)).length,'Greenhouse Planner → VCR requests')}</div>
+ <div class="card pad" style="margin-top:12px" data-ctl="conTimelineEtapas (galEtapas × galSemanas)">
+  <div class="row"><b>Sets by stage · timeline</b><div class="seg" data-ctl="galFamilias (CFG)">${FAMILIES.map(f=>`<button class="${fam===f.n?'on':''}" onclick="S.st.fam='${f.n}';pageSt()">${f.ic} ${f.n}</button>`).join('')}</div><span class="sp"></span>
+   <button class="fb date ${S.rng.d||S.rng.h?'on':''}" onclick="pickYear()">📅 ${dm(W[0].ini)} – ${dm(W[W.length-1].fin)} · ${W.length} weeks ▾</button></div>
+  <div class="sub" style="margin:4px 0 8px">Expected dates of the live sets of ${fam} (only the stages configured for ${fam}). Number = sets whose expected date falls in that week · Sowing = VCR whose Earliest–Latest start overlaps the week (+ sets without VCR by planned sowing) · <span style="color:var(--red);font-weight:700">Overdue</span> = current stage with the expected date passed and no real date · green band = time window of the activity · tap a number to open those sets.</div>
+  <div style="overflow-x:auto"><div class="ptl" style="${gc}">
+   <div class="hd"></div><div class="hd"></div>${months.map(m=>`<div class="hd" style="grid-column:span ${m.n};border-bottom:1px solid var(--line)">${m.t}</div>`).join('')}<div class="hd"></div>
+   <div class="hd" style="text-align:left">Stage</div><div class="hd" style="color:var(--red)">Overdue</div>${W.map((w,i)=>`<div class="hd ${i===ti?'today':''}">W${wn(w.ini)}<br>${dm(w.ini)}</div>`).join('')}<div class="hd">In window</div>
+   ${rows.map(row).join('')}</div></div></div>
+ <div class="cols2" style="margin-top:12px">
+  <div class="card pad" data-ctl="galStatusCrop"><b>Sets by Crop and Status</b><div class="sub">tap a number to open those sets in the Summary</div><div class="tsc" style="max-height:none;margin-top:6px"><table class="t mx"><tr><th>Crop</th>${SET_STATUS.map(x=>`<th style="text-align:center">${x}</th>`).join('')}<th style="text-align:center">Total</th></tr>
+   ${CROPS.map(c=>{const L=base.filter(s=>s.Crop===c.c);return `<tr><td><i class="dot" style="background:${c.hex}"></i>${c.c}</td>${SET_STATUS.map(x=>{const n=L.filter(s=>s.Status===x).length;return `<td class="n" onclick="sumGo({fam:'',f:{Crop:['${c.c}'],Status:['${x}']}})">${n||'<span class="sub">·</span>'}</td>`}).join('')}<td class="n" onclick="sumGo({fam:'',f:{Crop:['${c.c}']}})"><b>${L.length}</b></td></tr>`}).join('')}</table></div></div>
+  <div class="card pad" data-ctl="galVcrPlacement"><div class="row"><b>VCR placement</b><span class="sp"></span><button class="btn sm" onclick="go('plan')">Greenhouse Planner</button></div>${vk.slice(0,4).map(k=>`<div class="stg" style="grid-template-columns:1fr auto"><span>${k.Lab}<br><span class="sub">${k.Sub}</span></span><b class="v ${k.A}" style="font-size:16px">${k.Val}</b></div>`).join('')}</div></div>`}
+function sumGo(o){S.sum={...S.sum,f:{},tx:{},rg:{},wk:null,over:false,lim:48,...o};go('sum')}
+function stGo(k,i){const fam=S.st.fam,D0=stData(fam),W=D0.W;
+ if(k==='SowingMale')return sowPop(D0,i);
+ if(i==='over')return sumGo({fam,f:{cur:[k]},over:true});
+ const w=i==='all'?{d:iso(W[0].ini),h:iso(W[W.length-1].fin)}:{d:iso(W[i].ini),h:iso(W[i].fin)};sumGo({fam,f:{cur:[k]},wk:w})}
+function sowPop(D0,i){const W=D0.W,w0=i==='all'?W[0].ini:i==='over'?D(2000,1,1):W[i].ini,w1=i==='all'?W[W.length-1].fin:i==='over'?addD(TODAY,-1):W[i].fin;
+ const vs=D0.vS.filter(v=>i==='over'?v.last<TODAY:v.early<=w1&&v.last>=w0).sort((a,b)=>a.early-b.early),ns=D0.nS.filter(s=>i==='over'?s.SowingPlan<TODAY:s.SowingPlan>=w0&&s.SowingPlan<=w1);
+ pop(`${ph('Next to sow · '+(i==='over'?'Latest start passed':dm(w0)+' – '+dm(w1)),'cntPopSiembra')}<div class="pb"><div class="sub">VCR not sown yet whose Earliest – Latest start window overlaps these dates (PLN_VCR), with their greenhouse / cycle and Set.</div>
+  <div class="tsc" style="max-height:none;margin-top:8px"><table class="t"><tr><th>VCR ID</th><th>Crop</th><th>VCRPlants</th><th>Earliest – Latest start</th><th>Greenhouse · cycle</th><th>Set</th></tr>
+  ${vs.map(v=>{const as=ASG.filter(x=>x.vcr===v.id),st=(VLINK[v.id]||[]).map(id=>SETS.find(z=>z.ID===id)).filter(Boolean);return `<tr><td><b>${v.id}</b><br><span class="sub">${esc(v.nombre)}</span></td><td><i class="dot" style="background:${crop(v.cultivo).hex}"></i>${v.cultivo}</td><td>${fmt(v.plantas)}</td><td style="color:${v.last<TODAY?'var(--red)':'inherit'}">${dm(v.early)} – ${dm(v.last)}</td><td>${as.map(x=>`${x.inv} · C${cycNo(CIC,x.cyc)} (${fmt(x.plantas)})`).join('<br>')||'<span class="pill p-red">Not in plan</span>'}</td><td>${st.length?st.map(s=>`<span class="lnk" onclick="closePop();openSet(${s.ID})">${esc(s.SetName)}</span>`).join('<br>'):`<span class="lnk" onclick="closePop();newSetPop('${v.id}')">+ Create set</span>`}</td></tr>`}).join('')}
+  ${ns.map(s=>`<tr><td><span class="pill p-amb">No VCR</span></td><td>${s.Crop}</td><td>${fmt(s.PlantsRequired)||'—'}</td><td>planned ${dd(s.SowingPlan)}</td><td>${s.Greenhouse||'—'}</td><td><span class="lnk" onclick="closePop();openSet(${s.ID})">${esc(s.SetName)}</span></td></tr>`).join('')}</table></div></div>`,'xl')}
+/* ============ SUMMARY ============ */
+const SUMF=[['Crop','Crop',()=>CROPS.filter(c=>!S.sum.fam||c.fam===S.sum.fam).map(c=>({v:c.c,t:c.c,dot:c.hex}))],['Program','FTS Program',()=>uniq('Program')],['Generation','Generation',()=>uniq('Generation')],
+ ['MCT','MCT',()=>uniq('MCT'),'Solanaceas'],['TrialIntent','Trial intent',()=>uniq('TrialIntent')],['OperationType','Operation type',()=>OPTYPES.map(v=>({v,t:v}))],['Status','Status',()=>SET_STATUS.map(v=>({v,t:v}))],
+ ['Season','Season',()=>uniq('Season')],['Greenhouse','Greenhouse',()=>uniq('Greenhouse')],['Nursery','Nursery',()=>uniq('Nursery')],['PEA','PEA Responsible',()=>uniq('PEA')],
+ ['vcr','VCR',()=>[{v:'with',t:'With VCR'},{v:'without',t:'Without VCR'}]],['cur','Current stage',()=>STAGES.map(s=>({v:s.k,t:s.n}))]];
+const uniq=k=>[...new Set(yearSets().filter(s=>!S.sum.fam||s.CropFamily===S.sum.fam).map(s=>s[k]).filter(Boolean))].sort().map(v=>({v,t:v}));
+const DT={Exp:'expected',Real:'real'};
+function sumList(){const st=S.sum,f=st.f,q=st.q.toLowerCase(),R=st.wk||S.rng,cur=f.cur||[],hasR=R.d||R.h;
+ const inR=d=>(!R.d||(d&&d>=pd(R.d)))&&(!R.h||(d&&d<=pd(R.h)));
+ return yearSets().filter(s=>{if(st.fam&&s.CropFamily!==st.fam)return false;if(st.wf&&s.Workflow!==st.wf)return false;
+  if(st.over){const c=curStage(s);if(!c||!cur.includes(c.k)||!(s[c.k+'Exp']<TODAY))return false}
+  else if(cur.length){if(hasR){if(!cur.some(k=>TPL[s.Crop][k].ap&&!s[k+'Real']&&inR(s[k+'Exp'])))return false}else{const c=curStage(s);if(!c||!cur.includes(c.k))return false}}
+  else if(hasR&&!inR(s.SowingMaleReal||s.SowingPlan))return false;
+  for(const k in f){if(k==='cur')continue;const v=f[k];if(!v||!v.length)continue;if(k==='vcr'){if(v.length===1&&(v[0]==='with')!==!!s.VCR)return false}else if(!v.includes(String(s[k]??'')))return false}
+  for(const k in st.tx){const t=(st.tx[k]||'').toLowerCase();if(t&&!String(s[k]??'').toLowerCase().includes(t))return false}
+  for(const k in st.rg){const r=st.rg[k];if(!r)continue;const v=s[k],e=v==null||v==='';if(r.m==='none'){if(!e)return false;continue}if(e)return false;if(r.m==='any')continue;
+   if(v instanceof Date){if(r.d&&v<pd(r.d))return false;if(r.h&&v>pd(r.h))return false}else{if(r.d!==''&&+v<+r.d)return false;if(r.h!==''&&+v>+r.h)return false}}
+  return !q||(s.SetName+' '+s.VCR+' '+s.Field+' '+s.Rank).toLowerCase().includes(q)}).sort((a,b)=>(isLive(b)-isLive(a))||((a.SowingMaleReal||a.SowingPlan||0)-(b.SowingMaleReal||b.SowingPlan||0)))}
+const visCols=()=>{const fam=S.sum.fam,cr=(S.sum.f.Crop||[]).length===1?S.sum.f.Crop[0]:'';return S.sum.cols.filter(k=>!fam||colApplies(k,fam,cr))};
+function sumChips(){const st=S.sum,out=[],R=st.wk||S.rng,cur=st.f.cur||[];
+ if(st.wk)out.push(`<span class="chip" style="border-color:#9fc3ee;background:#f2f7fe">📅 ${dm(pd(st.wk.d))} – ${dm(pd(st.wk.h))} · from Pipeline status<button onclick="S.sum.wk=null;pageSum()">✕</button></span>`);
+ else if(S.rng.d||S.rng.h)out.push(`<span class="chip" style="border-color:#9fc3ee;background:#f2f7fe;cursor:pointer" onclick="pickYear()">📅 ${S.rng.d?dm(pd(S.rng.d)):'…'} – ${S.rng.h?dm(pd(S.rng.h)):'…'} · ${cur.length?cur.map(k=>stName(k)).join(', ')+' expected':'Sowing (real or planned)'}<button onclick="event.stopPropagation();S.rng={d:'',h:''};render()">✕</button></span>`);
+ if(st.over)out.push(`<span class="chip" style="border-color:#f0b4ac;background:var(--redsoft)">Overdue (expected date passed)<button onclick="S.sum.over=false;pageSum()">✕</button></span>`);
+ for(const k in st.f){if(k==='cur')continue;const v=st.f[k];if(!v||!v.length)continue;out.push(`<span class="chip">${k==='vcr'?'VCR':COLMAP[k][0]}: ${k==='vcr'?(v[0]==='with'?'with VCR':'without VCR'):v.length===1?esc(v[0]||'(empty)'):v.length+' selected'}<button onclick="delete S.sum.f['${k}'];pageSum()">✕</button></span>`)}
+ for(const k in st.tx)if(st.tx[k])out.push(`<span class="chip">${COLMAP[k][0]} contains “${esc(st.tx[k])}”<button onclick="delete S.sum.tx['${k}'];pageSum()">✕</button></span>`);
+ for(const k in st.rg){const r=st.rg[k];if(!r)continue;const isD=r.t==='d',f=x=>isD?dm(pd(x)):fmt(+x);out.push(`<span class="chip">${COLMAP[k][0]}: ${r.m==='none'?'empty':r.m==='any'?'has value':(r.d!==''?f(r.d):'…')+' – '+(r.h!==''?f(r.h):'…')}<button onclick="delete S.sum.rg['${k}'];pageSum()">✕</button></span>`)}
+ return out}
+function pageSum(){const st=S.sum,L=sumList(),cur=st.f.cur||[],ch=sumChips();const nf=ch.length+(cur.length?1:0);
+ $('main').innerHTML=`<div class="fbar" data-ctl="galFamilias + galWorkflow (CFG)"><div class="seg"><button class="${!st.fam?'on':''}" onclick="S.sum.fam='';pageSum()">All</button>${FAMILIES.map(f=>`<button class="${st.fam===f.n?'on':''}" onclick="S.sum.fam='${f.n}';S.sum.lim=48;pageSum()">${f.ic} ${f.n}</button>`).join('')}</div>
+  <div class="seg dk"><button class="${!st.wf?'on':''}" onclick="S.sum.wf='';pageSum()">All</button>${WORKFLOWS.map(w=>`<button class="${st.wf===w?'on':''}" onclick="S.sum.wf='${w}';pageSum()">${w}</button>`).join('')}</div>
+  <input class="search" id="sq" placeholder="Search Set Name, VCR ID, Field, Rank" value="${esc(st.q)}" data-ctl="txtBuscar"><span class="sp"></span>
+  <button class="btn" onclick="S.cfg.tab='imp';go('cfg')">⤒ Import Excel</button><button class="btn" onclick="xlsxPop()">⤓ Excel (.xlsx)</button><button class="btn pri" onclick="newSetPop()">+ New Set</button></div>
+ <div class="fbar" data-ctl="conFiltrosSummary"><button class="fb ${cur.length?'on':''}" data-ctl="btnEtapa → cntPopFiltro" onclick="sumPick('cur')">Current stage: ${cur.length===0?'all':cur.length===1?stName(cur[0]):cur.length+' sel.'} ▾</button>${ch.join('')}
+  ${st.view==='cards'?`<button class="fb" onclick="colFiltPick()">⚲ Filter by column ▾</button>`:'<span class="sub">tap a column header to filter</span>'}
+  ${nf?`<button class="btn sm danger" onclick="S.sum.f={};S.sum.tx={};S.sum.rg={};S.sum.wk=null;S.sum.over=false;pageSum()">✕ Clear filters</button>`:''}<span class="sp"></span>
+  <div class="seg"><button class="${st.view==='cards'?'on':''}" onclick="S.sum.view='cards';pageSum()">▦ Cards</button><button class="${st.view==='table'?'on':''}" onclick="S.sum.view='table';pageSum()">☰ Table</button></div></div>
+ <div class="row" style="margin-bottom:8px"><span class="sub"><b style="color:var(--ink)">${L.length}</b> sets · ${fmt(L.reduce((a,s)=>a+(s.PlantsRequired||0),0))} required plants · ${fmt(L.reduce((a,s)=>a+(s.PlantsTransplanted||0),0))} transplanted</span><span class="sp"></span>
+  <div class="legend"><span><i class="dot st-COMPLETED"></i>Real date</span><span><i class="dot st-CURRENT"></i>Current stage</span><span><i class="dot st-LATE"></i>Current · expected date passed</span><span><i class="dot st-SCHEDULED"></i>Expected</span></div>
+  ${st.view==='table'?`<button class="btn sm" onclick="colsPop()">⚙ Columns</button>`:''}<button class="btn sm" onclick="sumAll(true)">Select filtered</button><button class="btn sm" onclick="sumAll(false)">Clear selection</button></div>
+ <div id="sb"></div>`;
+ $('sq').oninput=e=>{S.sum.q=e.target.value;S.sum.lim=48;sumBody()};sumBody()}
+const fActive=k=>{const st=S.sum;return !!((st.f[k]&&st.f[k].length)||st.tx[k]||st.rg[k]||(k==='VCR'&&st.f.vcr&&st.f.vcr.length))};
+function colFiltPick(){const fam=S.sum.fam;picker({title:'Filter by column',items:COLS.filter(c=>!fam||colApplies(c[1],fam,'')).map(c=>({v:c[1],t:c[0],s:c[2]+(fActive(c[1])?' · active':'')})),all:'(cancel)',onApply:v=>{if(v)colFilt(v)}})}
+function colFilt(k){const c=COLMAP[k],t=c[3],st=S.sum,fam=st.fam;
+ const isDate=t==='d'||/Exp$/.test(k)||['EarliestStartDate','LatestStartDate'].includes(k);
+ if(t==='c'||k==='Season'){const items=k==='Crop'?CROPS.filter(x=>!fam||x.fam===fam).map(x=>({v:x.c,t:x.c,dot:x.hex})):k==='Status'?SET_STATUS.map(v=>({v,t:v})):k==='OperationType'?OPTYPES.map(v=>({v,t:v})):uniq(k);
+  return picker({title:c[0],multi:true,sel:st.f[k]||[],items,ctl:'cntPopFiltro',onApply:v=>{st.f[k]=v;st.lim=48;pageSum()}})}
+ if(t==='t'||t==='m'){const w=pop(`${ph(c[0]+' · contains','cntPopTexto')}<div class="pb"><input class="search" id="ftx" style="width:100%" placeholder="Type part of the ${c[0]}…" value="${esc(st.tx[k]||'')}">
+   ${k==='VCR'?`<div class="seg" style="margin-top:10px"><button data-v="" class="${!(st.f.vcr||[]).length?'on':''}">All</button><button data-v="with" class="${(st.f.vcr||[])[0]==='with'?'on':''}">With VCR</button><button data-v="without" class="${(st.f.vcr||[])[0]==='without'?'on':''}">Without VCR</button></div>`:''}
+   <div class="note">Search is “contains”, not case sensitive. In Power Apps: StartsWith on the indexed column (delegable) + the rest over colSets.</div></div><div class="pf"><button class="btn" id="fc">Clear</button><button class="btn pri" id="fo">Apply</button></div>`);
+  w.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{st.f.vcr=b.dataset.v?[b.dataset.v]:[];w.querySelectorAll('[data-v]').forEach(z=>z.classList.toggle('on',z===b))});
+  const I=w.querySelector('#ftx');setTimeout(()=>I.focus(),30);I.onkeydown=e=>{if(e.key==='Enter')w.querySelector('#fo').click()};
+  w.querySelector('#fc').onclick=()=>{delete st.tx[k];if(k==='VCR')st.f.vcr=[];closePop();pageSum()};w.querySelector('#fo').onclick=()=>{st.tx[k]=I.value.trim();closePop();st.lim=48;pageSum()};return}
+ const r=st.rg[k]||{m:'range',d:'',h:'',t:isDate?'d':'n'};const ty=isDate?'date':'number';
+ const w=pop(`${ph(c[0],'cntPopRango')}<div class="pb"><div class="seg" id="rm"><button data-m="range">Between</button><button data-m="any">Has value</button><button data-m="none">Empty</button></div>
+  <div class="frm" style="margin-top:10px"><div class="fld"><label>From</label><input type="${ty}" id="rgd" value="${r.d}"></div><div class="fld"><label>To</label><input type="${ty}" id="rgh" value="${r.h}"></div></div></div>
+  <div class="pf"><button class="btn" id="rgc">Clear</button><button class="btn pri" id="rgo">Apply</button></div>`);
+ const seg=()=>w.querySelectorAll('#rm button').forEach(b=>b.classList.toggle('on',b.dataset.m===r.m));seg();w.querySelectorAll('#rm button').forEach(b=>b.onclick=()=>{r.m=b.dataset.m;seg()});
+ w.querySelector('#rgc').onclick=()=>{delete st.rg[k];closePop();pageSum()};
+ w.querySelector('#rgo').onclick=()=>{r.d=w.querySelector('#rgd').value;r.h=w.querySelector('#rgh').value;if(r.m==='range'&&r.d===''&&r.h===''){toast('Enter From and/or To');return}if(r.d!==''&&r.h!==''&&(isDate?r.d>r.h:+r.d>+r.h)){toast('From cannot be greater than To');return}st.rg[k]=r;closePop();st.lim=48;pageSum()}}
+function sumBody(){const L=sumList(),st=S.sum,b=$('sb');if(!L.length){b.innerHTML='<div class="card empty">No sets for the selected filters.</div>';sumBar();return}
+ if(st.view==='cards')b.innerHTML=`<div class="gcards" data-ctl="galSets">${L.slice(0,st.lim).map(card).join('')}</div>${L.length>st.lim?`<div style="text-align:center;margin:14px"><button class="btn" onclick="S.sum.lim+=48;sumBody()">Load 48 more (${L.length-st.lim})</button></div>`:''}`;
+ else{const cols=visCols(),groups=[];cols.forEach(k=>{const g=COLMAP[k][2],l=groups[groups.length-1];l&&l.g===g?l.n++:groups.push({g,n:1})});
+  b.innerHTML=`<div class="tsc" data-ctl="htmlSummaryTabla"><table class="t"><tr class="grp"><th></th>${groups.map(g=>`<th colspan="${g.n}">${g.g}</th>`).join('')}</tr><tr><th style="top:29px"></th>${cols.map(k=>`<th class="hf ${fActive(k)?'on':''}" style="top:29px" onclick="colFilt('${k}')" title="Filter ${COLMAP[k][0]}">${COLMAP[k][0]}${COLMAP[k][3]==='auto'?' ⚙':''} ▾</th>`).join('')}</tr>
+  ${L.slice(0,st.lim*3).map(s=>`<tr style="cursor:pointer" onclick="openSet(${s.ID})"><td><input type="checkbox" ${st.sel.has(s.ID)?'checked':''} onclick="event.stopPropagation();sumTog(${s.ID})"></td>${cols.map(k=>`<td>${colApplies(k,s.CropFamily,s.Crop)?cell(s,k):'<span class="sub">n/a</span>'}</td>`).join('')}</tr>`).join('')}</table></div>
+  ${L.length>st.lim*3?`<div style="text-align:center;margin:10px"><button class="btn" onclick="S.sum.lim+=48;sumBody()">More rows</button></div>`:''}<div class="sub" style="margin-top:4px">⚙ = calculated automatically · n/a = the column does not apply to that family</div>`}
+ sumBar()}
+function val(s,k){const v=s[k];return v instanceof Date?dd(v):v??''}
+function cell(s,k){const c=COLMAP[k],v=s[k];if(v instanceof Date)return dd(v);if(k==='Crop')return `<i class="dot" style="background:${crop(v).hex}"></i>${v}`;if(k==='SetName')return `<b>${esc(v)}</b>`;
+ if(k==='Status')return `<span class="pill ${v==='Cancelled'?'p-red':v==='Locked'?'p-gry':v==='Completed'?'p-ok':'p-g'}">${v}</span>`;if(c[3]==='n'&&v!=null&&v!=='')return fmt(v);return esc(v??'')}
+function card(s){const c=crop(s.Crop),cur=curStage(s),on=S.sum.sel.has(s.ID),nx=cur&&nextStage(s,cur.k);const late=cur&&stCls(s,cur.k)==='LATE';
+ const end=s.HarvestLastReal||s.HarvestLastExp,tot=s.CycleLength,pct=s.DDS!=null&&tot?Math.min(100,s.DDS/tot*100):0;
+ return `<div class="sc ${on?'sel':''}" style="border-top:4px solid ${c.hex}" onclick="openSet(${s.ID})"><div class="ck" onclick="event.stopPropagation();sumTog(${s.ID})">${on?'✓':''}</div>
+ <div class="row" style="gap:4px"><span class="cchip" style="background:${c.hex}">${s.Crop}</span>${s.Generation?`<span class="pill p-gry">${s.Workflow||''} · ${s.Generation}</span>`:''}<span class="pill ${s.Status==='Cancelled'?'p-red':s.Status==='Completed'?'p-ok':s.Status==='Locked'?'p-gry':'p-g'}">${s.Status}</span></div>
+ <div class="nm">${esc(s.SetName||'(no Set Name)')}</div><div class="mt">${s.VCR?`VCR ID <b>${esc(s.VCR)}</b> · start ${dm(s.EarliestStartDate)}–${dm(s.LatestStartDate)}`:'<span class="pill p-amb">No VCR</span>'} · ${s.Season}</div>
+ <div class="mt">${[s.Program,s.CropFamily==='Solanaceas'?s.MCT:'',s.TrialIntent,s.OperationType,s.GenGen].filter(Boolean).join(' · ')||'—'}</div>
+ <div class="kv"><div><b>${fmt(s.PlantsRequired)||'—'}</b><span>Required plants</span></div><div><b>${fmt(s.PlantsTransplanted)||'—'}</b><span>Transplanted</span></div><div><b>${s.Greenhouse||'—'}</b><span>Greenhouse</span></div></div>
+ <div class="lines">${stagesOf(s).map(x=>`<i class="st-${stCls(s,x.k)}" title="${stName(x.k,s.Crop)} · exp ${dd(s[x.k+'Exp'])}${s[x.k+'Real']?' · real '+dd(s[x.k+'Real']):''}"></i>`).join('')}</div>
+ <div class="row" style="margin-top:6px;font-size:11px">${cur?`<b style="color:${late?'var(--red)':'var(--ink)'}">${stName(cur.k,s.Crop)}</b><span class="sub">exp ${dm(s[cur.k+'Exp'])}</span><span class="sp"></span><span class="sub">${nx?'→ '+stName(nx.k,s.Crop)+' ~'+Math.max(0,diff(TODAY,s[nx.k+'Exp']))+' d':''}</span>`:`<span class="sub">${s.Status}</span>`}</div>
+ <div class="prog" title="DDS / cycle length"><i style="width:${pct}%"></i><span>${s.DDS!=null?'Day '+s.DDS+' of '+tot:'Not sown · plan '+dm(s.SowingPlan)} · end ${dm(end)}${s.Dev?` <b style="color:${s.Dev>0?'var(--red)':'var(--ok)'}">${s.Dev>0?'+':''}${s.Dev} d vs plan</b>`:''}</span></div></div>`}
+function sumTog(id){S.sum.sel.has(id)?S.sum.sel.delete(id):S.sum.sel.add(id);sumBody()}
+function sumAll(on){if(on)sumList().forEach(s=>S.sum.sel.add(s.ID));else S.sum.sel.clear();sumBody()}
+function sumBar(){const n=S.sum.sel.size;$('abar').innerHTML=n&&S.page==='sum'?`<div class="ab" data-ctl="cntSumAcciones"><b>${n} set(s) selected</b><span class="sp"></span><button class="btn sm" onclick="sumAll(false)">Clear</button><button class="btn sm" onclick="xlsxPop()">⤓ Excel</button><button class="btn sm lime" onclick="labPop()">🧪 Lab samples (bulk)</button><button class="btn sm blue" onclick="newRequest([...S.sum.sel])">+ New request</button></div>`:''}
+function sumPick(k){const fam=S.sum.fam,R=S.sum.wk||S.rng;if(k!=='cur'){const f=SUMF.find(x=>x[0]===k);return picker({title:f[1],multi:true,sel:S.sum.f[k]||[],items:f[2](),ctl:'cntPopFiltro',onApply:v=>{S.sum.f[k]=v;S.sum.lim=48;pageSum()}})}
+ const fc=CROPS.filter(c=>!fam||c.fam===fam).map(c=>c.c);
+ picker({title:R.d||R.h?'Stage · expected between '+(R.d?dm(pd(R.d)):'…')+' and '+(R.h?dm(pd(R.h)):'…'):'Current stage',multi:true,sel:S.sum.f.cur||[],ctl:'cntPopFiltro',
+  items:STAGES.filter(x=>fc.some(c=>TPL[c][x.k].ap)).map(x=>({v:x.k,t:x.n,s:R.d||R.h?'expected in the date range, no real date':'sets currently in this stage'})),onApply:v=>{S.sum.f.cur=v;S.sum.over=false;S.sum.lim=48;pageSum()}})}
+function datePop(){const x={k:'Transplant',t:'Exp',m:'range',d:'',h:''};
+ const w=pop(`${ph('Date filter','cntPopFechas')}<div class="pb"><div class="frm" style="grid-template-columns:1fr 1fr">
+  <div class="fld"><label>Stage</label><button class="pk" id="dk">Transplant ▾</button></div>
+  <div class="fld"><label>Date</label><div class="seg" id="dt"><button data-t="Exp" class="on">Expected</button><button data-t="Real">Real</button></div></div>
+  <div class="fld" style="grid-column:1/-1"><label>Condition</label><div class="seg" id="dmo"><button data-m="range" class="on">Between</button><button data-m="any">Has date</button><button data-m="none">Empty</button></div></div>
+  <div class="fld"><label>From</label><input type="date" id="dfd"></div><div class="fld"><label>To</label><input type="date" id="dfh"></div></div>
+  <div class="note">You can add several date filters, e.g. Transplant expected in January <b>and</b> Pollination start real empty. The Excel download uses the same filters.</div></div>
+  <div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="dok">Add filter</button></div>`);
+ w.querySelector('#dk').onclick=()=>picker({title:'Stage',items:STAGES.map(s=>({v:s.k,t:s.n})),onApply:v=>{if(v){x.k=v;w.querySelector('#dk').textContent=stName(v)+' ▾'}}});
+ const seg=(id,key)=>w.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{x[key]=b.dataset[key==='t'?'t':'m'];w.querySelectorAll(id+' button').forEach(z=>z.classList.toggle('on',z===b))});seg('#dt','t');seg('#dmo','m');
+ w.querySelector('#dok').onclick=()=>{x.d=$('dfd').value;x.h=$('dfh').value;if(x.m==='range'&&!x.d&&!x.h){toast('Choose From and/or To');return}if(x.d&&x.h&&x.d>x.h){toast('From cannot be greater than To');return}S.sum.dates.push(x);closePop();pageSum()}}
+function colsPop(){let sel=new Set(S.sum.cols);const groups=[...new Set(COLS.map(c=>c[2]))],fam=S.sum.fam;
+ const w=pop(`${ph('Visible columns'+(fam?' · '+fam:''),'cntPopColumnas')}<div class="pb"><div class="sub">Tap a group title to select the whole group. Columns that do not apply to ${fam||'the selected family'} are hidden. ⚙ = calculated · ✱ = to create in DATASUMMARY1.</div><div id="cl"></div></div><div class="pf"><button class="btn" id="cn">None</button><button class="btn" id="cd">Default</button><button class="btn" id="ca">All</button><button class="btn pri" id="co">Apply</button></div>`,'lg');
+ const ok=c=>!fam||colApplies(c[1],fam,'');
+ const draw=()=>w.querySelector('#cl').innerHTML=groups.map(g=>{const cs=COLS.filter(c=>c[2]===g&&ok(c));return cs.length?`<div class="sec" style="cursor:pointer" data-g="${g}">${g}</div><div class="row" style="gap:4px">${cs.map(c=>`<button class="fb ${sel.has(c[1])?'on':''}" data-k="${c[1]}">${sel.has(c[1])?'✓ ':''}${c[0]}${c[3]==='auto'?' ⚙':''}${c[4]?'':' ✱'}${c[5]!=='all'?' <small>('+c[5]+')</small>':''}</button>`).join('')}</div>`:''}).join('');
+ w.querySelector('#cl').onclick=e=>{const b=e.target.closest('[data-k]'),g=e.target.closest('[data-g]');if(b){const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k)}else if(g){const ks=COLS.filter(c=>c[2]===g.dataset.g&&ok(c)).map(c=>c[1]);const all=ks.every(k=>sel.has(k));ks.forEach(k=>all?sel.delete(k):sel.add(k))}draw()};
+ w.querySelector('#cn').onclick=()=>{sel=new Set(['SetName']);draw()};w.querySelector('#cd').onclick=()=>{sel=new Set(DEF_COLS);draw()};w.querySelector('#ca').onclick=()=>{sel=new Set(COLS.filter(ok).map(c=>c[1]));draw()};
+ w.querySelector('#co').onclick=()=>{S.sum.cols=COLS.map(c=>c[1]).filter(k=>sel.has(k));closePop();pageSum()};draw()}
+function xlsxPop(){const L=sumList(),sel=[...S.sum.sel].filter(id=>L.some(s=>s.ID===id));let rows=sel.length?'sel':'all';const cols=visCols();
+ const w=pop(`${ph('Download Excel (.xlsx)','cntPopExcel')}<div class="pb"><div class="frm" style="grid-template-columns:1fr 1fr">
+  <div class="fld"><label>Rows</label><div class="seg" id="xr"><button data-r="all" class="${rows==='all'?'on':''}">All filtered (${L.length})</button><button data-r="sel" class="${rows==='sel'?'on':''}" ${sel.length?'':'disabled'}>Selected (${sel.length})</button></div></div>
+  <div class="fld"><label>Columns</label><div class="ro">${cols.length} visible columns <span class="lnk" onclick="closePop();colsPop()">change</span></div></div></div>
+  <div class="note">Uses the active filters: ${[S.sum.fam,S.sum.wf,...Object.entries(S.sum.f).filter(([k,v])=>v&&v.length).map(([k,v])=>k+': '+v.join(', ')),...S.sum.dates.map(r=>stName(r.k)+' '+DT[r.t]+' '+(r.d||'…')+' → '+(r.h||'…'))].filter(Boolean).join(' · ')||'none'}.</div>
+  <div class="note devnote">Power Apps: el botón llama al flujo PIPE_ExportXlsx con el JSON de colExport (ShowColumns de las columnas elegidas) → crea la tabla en un .xlsx en OneDrive/SharePoint y regresa el link (Launch). No CSV.</div></div>
+  <div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="xo">⤓ Download .xlsx</button></div>`);
+ w.querySelectorAll('#xr button').forEach(b=>b.onclick=()=>{rows=b.dataset.r;w.querySelectorAll('#xr button').forEach(z=>z.classList.toggle('on',z===b))});
+ w.querySelector('#xo').onclick=()=>{const R=(rows==='sel'?L.filter(s=>S.sum.sel.has(s.ID)):L).map(s=>Object.fromEntries(cols.map(k=>[COLMAP[k][0],colApplies(k,s.CropFamily,s.Crop)?(s[k] instanceof Date?s[k]:s[k]??''):'n/a'])));
+  if(window.XLSX){const ws=XLSX.utils.json_to_sheet(R,{cellDates:true,dateNF:'dd/mm/yyyy'});const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Summary');XLSX.writeFile(wb,`Summary_${S.anio}.xlsx`);toast(R.length+' rows exported')}
+  else toast('The xlsx library could not load in this preview (in Power Apps the flow builds the file)');closePop()}}
+function labPop(){const ids=[...S.sum.sel],ss=ids.map(i=>SETS.find(s=>s.ID===i)),fams=[...new Set(ss.map(s=>s.CropFamily))];
+ const labCols=COLS.filter(c=>c[2]==='Lab samples'&&fams.every(f=>colApplies(c[1],f,'')));let k=labCols[0][1];
+ const w=pop(`${ph('Lab samples · '+ids.length+' sets','cntPopLabMasivo')}<div class="pb"><div class="sub">MAS / ToBRFV / FPPO samples are sent and received in batches: set the same date (or result) for every selected set. Empty values are not overwritten.</div>
+  <div class="frm" style="margin-top:10px"><div class="fld"><label>Column</label><button class="pk" id="lk">${COLMAP[k][0]} ▾</button></div><div class="fld"><label>Value</label><input id="lv" type="date"></div></div>
+  <div class="tsc" style="max-height:240px;margin-top:10px"><table class="t"><tr><th>Set Name</th><th>Crop</th><th id="lh">${COLMAP[k][0]} (current)</th></tr><tbody id="lb"></tbody></table></div>
+  ${fams.length>1?'<div class="note w">Mixed families: only the columns that apply to all of them are listed.</div>':''}</div><div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="lo">Apply to ${ids.length} sets</button></div>`,'lg');
+ const draw=()=>{w.querySelector('#lh').textContent=COLMAP[k][0]+' (current)';w.querySelector('#lb').innerHTML=ss.map(s=>`<tr><td>${esc(s.SetName)}</td><td>${s.Crop}</td><td>${val(s,k)}</td></tr>`).join('');const t=COLMAP[k][3];w.querySelector('#lv').type=t==='d'?'date':'text'};
+ w.querySelector('#lk').onclick=()=>picker({title:'Column',items:labCols.map(c=>({v:c[1],t:c[0]})),onApply:v=>{if(v){k=v;w.querySelector('#lk').textContent=COLMAP[v][0]+' ▾';draw()}}});
+ w.querySelector('#lo').onclick=()=>{const v=$('lv').value;if(!v){toast('Enter a value');return}ss.forEach(s=>s[k]=COLMAP[k][3]==='d'?pd(v):v);closePop();toast(`${COLMAP[k][0]} saved for ${ss.length} sets (ForAll + Patch)`);sumBody()};draw()}
+/* ---- Set popup ---- */
+const SECS=[['id','Identification'],['plan','Initial planning'],['tl','Phenological timeline'],['prod','Production & count'],['trz','Traceability & lab'],['trk','Tracking'],['req','Requests'],['x','Custom fields']];
+const SECCOLS={id:['VCR','SetName','Field','Rank','Season','Crop','MCT','Program','TrialIntent','Generation','GenGen','OperationType','Status'],plan:['EarliestStartDate','LatestStartDate','CycleLength','NurseryTime','PlantsRequired','Nursery','Greenhouse','PlantsTransplanted','PEA','Remarks'],
+ prod:COLS.filter(c=>c[2]==='Production & count').map(c=>c[1]),trz:COLS.filter(c=>c[2]==='Traceability'||c[2]==='Lab samples').map(c=>c[1]),trk:COLS.filter(c=>c[2]==='Tracking').map(c=>c[1])};
+const CATF={MCT:'MCT',Program:'FTS Program',TrialIntent:'Trial intent',Generation:'Generation',GenGen:'Gen>>Gen',OperationType:'Operation type'};
+function openSet(id,tab='id'){const s=SETS.find(x=>x.ID===id),c=crop(s.Crop);
+ const w=pop(`<div class="ph" data-ctl="cntPopSet" style="border-top:5px solid ${c.hex}"><b>${esc(s.SetName||'(no Set Name)')}<br><span class="sub">${s.Crop} · ${s.CropFamily} · ${s.Generation||''} · VCR ID ${esc(s.VCR||'—')} · ${s.Season}</span></b><span class="pill p-g">${s.Status}</span><button class="x" onclick="closePop()">✕</button></div>
+  <div class="pb"><div class="lines" style="margin:0 0 6px">${stagesOf(s).map(x=>`<i class="st-${stCls(s,x.k)}" title="${stName(x.k,s.Crop)}"></i>`).join('')}</div><div class="stabs" id="stt">${SECS.map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('')}</div><div id="stb"></div></div>
+  <div class="pf"><span class="sub">Saved per field (Patch only the changed column)</span><span class="sp"></span><button class="btn" onclick="closePop();newRequest([${id}])">+ New request</button><button class="btn pri" onclick="closePop()">Close</button></div>`,'xl cent');
+ const B=w.querySelector('#stb');
+ const set=(k,v)=>{s[k]=v;if(k==='Generation'&&!s.GenGenManual)s.GenGen=genGenOf(s.Crop,v);if(k==='Status')s.StatusManual=true;calc(s)};
+ window._sf=(k,i)=>{const t=COLMAP[k]?.[3];set(k,t==='d'?pd(i.value):t==='n'?(i.value===''?null:+i.value):i.value);if(k==='GenGen')s.GenGenManual=true;if(t==='d'&&tab==='tl')draw('tl')};
+ const fld=k=>{const col=COLMAP[k];if(!colApplies(k,s.CropFamily,s.Crop))return '';const l=col[0]+(col[4]?'':' ✱'),v=s[k];
+  if(col[3]==='auto')return `<div class="fld"><label>${l} ⚙</label><div class="ro auto">${v instanceof Date?dd(v):esc(v??'')}${k==='NurseryTime'?' d':k==='CycleLength'?' d (Configuration)':''}</div></div>`;
+  if(k==='VCR')return `<div class="fld"><label>${l}</label><button class="pk" onclick="linkVcr(${id})">${esc(v||'— choose VCR')} ▾</button></div>`;
+  if(['EarliestStartDate','LatestStartDate'].includes(k)&&s.VCR)return `<div class="fld"><label>${l} (from VCR)</label><div class="ro">${dd(v)}</div></div>`;
+  if(k==='Crop')return `<div class="fld"><label>${l}</label><div class="ro">${v}</div></div>`;
+  if(CATF[k]||['Status','Nursery','Greenhouse','PEA','Mapped','ToBRFVResult2'].includes(k))return `<div class="fld"><label>${l}${k==='Status'?(s.StatusManual?' (manual)':' (automatic)'):''}</label><button class="pk" onclick="setPick(${id},'${k}',this)">${esc(v||'—')} ▾</button></div>`;
+  if(col[3]==='m')return `<div class="fld" style="grid-column:1/-1"><label>${l}</label><textarea rows="2" onchange="_sf('${k}',this)">${esc(v??'')}</textarea></div>`;
+  return `<div class="fld"><label>${l}</label><input type="${col[3]==='d'?'date':col[3]==='n'?'number':'text'}" value="${col[3]==='d'?iso(v):esc(v??'')}" onchange="_sf('${k}',this)"></div>`};
+ const T={tl:()=>`<div class="row" style="margin-bottom:8px"><span class="sub">Planned sowing <b>${dd(s.SowingPlan)}</b>${s.VCR?' (VCR Earliest start)':''} · cycle ${s.CycleLength} d · ${s.DDS!=null?'Day <b>'+s.DDS+'</b>':'not sown'}${s.Dev?` · end <b style="color:${s.Dev>0?'var(--red)':'var(--ok)'}">${s.Dev>0?'+':''}${s.Dev} d</b> vs plan`:''}</span><span class="sp"></span><span class="sub">Expected = last real date + crop offsets (recalculated when you enter a real date)</span></div>
+   <div class="tsc" style="max-height:none"><table class="t"><tr><th>Stage</th><th>Plan</th><th>Expected ⚙</th><th>Real date</th><th>Δ days</th><th>DDS</th><th>Status</th></tr>
+   ${stagesOf(s).map(x=>{const e=s[x.k+'Exp'],r=s[x.k+'Real'],p=planExp(s,x.k),cl=stCls(s,x.k),dv=r&&e?diff(e,r):null;
+    return `<tr><td><b>${stName(x.k,s.Crop)}</b></td><td class="sub">${dd(p)}</td><td>${dd(e)}</td><td><input type="date" value="${iso(r)}" onchange="_sf('${x.k}Real',this)"></td><td style="color:${dv>3?'var(--red)':dv<0?'var(--ok)':'inherit'}">${dv==null?'':(dv>0?'+':'')+dv}</td><td>${r&&s.SowingMaleReal?diff(s.SowingMaleReal,r):''}</td>
+    <td><span class="pill ${cl==='COMPLETED'?'p-ok':cl==='LATE'?'p-red':cl==='CURRENT'?'p-g':'p-gry'}">${cl==='COMPLETED'?'Real':cl==='LATE'?'Current · late':cl==='CURRENT'?'Current':'Expected'}</span></td></tr>`}).join('')}</table></div>`,
+  req:()=>{const r=SOL.filter(x=>x.SetID===id);return r.length?`<div class="tsc" style="max-height:none"><table class="t"><tr><th>NoSolicitud</th><th>Actividad</th><th>Requested Date</th><th>RequestTypes</th><th>BOA</th><th>Estatus</th></tr>${r.map(x=>`<tr><td>${x.NoSolicitud}</td><td>${actN(x.Actividad)}</td><td>${dd(x['Requested Date'])}</td><td>${x.RequestTypes}</td><td>${x.BOA}</td><td>${x.Estatus}</td></tr>`).join('')}</table></div>`:'<div class="empty">No requests for this set.</div>'},
+  x:()=>{const f=CUSTOM.filter(x=>!x.crops.length||x.crops.includes(s.Crop));return f.length?`<div class="frm">${f.map(x=>`<div class="fld" ${x.tipo==='Multiline text'?'style="grid-column:1/-1"':''}><label>${x.et}</label>${x.tipo==='Multiline text'?`<textarea rows="3" onchange="SETS.find(z=>z.ID===${id}).Extra['${x.k}']=this.value">${esc(s.Extra[x.k]??'')}</textarea>`:x.tipo==='Yes/No'?`<select onchange="SETS.find(z=>z.ID===${id}).Extra['${x.k}']=this.value"><option></option><option ${s.Extra[x.k]==='Yes'?'selected':''}>Yes</option><option ${s.Extra[x.k]==='No'?'selected':''}>No</option></select>`:`<input type="${x.tipo==='Date'?'date':x.tipo==='Number'?'number':'text'}" value="${esc(s.Extra[x.k]??'')}" onchange="SETS.find(z=>z.ID===${id}).Extra['${x.k}']=this.value">`}</div>`).join('')}</div>`:`<div class="empty">No custom columns for ${s.Crop}. Configuration → Summary columns.</div>`}};
+ let tab0=tab;const draw=t=>{tab=t;w.querySelectorAll('#stt button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));B.innerHTML=T[t]?T[t]():`<div class="frm">${SECCOLS[t].map(fld).join('')}</div>${t==='trz'?'<div class="note">Lab columns are optional. To fill a whole batch use Summary → select sets → 🧪 Lab samples (bulk).</div>':''}${t==='plan'?'<div class="note i">⚙ Nursery time and Current cycle length come from Configuration → Crops & cycle for '+s.Crop+'.</div>':''}`};
+ w.querySelector('#stt').onclick=e=>{const b=e.target.closest('button');if(b)draw(b.dataset.t)};draw(tab0);w._close=()=>{if(S.page==='sum')sumBody()}}
+function setPick(id,k,btn){const s=SETS.find(x=>x.ID===id);const items=CATF[k]?catV(s.Crop,CATF[k]).map(v=>({v,t:v,s:k==='Generation'?genGenOf(s.Crop,v):''})):(k==='Status'?SET_STATUS:k==='Nursery'?NURS:k==='PEA'?PEAS:k==='Mapped'?['Yes','No']:k==='ToBRFVResult2'?['Negative','Positive','Pending']:INV.map(g=>g.cod)).map(v=>({v,t:v}));
+ picker({title:COLMAP[k][0]+(CATF[k]&&k!=='OperationType'?' · '+s.Crop:''),items,all:k==='Status'?'Automatic':'(empty)',onApply:v=>{if(k==='Status'&&!v){s.StatusManual=false;calc(s);btn.textContent=s.Status+' ▾';return}s[k]=v;if(k==='Status')s.StatusManual=true;if(k==='GenGen')s.GenGenManual=true;if(k==='Generation'&&!s.GenGenManual)s.GenGen=genGenOf(s.Crop,v);calc(s);btn.textContent=(v||'—')+' ▾'}})}
+function linkVcr(id){const s=SETS.find(x=>x.ID===id);picker({title:'VCR ID · '+s.Crop,all:'No VCR',items:VCR.filter(v=>v.cultivo===s.Crop).map(v=>({v:v.id,t:v.id,s:`${v.nombre} · ${fmt(v.plantas)} pl · start ${dm(v.early)}–${dm(v.last)}`})),onApply:v=>{applyVcr(s,v);closePop();openSet(id)}})}
+function applyVcr(s,vid){if(s.VCR&&VLINK[s.VCR])VLINK[s.VCR]=VLINK[s.VCR].filter(x=>x!==s.ID);s.VCR=vid||'';if(vid){const v=VCR.find(x=>x.id===vid);s.EarliestStartDate=v.early;s.LatestStartDate=v.last;s.SowingPlan=s.SowingPlan||v.early;if(!s.PlantsRequired)s.PlantsRequired=v.plantas;const a=ASG.find(x=>x.vcr===vid);if(a&&!s.Greenhouse)s.Greenhouse=a.inv;if(!s.Season)s.Season=`${v.early.getFullYear()}:0${Math.min(4,Math.floor(v.early.getMonth()/3)+1)}`;(VLINK[vid]=VLINK[vid]||[]).push(s.ID)}calc(s)}
+function newSetPop(vid){const s=newSetObj({Crop:'',Status:'New'});if(vid){const v=VCR.find(x=>x.id===vid);s.Crop=v.cultivo;applyVcr(s,vid)}
+ const w=pop(`${ph('+ New Set','conPopupNewSet')}<div class="pb" id="nb"></div><div class="pf"><span class="sub">Only Crop is required</span><span class="sp"></span><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="no">Save Set</button></div>`,'xl cent');
+ const P=(k,l,dis)=>`<div class="fld"><label>${l}</label><button class="pk" data-p="${k}" ${dis?'disabled':''}>${esc(s[k]||'—')} ▾</button></div>`;
+ const draw=()=>{const cuc=s.Crop&&famOf(s.Crop)==='Cucurbits';if(s.Crop)calc(s);
+  w.querySelector('#nb').innerHTML=`<div class="sec">Identification (Summary order)</div><div class="frm">
+   <div class="fld"><label>VCR ID</label><button class="pk" data-p="VCR">${esc(s.VCR||'— no VCR')} ▾</button></div><div class="fld"><label>Set Name</label><input data-i="SetName" value="${esc(s.SetName)}"></div><div class="fld"><label>Field</label><input data-i="Field" value="${esc(s.Field)}"></div>
+   <div class="fld"><label>Rank</label><input data-i="Rank" value="${esc(s.Rank)}"></div><div class="fld"><label>Season</label><button class="pk" data-p="Season">${esc(s.Season||'—')} ▾</button></div>
+   <div class="fld"><label>Crop *</label><button class="pk" data-p="Crop" style="${s.Crop?'':'border-color:var(--red)'}">${s.Crop||'choose'} ▾</button></div>
+   ${cuc?'':P('MCT','MCT',!s.Crop)}${P('Program','FTS Program',!s.Crop)}${P('TrialIntent','Trial intent',!s.Crop)}${P('Generation','Generation',!s.Crop)}
+   ${P('GenGen','Gen>>Gen',!s.Crop)}${P('OperationType','Operation type')}</div>
+   <div class="sec">Initial planning</div><div class="frm"><div class="fld"><label>Earliest start date</label>${s.VCR?`<div class="ro">${dd(s.EarliestStartDate)}</div>`:`<input type="date" data-d="EarliestStartDate" value="${iso(s.EarliestStartDate)}">`}</div>
+   <div class="fld"><label>Latest start date</label>${s.VCR?`<div class="ro">${dd(s.LatestStartDate)}</div>`:`<input type="date" data-d="LatestStartDate" value="${iso(s.LatestStartDate)}">`}</div>
+   <div class="fld"><label>Planned male sowing (Expected)</label><input type="date" data-d="SowingPlan" value="${iso(s.SowingPlan)}"></div><div class="fld"><label>Required plants</label><input type="number" data-i="PlantsRequired" value="${s.PlantsRequired??''}"></div>
+   ${P('Nursery','Nursery')}${P('Greenhouse','Greenhouse')}${P('PEA','PEA Responsible')}<div class="fld"><label>Nursery time ⚙</label><div class="ro auto">${s.Crop?crop(s.Crop).nur+' d':''}</div></div></div>
+   <div class="fld" style="margin-top:10px"><label>Remarks</label><textarea data-i="Remarks" rows="2">${esc(s.Remarks)}</textarea></div>
+   ${s.Crop&&s.SowingPlan?`<div class="sec">Expected dates (calculated)</div><div class="row" style="gap:4px">${stagesOf(s).map(x=>`<span class="chip" style="padding-right:9px">${stName(x.k,s.Crop)} <b>${dm(s[x.k+'Exp'])}</b></span>`).join('')}</div>`:'<div class="note i">Choose a VCR (fills Crop, Earliest / Latest start, planned sowing, Season, Required plants and Greenhouse) or the Crop and a planned sowing date to see the expected dates.</div>'}`;
+  const sv=()=>{w.querySelectorAll('[data-i]').forEach(i=>s[i.dataset.i]=i.type==='number'?(i.value===''?null:+i.value):i.value);w.querySelectorAll('[data-d]').forEach(i=>s[i.dataset.d]=pd(i.value));if(s.GenGen&&s.GenGen!==genGenOf(s.Crop,s.Generation))s.GenGenManual=true};
+  w.querySelectorAll('[data-d]').forEach(i=>i.onchange=()=>{sv();draw()});
+  w.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{sv();const k=b.dataset.p;
+   if(k==='VCR')return picker({title:'VCR ID',all:'No VCR',items:VCR.filter(v=>!s.Crop||v.cultivo===s.Crop).map(v=>({v:v.id,t:v.id,s:`${v.cultivo} · ${v.nombre} · ${fmt(v.plantas)} pl${VLINK[v.id]?' · has set':''}`,dot:crop(v.cultivo).hex})),onApply:v=>{if(v){s.Crop=VCR.find(x=>x.id===v).cultivo}applyVcr(s,v);draw()}});
+   if(k==='Crop')return picker({title:'Crop',items:CROPS.map(c=>({v:c.c,t:c.c,s:c.fam,dot:c.hex})),onApply:v=>{if(v&&v!==s.Crop){s.Crop=v;['MCT','Program','TrialIntent','Generation','GenGen'].forEach(z=>s[z]='');if(s.VCR&&VCR.find(x=>x.id===s.VCR).cultivo!==v)applyVcr(s,'');draw()}}});
+   if(k==='Season')return picker({title:'Season',items:seasonsOfYear(S.anio).concat(seasonsOfYear(S.anio+1)).map(v=>({v,t:v})),all:'—',onApply:v=>{s.Season=v;draw()}});
+   const src=CATF[k]?catV(s.Crop,CATF[k]):k==='Nursery'?NURS:k==='PEA'?PEAS:INV.filter(g=>!s.Crop||g.base.includes(s.Crop)).map(g=>g.cod);
+   picker({title:(COLMAP[k]?COLMAP[k][0]:k)+(s.Crop?' · '+s.Crop:''),all:'(empty)',items:src.map(v=>({v,t:v,s:k==='Generation'?genGenOf(s.Crop,v):''})),onApply:v=>{s[k]=v;if(k==='Generation')s.GenGen=genGenOf(s.Crop,v);draw()}})});
+  w._sv=sv};draw();
+ w.querySelector('#no').onclick=()=>{w._sv();if(!s.Crop){toast('Crop is required');return}calc(s);SETS.unshift(s);if(s.VCR&&!(VLINK[s.VCR]||[]).includes(s.ID))(VLINK[s.VCR]=VLINK[s.VCR]||[]).push(s.ID);closePop();toast('Set saved in DATASUMMARY1'+(s.VCR?' · linked to VCR '+s.VCR:''));render()}}
+
+/* ============ GREENHOUSE PLANNER (scrPlan) ============ */
+const PTABS=[['INI','Initial plan'],['TL','Real plan'],['CMP','Changes'],['INV','Greenhouses'],['VCR','VCR requests'],['ASG','Assignment']];
+const WEEKS=[];function weeks(){WEEKS.length=0;for(let d=D(S.anio-1,10,1);d<D(S.anio+1,3,1);d=addD(d,7))WEEKS.push({ini:d,fin:addD(d,6)})}
+const capT=()=>INV.reduce((a,g)=>a+g.cap,0);
+function planKPIs(){weeks();const valid=VCR.filter(v=>!expired(v)),ped=valid.reduce((a,v)=>a+v.plantas,0),col=ASG.reduce((a,x)=>a+x.plantas,0),sin=valid.reduce((a,v)=>a+Math.max(0,v.plantas-asig(v.id)),0);
+ const occ=WEEKS.map(w=>CIC.filter(c=>c.tras<=w.fin&&c.fin>=w.ini)),fam=f=>CROPS.filter(c=>c.fam===f).map(c=>c.c);
+ const capF=f=>INV.filter(g=>g.base.some(c=>fam(f).includes(c))).reduce((a,g)=>a+g.cap,0),useF=f=>Math.max(0,...occ.map(o=>o.filter(c=>fam(f).includes(c.cultivo)).reduce((a,c)=>a+c.plantas,0)));
+ const util=CIC.reduce((a,c)=>a+c.plantas*diff(c.tras,c.fin)/7,0)/Math.max(1,capT()*WEEKS.length)*100,split=[...new Set(ASG.map(a=>a.vcr))].filter(v=>new Set(ASG.filter(a=>a.vcr===v).map(a=>a.inv)).size>1).length,ch=changes().filter(c=>c.t!=='No change').length;
+ return [{Lab:'Plants requested',Val:fmt(ped),Sub:valid.length+' valid VCR',A:''},{Lab:'Plants placed',Val:fmt(col),Sub:Math.round(col/Math.max(1,ped)*100)+'% of demand',A:col>=ped?'ok':''},
+  {Lab:'Plants not placed',Val:fmt(sin),Sub:sin>0?'Press Plan pending or add space':'All valid demand placed',A:sin>0?'mal':'ok'},{Lab:'Expired VCR',Val:VCR.filter(expired).length,Sub:'not placed, past Latest + '+CFG.Gracia+' days',A:VCR.some(expired)?'mal':'ok'},
+  {Lab:'Cycles scheduled',Val:CIC.length,Sub:split+' VCR split between houses',A:''},{Lab:'Changes vs initial',Val:hayIni?ch:'-',Sub:hayIni?'VCR moved, split or rescheduled':'No initial plan frozen',A:''},
+  {Lab:'Capacity utilization',Val:Math.round(util)+'%',Sub:'plant-weeks over '+WEEKS.length+' weeks',A:''},{Lab:'Installed capacity',Val:fmt(capT()),Sub:INV.length+' greenhouses',A:''},
+  {Lab:'Cucurbits available',Val:fmt(capF('Cucurbits')-useF('Cucurbits')),Sub:Math.round(useF('Cucurbits')/Math.max(1,capF('Cucurbits'))*100)+'% used at peak',A:''},{Lab:'Solanaceae available',Val:fmt(capF('Solanaceas')-useF('Solanaceas')),Sub:Math.round(useF('Solanaceas')/Math.max(1,capF('Solanaceas'))*100)+'% used at peak',A:''}]}
+function pagePlan(){weeks();$('abar').innerHTML='';const P=S.plan,np=VCR.filter(v=>vst(v).k==='PEND').length;
+ $('main').innerHTML=`<div class="card pad" data-ctl="conHeader + conCtrl"><div class="row"><span class="sp"></span>
+  <button class="btn" onclick="autoPop('PEND')">Plan pending</button><button class="btn" onclick="confirmPop('Re-plan future','Rebuilds every cycle from today on (past cycles are kept).','Confirm re-plan',()=>autoRun('TODO',VCR.map(v=>v.id)))">Re-plan future</button>
+  <button class="btn" onclick="confirmPop('${hayIni?'Re-freeze initial':'Freeze initial'}','The current Real plan will be saved as the Initial plan (read only).','Confirm freeze',freeze)">${hayIni?'Re-freeze initial':'Freeze initial'}</button>
+  <button class="btn" onclick="pend=false;MSG='Reloaded from PLN_VCR · PLN_Ciclos · PLN_Asignacion';pagePlan()">Reload</button><button class="btn" onclick="S.cfg.tab='imp';go('cfg')">Upload Excel</button><button class="btn" onclick="S.cfg.tab='plan';go('cfg')">⚙ Parameters</button><button class="btn pri" onclick="pend=false;MSG='Plan saved';pagePlan()">Save</button></div>
+  <div class="sub" data-ctl="lblMsgGlobal" style="margin-top:6px;color:${pend?'var(--red)':'#323130'}">${esc(MSG||CIC.length+' cycles · initial plan: '+CIC_INI.length+' cycles')}${pend?'   *  unsaved changes':''}</div></div>
+ <div class="galkpi" style="margin-top:10px" data-ctl="galKPI">${planKPIs().map(k=>kpi(k.Lab,k.Val,k.Sub,k.A)).join('')}</div>
+ <div class="tabs" data-ctl="Gallery2 (colTabs)">${PTABS.map(([k,n])=>`<button class="${P.tab===k?'on':''}" onclick="S.plan.tab='${k}';pagePlan()">${n}${k==='VCR'&&np?`<span class="b">${np}</span>`:''}</button>`).join('')}</div><div id="pb"></div>`;
+ ({TL:()=>tl(false),INI:()=>tl(true),CMP:tabCmp,INV:tabInv,VCR:tabVcr,ASG:tabAsg})[P.tab]()}
+function wn(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+function tl(ini){const P=S.plan,cs=ini?CIC_INI:CIC,invs=INV.filter(g=>!P.fBloque.length||P.fBloque.includes(g.bloque));
+ const months=[];WEEKS.forEach(w=>{const k=w.ini.getFullYear()*12+w.ini.getMonth(),m=months.find(x=>x.k===k);m?m.n++:months.push({k,n:1,t:w.ini.toLocaleString('en-US',{month:'short'}).toUpperCase()})});
+ const occ=WEEKS.map(w=>cs.filter(c=>c.tras<=w.fin&&c.fin>=w.ini).reduce((a,c)=>a+c.plantas,0)),cap=capT(),isM=w=>w.ini.getDate()<=7;
+ const row=g=>{const ls=cs.filter(c=>c.inv===g.cod),li=CIC_INI.filter(c=>c.inv===g.cod);return `<div class="tr click" onclick="ghModal('${g.cod}',${ini})"><div class="c">${g.cod}</div><div class="k">${fmt(g.cap)}</div><div class="cells">${WEEKS.map(w=>{
+  if(g.disp>w.fin)return '<i class="na"></i>';const c=ls.find(c=>c.tras<=w.fin&&c.libre>=w.ini);if(!c)return '<i></i>';const prod=c.fin>=w.ini,cl=[prod?'':'cl',c.tras>=w.ini?'l':'',c.libre<=w.fin?'r':''],dim=P.fCult&&c.cultivo!==P.fCult;if(dim&&prod)cl.push('dim');
+  if(!ini&&hayIni){const ci=li.find(x=>x.tras<=w.fin&&x.fin>=w.ini);if((prod?c.cultivo:'')!==(ci?ci.cultivo:''))cl.push('dif')}
+  const vs=(ini?ASG_INI:ASG).filter(a=>a.cyc===c.cyc).map(a=>a.vcr).join(', ');
+  return `<i class="${cl.join(' ')}" style="${prod&&!dim?'background:'+crop(c.cultivo).hex:''}" title="${prod?`${c.cultivo} · Cycle ${cycNo(cs,c.cyc)}  ${fmt(c.plantas)} / ${fmt(c.cap)} pl\nVCR ${vs}\n${dd(c.tras)} -> ${dd(c.fin)}`:'cleaning window'}"></i>`}).join('')}</div></div>`};
+ $('pb').innerHTML=`<div class="fbar"><button class="fb ${P.fBloque.length?'on':''}" onclick="picker({title:'Blocks',multi:true,all:'All blocks',sel:S.plan.fBloque,items:[...new Set(INV.map(g=>g.bloque))].map(b=>({v:b,t:'Block '+b})),onApply:v=>{S.plan.fBloque=v;pagePlan()}})">${P.fBloque.length?'Blocks: '+P.fBloque.join(', '):'All blocks'} ▾</button>
+  <button class="fb ${P.fCult?'on':''}" onclick="picker({title:'Crop',all:'All crops',items:CROPS.map(c=>({v:c.c,t:c.c,dot:c.hex})),onApply:v=>{S.plan.fCult=v;pagePlan()}})">${P.fCult||'All crops'} ▾</button>
+  <div class="legend">${CROPS.map(c=>`<span><i class="dot" style="background:${c.hex}"></i>${c.c} ${c.gh} d</span>`).join('')}<span><i class="dot" style="background:#e6e6dd"></i>Cleaning window</span><span><i class="dot" style="background:#b9b8ac"></i>Not available</span></div>
+  <span class="sp"></span><b style="color:${ini?'#5c468c':'#1f5c46'}">${ini?'INITIAL PLAN (frozen, read only) · tap a greenhouse to see its VCR':'REAL PLAN · tap a greenhouse to see / move its VCR'+(hayIni?' · red border = different from initial':'')}</b></div>
+ <div class="tl"><div class="tli"><div class="tr hd"><div class="c" style="font-size:11px">Greenhouse</div><div class="k" style="font-weight:700">Capacity</div><div><div class="months">${months.map(m=>`<div style="flex:${m.n}">${m.t}</div>`).join('')}</div><div class="wks">${WEEKS.map(w=>`<div class="${isM(w)?'m':''}">${wn(w.ini)}</div>`).join('')}</div></div></div>
+  <div data-ctl="galTimeline / galCeldas">${invs.map(row).join('')}</div>
+  <div class="tr" style="border-bottom:0"><div class="c" style="font-size:10px;line-height:1.3;font-weight:600">Plants in greenhouse ${ini?'(initial)':'(real)'}</div><div></div><div><div class="row sub" style="font-size:9px;font-weight:600;justify-content:space-between"><span>${fmt(cap)} pl capacity</span><span>peak ${fmt(Math.max(...occ))} pl  ${Math.round(Math.max(...occ)/cap*100)}%</span></div>
+   <div class="ocup">${occ.map((o,i)=>`<div class="${isM(WEEKS[i])?'m':''}"><i style="height:${o<=0?0:Math.max(2,Math.min(110,o/cap*110))}px;background:${ini?'#7d62b0':'#2a78d6'}" title="W${wn(WEEKS[i].ini)} · ${fmt(o)} pl"></i></div>`).join('')}</div></div></div></div></div>`}
+/* Greenhouse popup: cycles → VCR (crop, plants, dates, Set) · move / change / remove */
+function ghModal(cod,ini){const g=INV.find(x=>x.cod===cod);let msg='';
+ const w=pop(`<div class="ph" data-ctl="conModal" style="border-top:5px solid ${ini?'#7d62b0':'#2a78d6'}"><b>${cod} · Block ${g.bloque} ${ini?'<span class="pill p-pur">Initial plan · read only</span>':''}<br><span class="sub" id="gs"></span></b><button class="x" onclick="closePop()">✕</button></div><div class="pb" id="gb"></div>
+  <div class="pf"><span class="sub" id="gm"></span><span class="sp"></span>${ini?'':`<button class="btn" onclick="closePop();S.plan.tab='VCR';S.plan.v.tab='PEND';pagePlan()">Place pending VCR here</button>`}</div>`,'xl');
+ const draw=()=>{const cs=(ini?CIC_INI:CIC).filter(c=>c.inv===cod).sort((a,b)=>a.tras-b.tras),as=ini?ASG_INI:ASG;
+  w.querySelector('#gs').innerHTML=`${g.tipo} · capacity ${fmt(g.cap)} pl${g.area?' · '+fmt(g.area)+' m²':''} · available ${dd(g.disp)} · ${ini?'allowed crops: '+g.base.join(', '):'crop plan: '+(g.plan.map(p=>`${dm(p.ini)}–${dm(p.fin)} ${p.cultivos.join(', ')}`).join(' | ')||'open · '+g.base.join(', '))}`;
+  w.querySelector('#gb').innerHTML=cs.map((c,i)=>{const vs=as.filter(a=>a.cyc===c.cyc);return `<div class="cyc"><div class="ch"><b style="color:var(--ink)">Cycle ${i+1}</b><span class="cchip" style="background:${crop(c.cultivo).hex}">${c.cultivo}</span><span class="sub">Transplant <b>${dd(c.tras)}</b> · end ${dd(c.fin)} · free ${dd(c.libre)}</span><span class="sp"></span><span class="sub">${fmt(c.plantas)} / ${fmt(c.cap)} pl</span><div class="bar" style="width:120px"><i style="width:${Math.min(100,c.plantas/c.cap*100)}%;background:${c.plantas>c.cap?'var(--red)':'var(--g7)'}"></i></div>${ini?'':`<button class="btn sm danger" onclick="rmCyc('${c.cyc}')">Remove cycle</button>`}</div>
+   ${vs.map(a=>{const v=VCR.find(x=>x.id===a.vcr)||{},sets=(VLINK[a.vcr]||[]).map(id=>SETS.find(s=>s.ID===id)).filter(Boolean);return `<div class="vrow"><div><b>VCR ${a.vcr}</b><br><span class="sub">${esc(v.nombre||'')}</span></div>
+    <div><span class="sub">Nursery ${dm(a.siembra)} · transplant ${dm(a.tras)} · VCR start ${dm(v.early)}–${dm(v.last)}</span><br>${ini?'<span class="sub">Set: not known yet (initial plan)</span>':sets.length?sets.map(s=>`<span class="lnk" onclick="openSet(${s.ID})">${esc(s.SetName)}</span>`).join(', '):`<span class="pill p-amb">No set in Summary</span>${ini?'':` <span class="lnk" onclick="newSetPop('${a.vcr}')">+ Create set</span>`}`}</div>
+    <div><b>${fmt(a.plantas)}</b> pl<br><span class="sub">of ${fmt(v.plantas)} VCR</span></div><div><span class="pill ${a.estado==='Atrasado'?'p-amb':'p-ok'}">${a.estado==='Atrasado'?'Late':'Scheduled'}</span> <span class="sub">${a.origen}</span></div>
+    <div class="row" style="gap:4px">${ini?'':`<button class="btn sm" onclick="mvVcr('${a.cyc}','${a.vcr}')">⇄ Move</button><button class="btn sm" onclick="qtyVcr('${a.cyc}','${a.vcr}')">✎ Plants</button><button class="btn sm danger" onclick="rmVcr('${a.cyc}','${a.vcr}')">✕</button>`}</div></div>`}).join('')}</div>`}).join('')||'<div class="empty">No cycles in this greenhouse.</div>';
+  w.querySelector('#gm').textContent=msg};
+ window.rmCyc=cy=>{ASG=ASG.filter(a=>a.cyc!==cy);CIC=CIC.filter(c=>c.cyc!==cy);pend=true;msg='Cycle removed: its VCR are pending again';draw()};
+ window.rmVcr=(cy,v)=>{const a=ASG.find(x=>x.cyc===cy&&x.vcr===v),c=CIC.find(x=>x.cyc===cy);c.plantas-=a.plantas;ASG=ASG.filter(x=>x!==a);if(!ASG.some(x=>x.cyc===cy))CIC=CIC.filter(x=>x.cyc!==cy);pend=true;msg=`VCR ${v}: ${fmt(a.plantas)} plants back to pending`;draw()};
+ window.qtyVcr=(cy,v)=>{const a=ASG.find(x=>x.cyc===cy&&x.vcr===v),c=CIC.find(x=>x.cyc===cy),vv=VCR.find(x=>x.id===v);numPop('Plants of VCR '+v+' in this cycle',`VCR total ${fmt(vv.plantas)} · cycle ${fmt(c.plantas)} / ${fmt(c.cap)} (+${CFG.Sobre}% overfill allowed).`,a.plantas,n=>{const mx=Math.round(c.cap*(1+CFG.Sobre/100))-c.plantas+a.plantas;if(n>mx){toast('Max '+fmt(mx)+' plants in this cycle');return}c.plantas+=n-a.plantas;a.plantas=n;pend=true;msg='Plants updated';draw()})};
+ window.mvVcr=(cy,v)=>{const a=ASG.find(x=>x.cyc===cy&&x.vcr===v),vv=VCR.find(x=>x.id===v);
+  const opts=CIC.filter(c=>c.cyc!==cy&&c.cultivo===a.cultivo&&Math.round(c.cap*(1+CFG.Sobre/100))-c.plantas>=50).map(c=>({v:'C:'+c.cyc,t:`${c.inv} · Cycle ${cycNo(CIC,c.cyc)} · ${c.cultivo}`,s:`transplant ${dm(c.tras)} · free ${fmt(Math.round(c.cap*(1+CFG.Sobre/100))-c.plantas)} pl`,dot:crop(c.cultivo).hex}))
+   .concat(INV.filter(x=>x.cod!==cod&&allowed(x,a.cultivo,new Date(Math.max(a.tras,freeOf(x,CIC))))).map(x=>({v:'G:'+x.cod,t:`${x.cod} · new cycle`,s:`free from ${dd(freeOf(x,CIC))} · ${fmt(x.cap)} pl`})));
+  picker({title:'Move VCR '+v+' ('+fmt(a.plantas)+' pl) to…',all:'(cancel)',ctl:'cntPopMover',items:opts,onApply:dst=>{if(!dst)return;const c=CIC.find(x=>x.cyc===cy);c.plantas-=a.plantas;ASG=ASG.filter(x=>x!==a);if(!ASG.some(x=>x.cyc===cy))CIC=CIC.filter(x=>x.cyc!==cy);
+   const[t,id]=dst.split(':');const r=t==='C'?place(vv,a.plantas,CIC,ASG,{cyc:id,origen:'Manual'}):place(vv,a.plantas,CIC,ASG,{inv:id,origen:'Manual',fecha:new Date(Math.max(a.tras,freeOf(INV.find(x=>x.cod===id),CIC)))});
+   pend=true;msg=r>0?fmt(r)+' plants without space (pending)':'VCR '+v+' moved';const s=(VLINK[v]||[]).map(i=>SETS.find(z=>z.ID===i));const gh=[...new Set(ASG.filter(x=>x.vcr===v).map(x=>x.inv))].join(', ');s.forEach(z=>{if(z)z.Greenhouse=gh});draw()}})};
+ draw();w._close=()=>{if(S.page==='plan')pagePlan()}}
+function freeze(){CIC_INI=clone(CIC);ASG_INI=clone(ASG);hayIni=true;pend=false;MSG='Plan saved and frozen as initial plan';pagePlan()}
+function changes(){const ids=[...new Set(ASG_INI.map(a=>a.vcr).concat(ASG.map(a=>a.vcr)))];return ids.map(id=>{const v=VCR.find(x=>x.id===id)||{},i=ASG_INI.filter(a=>a.vcr===id),r=ASG.filter(a=>a.vcr===id);
+ const ci=[...new Set(i.map(a=>a.inv))].sort().join(', '),cr=[...new Set(r.map(a=>a.inv))].sort().join(', '),ti=i.length?new Date(Math.min(...i.map(a=>a.tras))):null,tr=r.length?new Date(Math.min(...r.map(a=>a.tras))):null;
+ const pi=i.reduce((s,a)=>s+a.plantas,0),pr=r.reduce((s,a)=>s+a.plantas,0),t=!i.length?'New':!r.length?'Removed':new Set(r.map(a=>a.inv)).size>new Set(i.map(a=>a.inv)).size?'Split':ci!==cr?'Moved':diff(ti,tr)?'Rescheduled':pi!==pr?'Quantity':'No change';
+ return{id,nombre:v.nombre||'',cultivo:v.cultivo||'',ci:ci||'-',cr:cr||'-',ti,tr,pi,pr,t,dias:i.length&&r.length?diff(ti,tr):0}})}
+const CMP_OPTS=[['*','Changed only'],['Moved','Moved'],['Split','Split'],['Rescheduled','Rescheduled'],['Quantity','Quantity'],['New','New'],['Removed','Removed'],['No change','No change']];
+function tabCmp(){const P=S.plan;P.fCambio=P.fCambio??'*';const all=changes(),L=all.filter(c=>P.fCambio===''||(P.fCambio==='*'&&c.t!=='No change')||c.t===P.fCambio),n=t=>all.filter(c=>c.t===t).length;
+ $('pb').innerHTML=`<div class="fbar"><button class="fb on" onclick="picker({title:'Change',all:'All VCR',items:CMP_OPTS.map(([v,t])=>({v,t})),onApply:v=>{S.plan.fCambio=v;tabCmp()}})">${(CMP_OPTS.find(o=>o[0]===P.fCambio)||['','All VCR'])[1]} ▾</button>
+  <span class="sub">${all.filter(c=>c.t!=='No change').length} of ${all.length} VCR changed | Moved ${n('Moved')}  Split ${n('Split')}  Rescheduled ${n('Rescheduled')}  Quantity ${n('Quantity')}  New ${n('New')}  Removed ${n('Removed')}</span></div>
+ <div class="tsc"><table class="t"><tr><th>VCR ID</th><th>Crop</th><th>Initial house</th><th>Real house</th><th>Initial transplant</th><th>Real transplant</th><th>Plants ini -> real</th><th>Change</th></tr>
+ ${L.map(c=>`<tr><td><b>${c.id}</b><br><span class="sub">${esc(c.nombre)}</span></td><td>${c.cultivo}</td><td>${c.ci}</td><td>${c.cr}</td><td>${dd(c.ti)||'-'}</td><td>${dd(c.tr)||'-'}</td><td>${fmt(c.pi)} -> ${fmt(c.pr)}</td><td style="font-weight:700;color:${c.t==='Removed'?'#d03b3b':c.t==='New'?'#0ca30c':c.t==='No change'?'#84837a':'#d68b00'}">${c.t}${c.dias?'  '+(c.dias>0?'+':'')+c.dias+' d':''}</td></tr>`).join('')}</table></div>`}
+function tabInv(){const per=g=>g.plan.length?g.plan.map((p,i)=>`<div style="margin:2px 0"><span class="sub">${i+1} · ${dm(p.ini)}/${String(p.ini.getFullYear()).slice(2)} – ${dm(p.fin)}/${String(p.fin.getFullYear()).slice(2)}</span> ${p.cultivos.map(c=>`<span class="cchip" style="background:${crop(c).hex}">${c}</span>`).join('')} <span class="sub">free ${dm(p.libre)}</span></div>`).join(''):'<span class="sub">open (allowed crops)</span>';
+ $('pb').innerHTML=`<div class="tsc" style="max-height:none" data-ctl="galInv"><table class="t"><tr><th>Greenhouse</th><th>Block</th><th>Type</th><th>Capacity *</th><th>Area m² (optional)</th><th>Available from</th><th>Allowed crops (initial plan)</th><th>Crop plan by period (real plan)</th><th>Cycles</th><th style="width:110px">Year usage</th><th>Next free</th><th></th></tr>
+ ${INV.map(g=>{const cs=CIC.filter(c=>c.inv===g.cod),u=Math.min(100,cs.reduce((a,c)=>a+diff(c.tras,c.fin),0)/7/WEEKS.length*100);return `<tr><td><button class="btn sm" onclick="ghModal('${g.cod}')">${g.cod}</button></td><td>${g.bloque}</td><td>${g.tipo}</td><td><b>${fmt(g.cap)}</b></td><td>${g.area?fmt(g.area):'<span class="sub">—</span>'}</td><td>${dd(g.disp)}</td>
+  <td style="white-space:normal;min-width:150px">${g.base.map(c=>`<span class="cchip" style="background:${crop(c).hex}">${c}</span>`).join('')}</td><td style="white-space:normal;min-width:280px">${per(g)}</td>
+  <td>${cs.length}</td><td><div class="bar"><i style="width:${u}%"></i></div></td><td>${dd(freeOf(g,CIC))}</td><td><button class="btn sm" onclick="ghEdit('${g.cod}')">✎ Edit</button></td></tr>`}).join('')}</table></div>
+ <div class="note"><b>How it works.</b> The <b>Initial plan</b> only uses the allowed crops of each greenhouse (pure logic, no periods). When the initial plan is frozen, each greenhouse gets its <b>crop plan by period</b> from the cycles it received (period 1 = first crops, period 2 = next…). In the <b>Real plan</b> you edit those periods when reality changes (a delay, no space, other crop): the end of each period and the date the greenhouse is free are calculated from the crop days in Configuration, and the next period starts automatically on that free date. Plan pending, Re-plan future and manual moves follow the periods; after the last period the allowed crops apply again.</div>`}
+function ghEdit(cod){const g=INV.find(x=>x.cod===cod);let plan=g.plan.map(p=>({...p,cultivos:[...p.cultivos]})),base=[...g.base],disp=g.disp;
+ const w=pop(`${ph('Greenhouse '+cod,'cntPopInv')}<div class="pb"><div class="frm"><div class="fld"><label>Capacity (plants) *</label><input id="ek" type="number" value="${g.cap}"></div><div class="fld"><label>Area m² production (optional)</label><input id="ea" type="number" value="${g.area??''}"></div><div class="fld"><label>Available from (will be free on)</label><input id="ef" type="date" value="${iso(g.disp)}"></div><div class="fld"><label>Allowed crops (initial plan)</label><button class="pk" id="eb"></button></div></div>
+  <div class="sec">Crop plan by period · real plan</div><div class="prd sub" style="font-weight:700;font-size:10.5px"><span>Period</span><span>Starts (transplant from)</span><span>Crops</span><span>End of production ⚙</span><span>Free from ⚙</span><span></span></div><div id="ep"></div>
+  <div class="row" style="margin-top:8px"><button class="btn sm" id="eadd">+ Next period</button><span class="sp"></span><button class="btn sm" id="eini">↺ From initial plan</button><button class="btn sm" id="ereal">↺ From real plan</button></div>
+  <div class="note i">⚙ End of production = start + greenhouse days of the longest crop + transplant window (${CFG.VentTras} d) · Free from = end + cleaning days. A period marked “after previous” starts on the free date of the period before, so changing one period moves the next ones.</div></div>
+  <div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="eo">Save</button></div>`,'xl');
+ const chain=i0=>{for(let i=i0;i<plan.length;i++){const p=plan[i];if(p.chain)p.ini=i===0?disp:plan[i-1].libre;if(p.chain||p.edit)perCalc(p)}};
+ const draw=()=>{w.querySelector('#eb').textContent=(base.join(', ')||'choose')+' ▾';
+  w.querySelector('#ep').innerHTML=plan.map((p,i)=>`<div class="prd"><b>${i+1}</b><div>${p.chain?`<div class="ro" style="font-size:12px">${dd(p.ini)}</div>`:`<input type="date" data-pi="${i}" value="${iso(p.ini)}">`}<label class="sub" style="display:flex;gap:4px;align-items:center;margin-top:2px"><input type="checkbox" data-pch="${i}" ${p.chain?'checked':''}> after ${i?'previous':'“Available from”'}</label></div>
+   <button class="fb" data-pc="${i}" style="white-space:normal;text-align:left">${p.cultivos.map(c=>`<i class="dot" style="background:${crop(c).hex}"></i>${c}`).join(', ')||'choose crops'} ▾</button><div class="ro">${dd(p.fin)}</div><div class="ro">${dd(p.libre)}</div><button class="btn sm danger" data-px="${i}">✕</button></div>`).join('')||'<div class="empty" style="padding:10px">No periods: the allowed crops apply all year.</div>';
+  w.querySelectorAll('[data-pi]').forEach(x=>x.onchange=()=>{const i=+x.dataset.pi;plan[i].ini=pd(x.value);plan[i].edit=true;chain(i);draw()});
+  w.querySelectorAll('[data-pch]').forEach(x=>x.onchange=()=>{const i=+x.dataset.pch;plan[i].chain=x.checked;plan[i].edit=true;chain(i);draw()});
+  w.querySelectorAll('[data-px]').forEach(x=>x.onclick=()=>{const i=+x.dataset.px;plan.splice(i,1);chain(i);draw()});
+  w.querySelectorAll('[data-pc]').forEach(x=>x.onclick=()=>{const i=+x.dataset.pc;picker({title:'Crops in period '+(i+1),multi:true,sel:plan[i].cultivos,all:'None',items:CROPS.map(c=>({v:c.c,t:c.c,s:c.gh+' d in greenhouse',dot:c.hex})),onApply:v=>{plan[i].cultivos=v;plan[i].edit=true;chain(i);draw()}})})};
+ w.querySelector('#eb').onclick=()=>picker({title:'Allowed crops · '+cod,multi:true,sel:base,all:'None',items:CROPS.map(c=>({v:c.c,t:c.c,dot:c.hex})),onApply:v=>{base=v;draw()}});
+ w.querySelector('#ef').onchange=e=>{disp=pd(e.target.value)||disp;chain(0);draw()};
+ w.querySelector('#eadd').onclick=()=>{const l=plan[plan.length-1];plan.push(perCalc({ini:l?l.libre:disp,cultivos:l?[...l.cultivos]:[...base],chain:true,edit:true}));draw()};
+ w.querySelector('#eini').onclick=()=>{plan=derivePeriods(g,CIC_INI);draw()};w.querySelector('#ereal').onclick=()=>{plan=derivePeriods(g,CIC);draw()};draw();
+ w.querySelector('#eo').onclick=()=>{const k=+$('ek').value;if(!k){toast('Capacity is required');return}if(!base.length){toast('Choose the allowed crops');return}if(plan.some(p=>!p.cultivos.length)){toast('Each period needs crops');return}
+  if(plan.some((p,i)=>i&&p.ini<plan[i-1].libre)){toast('A period starts before the previous one is free');return}
+  g.cap=k;g.area=$('ea').value?+$('ea').value:null;g.disp=disp;g.base=base;g.plan=plan.map(({edit,...p})=>p);closePop();MSG=cod+' saved · applies to new cycles of the real plan';pendPlan()}}
+function pendPlan(){pend=true;pagePlan()}
+/* VCR requests — one list, grouped by crop and sowing window */
+const VTABS=[['PEND','Not in plan'],['PART','Partially placed'],['DONE','Placed'],['EXP','Expired'],['','All VCR']];
+function vList(){const f=S.plan.v,q=f.q.toLowerCase();return VCR.filter(v=>(!f.tab||vst(v).k===f.tab)&&(!f.cult||v.cultivo===f.cult)&&(!q||(v.id+v.nombre).toLowerCase().includes(q)))}
+function vGroups(L){const by={},ref=v=>CFG.Criterio==='early'?v.early:v.last;[...L].sort((a,b)=>ref(a)-ref(b)).forEach(v=>{const G=by[v.cultivo]=by[v.cultivo]||[],g=G[G.length-1];if(g&&diff(g.r,ref(v))<=CFG.Prox){g.v.push(v);g.fin=v.last}else G.push({r:ref(v),cultivo:v.cultivo,v:[v],ini:v.early,fin:v.last})});return Object.values(by).flat().sort((a,b)=>a.ini-b.ini)}
+function tabVcr(){const f=S.plan.v,L=vList(),G=vGroups(L),cnt=k=>VCR.filter(v=>!k||vst(v).k===k).length;
+ $('pb').innerHTML=`<div class="flow" data-ctl="conPasosVCR"><div><b>1 · VCR (PLN_VCR)</b>Initial plan: VCR ID, VCRName, Crop, VCRPlants, Earliest / Latest start.</div><div><b>2 · Select</b>One VCR, a whole sowing group or the filtered list.</div><div><b>3 · Place</b>Assign automatically or choose the greenhouse / cycle. Then Save.</div><div><b>4 · Set in Summary</b>“+ Create set” copies VCR, dates, plants and greenhouse to DATASUMMARY1.</div></div>
+ <div class="fbar"><div class="seg">${VTABS.map(([k,n])=>`<button class="${f.tab===k?'on':''}" onclick="S.plan.v.tab='${k}';tabVcr()">${n} (${cnt(k)})</button>`).join('')}</div>
+  <button class="fb ${f.cult?'on':''}" onclick="picker({title:'Crop',all:'All crops',items:CROPS.map(c=>({v:c.c,t:c.c,dot:c.hex})),onApply:v=>{S.plan.v.cult=v;tabVcr()}})">${f.cult||'All crops'} ▾</button><input class="search" id="vq" placeholder="Search VCR ID / VCRName" value="${esc(f.q)}">
+  <span class="sp"></span><button class="btn sm" onclick="vAll(true)">Select filtered (${L.length})</button><button class="btn sm" onclick="vAll(false)">Clear</button></div>
+ <div data-ctl="galGrupos → galVCR">${G.map((g,i)=>{const pl=g.v.reduce((a,v)=>a+Math.max(0,v.plantas-asig(v.id)),0),allOn=g.v.every(v=>S.plan.vsel.has(v.id));return `<div class="card" style="margin-bottom:10px;border-left:5px solid ${crop(g.cultivo).hex}"><div class="row pad" style="padding:8px 12px;background:#f7f6f1;border-radius:10px 10px 0 0"><b style="color:var(--ink)">${g.cultivo}</b><span class="sub">sowing ${dm(g.ini)} – ${dm(g.fin)} · ${g.v.length} VCR · ${fmt(g.v.reduce((a,v)=>a+v.plantas,0))} pl${pl?' · '+fmt(pl)+' to place':''}</span><span class="sp"></span><button class="btn sm ${allOn?'pri':''}" onclick="gSel(${i})">${allOn?'✓ Group selected':'Select group'}</button></div>
+  <div class="gcards" style="padding:10px">${g.v.map(vcard).join('')}</div></div>`}).join('')||'<div class="card empty">No VCR for this filter.</div>'}</div>`;
+ const vq=$('vq');vq.oninput=()=>{f.q=vq.value;const p=vq.selectionStart;tabVcr();$('vq').focus();$('vq').setSelectionRange(p,p)};window._G=G;vBar()}
+function vcard(v){const s=vst(v),a=asig(v.id),on=S.plan.vsel.has(v.id),as=ASG.filter(x=>x.vcr===v.id),sets=(VLINK[v.id]||[]).map(i=>SETS.find(z=>z.ID===i)).filter(Boolean);
+ return `<div class="vc ${on?'sel':''}" style="border-left-color:${s.col}" onclick="vTog('${v.id}')"><div class="ck">${on?'✓':''}</div><div class="row" style="gap:6px"><b style="color:var(--ink)">${v.id}</b><span class="pill ${s.c}">${s.t}</span></div><div class="sub" style="margin:2px 0 6px;padding-right:22px">${esc(v.nombre)}</div>
+ <div class="ln"><span>VCRPlants</span><b>${fmt(v.plantas)}</b></div><div class="ln"><span>Earliest – Latest start</span><b>${dm(v.early)} – ${dm(v.last)}</b></div><div class="ln"><span>Transplant window</span><b>${dm(tE(v))} – ${dm(tL(v))}</b></div>
+ <div class="ln"><span>Greenhouse · cycle</span><b>${as.map(x=>`${x.inv}·C${cycNo(CIC,x.cyc)}`).join(', ')||'—'}</b></div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,a/v.plantas*100)}%;background:${s.col}"></i></div>
+ <div class="ln" style="margin-top:6px"><span>Set</span>${sets.length?`<span class="lnk" onclick="event.stopPropagation();openSet(${sets[0].ID})">${esc(sets[0].SetName.slice(0,26))}${sets.length>1?' +'+(sets.length-1):''}</span>`:`<span class="lnk" onclick="event.stopPropagation();newSetPop('${v.id}')">+ Create set</span>`}</div></div>`}
+function vTog(id){const s=S.plan.vsel;s.has(id)?s.delete(id):s.add(id);tabVcr()}
+function vAll(on){on?vList().forEach(v=>S.plan.vsel.add(v.id)):S.plan.vsel.clear();tabVcr()}
+function gSel(i){const g=window._G[i],s=S.plan.vsel,all=g.v.every(v=>s.has(v.id));g.v.forEach(v=>all?s.delete(v.id):s.add(v.id));tabVcr()}
+function vBar(){const ids=[...S.plan.vsel];if(!ids.length||S.plan.tab!=='VCR'){$('abar').innerHTML='';return}const vs=ids.map(i=>VCR.find(v=>v.id===i));
+ $('abar').innerHTML=`<div class="ab"><b>${ids.length} VCR</b><span style="color:#bbb">${[...new Set(vs.map(v=>v.cultivo))].join(', ')} | ${fmt(vs.reduce((a,v)=>a+Math.max(0,v.plantas-asig(v.id)),0))} plants to place</span><span class="sp"></span><button class="btn sm" onclick="vAll(false)">Clear</button><button class="btn sm lime" onclick="autoPop('SEL')">⚡ Assign automatically</button><button class="btn sm blue" onclick="manualPop()">Choose greenhouse…</button></div>`}
+function autoPop(m){const ids=m==='SEL'?[...S.plan.vsel]:VCR.filter(v=>['PEND','PART'].includes(vst(v).k)).map(v=>v.id),pl=ids.reduce((a,i)=>{const v=VCR.find(x=>x.id===i);return a+Math.max(0,v.plantas-asig(i))},0);
+ pop(`${ph(m==='SEL'?'Assign automatically':'Plan pending','cntPopAuto')}<div class="pb"><p><b>${ids.length} VCR</b> · ${fmt(pl)} plants to place</p><div class="frm"><div class="fld"><label>Criteria</label><div class="ro">${CFG.Criterio==='vent'?'Shared planting window':'Same earliest start'}</div></div><div class="fld"><label>Group days</label><div class="ro">${CFG.Agrupar}</div></div><div class="fld"><label>Overfill %</label><div class="ro">${CFG.Sobre}</div></div><div class="fld"><label>Expiry days</label><div class="ro">${CFG.Gracia}</div></div></div>
+  <div class="note">VCR closest to the Latest start go first · joins a cycle of the same crop if transplant differs ≤ Group days and there is space · otherwise opens a new cycle in the first free greenhouse whose crop plan allows the crop on that date. Values: Configuration → Planning parameters.</div></div><div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="apo">Assign</button></div>`);
+ $('apo').onclick=()=>{closePop();autoRun(m,ids)}}
+function autoRun(m,ids){if(m==='TODO'){const keep=CIC.filter(c=>c.tras<TODAY).map(c=>c.cyc);ASG=ASG.filter(a=>keep.includes(a.cyc));CIC=CIC.filter(c=>keep.includes(c.cyc))}
+ let ok=0,pa=0,no=0;ids.map(i=>VCR.find(v=>v.id===i)).filter(v=>!expired(v)).sort((a,b)=>tL(a)-tL(b)).forEach(v=>{const n=v.plantas-asig(v.id);if(n<=0)return;const r=place(v,n,CIC,ASG);r===0?ok++:r<n?pa++:no++});
+ pend=true;S.plan.vsel.clear();MSG=`${ok} VCR placed · ${pa} partial · ${no} without space`;pagePlan()}
+function manualPop(){const vs=[...S.plan.vsel].map(i=>VCR.find(v=>v.id===i)),crops=[...new Set(vs.map(v=>v.cultivo))],rows=vs.map(v=>({v,n:Math.max(0,v.plantas-asig(v.id))}));let dst='';
+ const w=pop(`${ph('Choose greenhouse · '+vs.length+' VCR','cntPopManual')}<div class="pb"><div class="frm"><div class="fld"><label>Transplant date</label><input id="mf" type="date" value="${iso(new Date(Math.max(...vs.map(tE))))}"></div><div class="fld"><label>Total to place</label><div class="ro" id="mt"></div></div></div>
+  <div class="sec">Existing cycles with space (same crop)</div><div id="mc" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px"></div>
+  <div class="sec">New cycle in a greenhouse (crop plan allows ${crops.join(', ')} on that date)</div><div id="mi" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px"></div>
+  <table class="t" style="margin-top:10px"><tr><th>VCR ID</th><th>Crop</th><th>Transplant window</th><th>Already placed</th><th>Pending</th><th>Place</th></tr>${rows.map((r,i)=>`<tr><td><b>${r.v.id}</b></td><td>${r.v.cultivo}</td><td>${dm(tE(r.v))} – ${dm(tL(r.v))}</td><td class="sub">${ASG.filter(x=>x.vcr===r.v.id).map(x=>x.inv+' · C'+cycNo(CIC,x.cyc)+' ('+fmt(x.plantas)+')').join(', ')||'—'}</td><td>${fmt(r.n)}</td><td><input type="number" data-i="${i}" value="${r.n}" style="width:90px"></td></tr>`).join('')}</table><div id="mw"></div></div>
+  <div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="mo" disabled>Assign</button></div>`,'lg');
+ const draw=()=>{const f=pd(w.querySelector('#mf').value),tot=rows.reduce((a,r)=>a+r.n,0);
+  const cs=crops.length===1?CIC.filter(c=>c.cultivo===crops[0]&&c.fin>f&&Math.round(c.cap*(1+CFG.Sobre/100))-c.plantas>=50):[];
+  w.querySelector('#mc').innerHTML=cs.map(c=>`<div class="oc ${dst==='C:'+c.cyc?'on':''}" data-d="C:${c.cyc}"><b>${c.inv} · Cycle ${cycNo(CIC,c.cyc)}</b><small>transplant ${dd(c.tras)} · free ${fmt(Math.round(c.cap*(1+CFG.Sobre/100))-c.plantas)} pl</small></div>`).join('')||'<span class="sub">None</span>';
+  const gs=INV.filter(g=>crops.every(c=>allowed(g,c,f)));w.querySelector('#mi').innerHTML=gs.map(g=>{const fr=freeOf(g,CIC);return `<div class="oc ${dst==='G:'+g.cod?'on':''}" data-d="G:${g.cod}" style="${fr>f?'opacity:.5':''}"><b>${g.cod}</b><small>${fmt(g.cap)} pl · free ${dd(fr)}</small></div>`}).join('')||'<span class="sub">No greenhouse allows these crops on that date.</span>';
+  w.querySelector('#mt').textContent=fmt(tot)+' pl';let warn='';const[t,id]=dst.split(':');if(t==='G'){const g=INV.find(x=>x.cod===id);if(freeOf(g,CIC)>f)warn+=`<div class="note w">${id} is busy until ${dd(freeOf(g,CIC))}.</div>`;if(tot>g.cap*(1+CFG.Sobre/100))warn+=`<div class="note w">${fmt(tot-g.cap*(1+CFG.Sobre/100))} plants will stay pending.</div>`}
+  rows.forEach(r=>{if(f>addD(tL(r.v),CFG.Gracia))warn+=`<div class="note w">${r.v.id}: outside its window → Late.</div>`});w.querySelector('#mw').innerHTML=warn;
+  w.querySelector('#mo').disabled=!dst||!tot||(t==='G'&&freeOf(INV.find(x=>x.cod===id),CIC)>f);
+  w.querySelectorAll('[data-d]').forEach(c=>c.onclick=()=>{dst=c.dataset.d;draw()})};
+ w.querySelector('#mf').onchange=draw;w.querySelectorAll('[data-i]').forEach(i=>i.oninput=()=>{const r=rows[+i.dataset.i];r.n=Math.max(0,Math.min(+i.value||0,r.v.plantas-asig(r.v.id)));draw()});
+ w.querySelector('#mo').onclick=()=>{const f=pd(w.querySelector('#mf').value),[t,id]=dst.split(':');rows.forEach(r=>{r.left=0;if(r.n>0)r.left=t==='C'?place(r.v,r.n,CIC,ASG,{cyc:id,origen:'Manual'}):place(r.v,r.n,CIC,ASG,{inv:id,fecha:f,origen:'Manual'})});
+  pend=true;S.plan.vsel.clear();closePop();const left=rows.filter(r=>r.left>0);MSG=left.length?fmt(left.reduce((a,r)=>a+r.left,0))+' plants did not fit in '+(t==='C'?'that cycle':id):'Assigned';pagePlan();if(left.length)leftPop(left,t==='C'?'the selected cycle':id)};draw()}
+function leftPop(left,where){const ids=left.map(r=>r.v.id);
+ const w=pop(`${ph('Plants left to place','cntPopResto')}<div class="pb"><p>${where} had no space for all the plants. These VCR still have plants to place:</p><table class="t"><tr><th>VCR ID</th><th>Crop</th><th>Placed now</th><th>Placed in</th><th>Left</th></tr>
+  ${left.map(r=>`<tr><td><b>${r.v.id}</b></td><td>${r.v.cultivo}</td><td>${fmt(r.n-r.left)}</td><td class="sub">${ASG.filter(x=>x.vcr===r.v.id).map(x=>x.inv+' · C'+cycNo(CIC,x.cyc)).join(', ')||'—'}</td><td><b style="color:var(--red)">${fmt(r.left)}</b></td></tr>`).join('')}</table>
+  <div class="note">Choose another greenhouse for the rest, or let the system place them in the next free greenhouse whose crop plan allows the crop. The Summary keeps <b>one row per set</b>: the set shows every greenhouse where its VCR was placed.</div></div>
+  <div class="pf"><button class="btn" onclick="closePop()">Leave pending</button><span class="sp"></span><button class="btn lime" id="lra">⚡ Rest automatically</button><button class="btn blue" id="lrm">Choose another greenhouse…</button></div>`);
+ w.querySelector('#lra').onclick=()=>{closePop();autoRun('SEL',ids)};w.querySelector('#lrm').onclick=()=>{closePop();ids.forEach(i=>S.plan.vsel.add(i));manualPop()}}
+/* Assignment — by greenhouse and cycle, header buttons filter */
+function tabAsg(){const a=S.plan.a;const rows=CIC.filter(c=>(!a.inv.length||a.inv.includes(c.inv))).sort((x,y)=>x.inv.localeCompare(y.inv,'en',{numeric:true})||x.tras-y.tras);
+ const vrows=c=>ASG.filter(x=>x.cyc===c.cyc&&(!a.crop.length||a.crop.includes(x.cultivo))&&(!a.vcr||x.vcr.includes(a.vcr)));
+ const cycs=rows.map(c=>({c,n:cycNo(CIC,c.cyc),v:vrows(c)})).filter(x=>(!a.cyc.length||a.cyc.includes(String(x.n)))&&x.v.length);
+ const H=(k,t,items,multi=true)=>`<th class="hf ${(Array.isArray(a[k])?a[k].length:a[k])?'on':''}" onclick="asgPick('${k}')">${t} ▾</th>`;
+ $('pb').innerHTML=`<div class="row" style="margin-bottom:6px"><span class="sub">Tap a column header to filter · ${cycs.length} cycles · ${fmt(cycs.reduce((s,x)=>s+x.v.reduce((t,y)=>t+y.plantas,0),0))} plants</span><span class="sp"></span><button class="btn sm" onclick="S.plan.a={inv:[],cyc:[],crop:[],vcr:''};tabAsg()">Clear filters</button></div>
+ <div class="tsc" data-ctl="galAsign (agrupado por invernadero y ciclo)"><table class="t"><tr>${H('inv','Greenhouse')}${H('cyc','Cycle')}${H('crop','Crop')}${H('vcr','VCR ID')}<th>Plants</th><th>Sowing</th><th>Transplant</th><th>Cycle end</th><th>Set</th></tr>
+ ${cycs.map(x=>`<tr class="gr"><td>${x.c.inv}</td><td>Cycle ${x.n}</td><td>${[...new Set(ASG.filter(y=>y.cyc===x.c.cyc).map(y=>y.cultivo))].map(c=>`<span class="cchip" style="background:${crop(c).hex}">${c}</span>`).join('')}</td><td class="sub">${x.v.length} VCR</td><td>${fmt(x.c.plantas)} / ${fmt(x.c.cap)}</td><td></td><td>${dd(x.c.tras)}</td><td>${dd(x.c.fin)}</td><td><button class="btn sm" onclick="ghModal('${x.c.inv}')">Open</button></td></tr>
+  ${x.v.map(y=>{const st=(VLINK[y.vcr]||[]).map(i=>SETS.find(z=>z.ID===i)).filter(Boolean);return `<tr><td></td><td></td><td style="color:${y.estado==='Atrasado'?'#ec835a':'inherit'}">${y.cultivo}</td><td><b>${y.vcr}</b></td><td>${fmt(y.plantas)}</td><td>${dd(y.siembra)}</td><td>${dd(y.tras)}</td><td>${dd(y.fin)}</td><td>${st.length?`<span class="lnk" onclick="openSet(${st[0].ID})">${esc(st[0].SetName.slice(0,24))}</span>`:`<span class="lnk" onclick="newSetPop('${y.vcr}')">+ Create set</span>`}</td></tr>`}).join('')}`).join('')}</table></div>`}
+function asgPick(k){const a=S.plan.a;if(k==='vcr')return picker({title:'VCR ID',items:[...new Set(ASG.map(x=>x.vcr))].sort().map(v=>({v,t:v})),onApply:v=>{a.vcr=v;tabAsg()}});
+ const items=k==='inv'?INV.map(g=>({v:g.cod,t:g.cod})):k==='crop'?CROPS.map(c=>({v:c.c,t:c.c,dot:c.hex})):[1,2,3,4,5].map(n=>({v:String(n),t:'Cycle '+n}));picker({title:{inv:'Greenhouse',cyc:'Cycle',crop:'Crop'}[k],multi:true,sel:a[k],items,onApply:v=>{a[k]=v;tabAsg()}})}
+
+/* ============ NEW REQUEST (Button11 of procesos01, integrated) ============ */
+function gloFechaEntregaEst(){let d=TODAY,n=0;while(n<7){d=addD(d,1);if(d.getDay()%6)n++}return d}
+function newRequest(pre){const R={step:1,act:null,prio:'',ids:new Set(pre||[]),col:new Set(),q:'',fam:'',crop:'',d:'',h:'',pais:'',gids:[],rows:[],com:'',files:[]};
+ const w=pop(`<div class="ph" data-ctl="cntSolicitud"><b>+ New request</b><button class="x" onclick="closePop()">✕</button></div><div class="pb"><div class="steps" id="rs"></div><div id="rb"></div></div><div class="pf" id="rf"></div>`,'xl');
+ const B=w.querySelector('#rb'),F=w.querySelector('#rf'),ex=()=>R.act&&R.act.ex;
+ const keep=id=>{const n=B.querySelector('#'+id);return n?n.selectionStart:0},refocus=(id,p)=>{const n=B.querySelector('#'+id);if(n){n.focus();n.setSelectionRange(p,p)}};
+ function draw(){const st=ex()?['Activity','Sets','Shipment','Details']:['Activity','Sets','Details'],cur=R.step===4&&!ex()?3:R.step;w.querySelector('#rs').innerHTML=st.map((n,i)=>`<div class="${cur===i+1?'on':cur>i+1?'dn':''}">${i+1} · ${n}</div>`).join('');
+  if(R.step===1){B.innerHTML=`<div class="sec">Actividad</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px">${ACTS.map((a,i)=>`<div class="oc ${R.act===a?'on':''}" data-i="${i}"><div style="font-size:22px">${a.ic}</div><b>${a.n}</b><small>${a.k}</small></div>`).join('')}</div>
+    <div class="sec">Prioridad</div><div class="seg"><button class="${R.prio==='Estandar'?'on':''}" data-p="Estandar">Estandar</button><button class="${R.prio==='Alta'?'on':''}" data-p="Alta">Alta</button></div>${pre&&pre.length?`<div class="note i">${pre.length} set(s) already selected from the Summary.</div>`:''}`;
+   B.querySelectorAll('[data-i]').forEach(c=>c.onclick=()=>{R.act=ACTS[+c.dataset.i];draw()});B.querySelectorAll('[data-p]').forEach(c=>c.onclick=()=>{R.prio=c.dataset.p;draw()});
+   F.innerHTML=`<button class="btn" onclick="closePop()">Cancel</button><span class="sp"></span><button class="btn pri" id="rn" ${R.act&&R.prio?'':'disabled'}>Next</button>`;F.querySelector('#rn').onclick=()=>{R.step=2;draw()}}
+  else if(R.step===2){const tis=R.act.k==='Envio de tejido',q=R.q.toLowerCase(),k=R.act.st;
+   const RG=S.rng,inR=d=>(!RG.d||(d&&d>=pd(RG.d)))&&(!RG.h||(d&&d<=pd(RG.h)));
+   const L=tis?SOL.filter(r=>r.Estatus==='Solicitado'&&r.Actividad==='Colecta de Tejido'&&inR(r['Requested Date'])&&(!q||r.SetName.toLowerCase().includes(q)))
+     :yearSets().filter(s=>isLive(s)&&!s[k+'Real']&&(!R.fam||s.CropFamily===R.fam)&&(!R.crop||s.Crop===R.crop)&&inR(s[k+'Exp'])&&(!q||[s.SetName,s.VCR,s.MCT,s.Program].some(x=>String(x).toLowerCase().includes(q))));
+   const S2=tis?R.col:R.ids;
+   B.innerHTML=`<div class="fbar">${tis?'':`<div class="seg"><button class="${!R.fam?'on':''}" data-f="">All</button>${FAMILIES.map(f=>`<button class="${R.fam===f.n?'on':''}" data-f="${f.n}">${f.ic} ${f.n}</button>`).join('')}</div><button class="fb ${R.crop?'on':''}" id="rcr">${R.crop||'All crops'} ▾</button>`}
+    <button class="fb date ${RG.d||RG.h?'on':''}" id="rdr" title="Same range as the Year popup">📅 ${tis?'Requested Date':stName(k)+' expected'}: ${RG.d||RG.h?(RG.d?dm(pd(RG.d)):'…')+' – '+(RG.h?dm(pd(RG.h)):'…'):'any date'} ▾</button><input class="search" id="rq" placeholder="Search Set Name, VCR ID, MCT, Program" value="${esc(R.q)}"><span class="sp"></span><button class="btn sm" id="ra">Select filtered (${L.length})</button><button class="btn sm" id="rc">Clear</button></div>
+    <div class="sub" style="margin-bottom:6px"><b style="color:var(--ink)">${S2.size}</b> selected · ${tis?'tissue collections in Estatus Solicitado':'live sets of '+S.anio+' where '+stName(k)+' has no real date yet'}</div>
+    <div class="gcards" style="max-height:50vh;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${L.slice(0,160).map(x=>{const id=x.ID,on=S2.has(id),c=crop(x.Crop);return `<div class="sc ${on?'sel':''}" data-id="${id}" style="border-top:4px solid ${c.hex}"><div class="ck">${on?'✓':''}</div><div class="nm" style="margin-top:0">${esc(x.SetName)}</div><div class="mt">${x.Crop}${tis?'':' · '+(x.Program||'')+' · '+(x.Generation||'')}</div><div class="mt">${tis?`${x.NoSolicitud} · ${x.RequestTypes} · ${dd(x['Requested Date'])}`:`${stName(k,x.Crop)} expected <b>${dd(x[k+'Exp'])}</b>`}</div></div>`}).join('')}</div>`;
+   B.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{R.fam=b.dataset.f;draw()});const cr=B.querySelector('#rcr');if(cr)cr.onclick=()=>picker({title:'Crop',all:'All crops',items:CROPS.filter(c=>!R.fam||c.fam===R.fam).map(c=>({v:c.c,t:c.c,dot:c.hex})),onApply:v=>{R.crop=v;draw()}});
+   B.querySelector('#rdr').onclick=()=>pickYear(draw);
+   const qi=B.querySelector('#rq');qi.oninput=()=>{R.q=qi.value;const p=keep('rq');draw();refocus('rq',p)};
+   B.querySelector('#ra').onclick=()=>{L.forEach(x=>S2.add(x.ID));draw()};B.querySelector('#rc').onclick=()=>{S2.clear();draw()};
+   B.querySelector('.gcards').onclick=e=>{const c=e.target.closest('[data-id]');if(c){const id=+c.dataset.id;S2.has(id)?S2.delete(id):S2.add(id);draw()}};
+   F.innerHTML=`<button class="btn" id="rb1">Back</button><span class="sp"></span><button class="btn pri" id="rn" ${S2.size?'':'disabled'}>Next</button>`;F.querySelector('#rb1').onclick=()=>{R.step=1;draw()};
+   F.querySelector('#rn').onclick=()=>{const src=tis?[...R.col].map(i=>SOL.find(r=>r.ID===i)):[...R.ids].map(i=>SETS.find(s=>s.ID===i));
+    R.rows=src.map(x=>{const s=tis?SETS.find(z=>z.ID===x.SetID):x;const plan=s&&s[k+'Exp'];return{SetID:s?s.ID:0,IdColectaOrigen:tis?x.ID:0,SetName:x.SetName,Crop:x.Crop,Generation:s?s.Generation:'',
+     FechaReq:plan&&plan>TODAY?plan:gloFechaEntregaEst(),FechaPlan:plan,SourceSets:'',Comentario:'',ForcastID:'',Plates:'',RequestType:'',Packets:'',PesoNeto:'',Treatment:'',AsignID:'',files:[]}});R.step=ex()?3:4;draw()}}
+  else if(R.step===3){if(R.act.k==='Envio de tejido'){B.innerHTML=`<div class="sec">SHIP_TO_LOCATION</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px">${['EURO','EEUU'].map(p=>`<div class="oc ${R.pais===p?'on':''}" data-p="${p}"><div style="font-size:22px">${p==='EURO'?'🇪🇺':'🇺🇸'}</div><b>${p}</b></div>`).join('')}</div>`;B.querySelectorAll('[data-p]').forEach(c=>c.onclick=()=>{R.pais=c.dataset.p;draw()})}
+   else{const COL=['#d35442','#2f9e5f','#2e9fd6','#d39a2a','#8a5cd0'];B.innerHTML=`<div class="sub">Global Shipping Requests · select one or more IDs; each ID gets a color for the “Asig” column.</div><div class="row" style="margin:8px 0">${R.gids.map(g=>`<span class="chip" style="border-color:${g.col}"><i class="dot" style="background:${g.col}"></i>ID ${g.ID} · ${g.SHIP_TO_LOCATION}</span>`).join('')||'<span class="sub">No ID selected</span>'}</div>
+    <div class="gcards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${GSR.map(g=>{const s=R.gids.find(x=>x.ID===g.ID);return `<div class="oc ${s?'on':''}" data-g="${g.ID}"><b>ID ${g.ID}</b><small>${g.SHIP_TO_LOCATION}, ${g.SHIP_TO_COUNTRY}<br>${g.TYPE_OF_SHIPMENT} · ${g.SHIPMENT_PROGRESS} · ${dd(g.REQUESTED_SHIP_DATE)}</small></div>`}).join('')}</div>`;
+    B.querySelectorAll('[data-g]').forEach(c=>c.onclick=()=>{const id=+c.dataset.g,i=R.gids.findIndex(x=>x.ID===id);if(i>=0)R.gids.splice(i,1);else R.gids.push({...GSR.find(x=>x.ID===id),col:COL[R.gids.length%5]});draw()})}
+   const ok=R.act.k==='Envio de tejido'?!!R.pais:R.gids.length>0;F.innerHTML=`<button class="btn" id="rb1">Back</button><span class="sp"></span><button class="btn pri" id="rn" ${ok?'':'disabled'}>Next</button>`;
+   F.querySelector('#rb1').onclick=()=>{R.step=2;draw()};F.querySelector('#rn').onclick=()=>{if(R.gids.length)R.rows.forEach(r=>{if(!r.AsignID)r.AsignID=R.gids[0].ID});R.step=4;draw()}}
+  else{const k=R.act.k,C={'Preparacion de semilla para siembra':[['FechaReq','Required date','date',1],['SourceSets','SRC Set (optional)','text'],['Comentario','Comments (optional)','text']],
+    'Colecta de Tejido':[['FechaReq','Required date','date',1],['RequestType','Request Type','pick',1],['ForcastID','Forcast ID','text'],['Plates','#Plate','number'],['Comentario','Comments (optional)','text']],
+    'Envio de semillas':[['Packets','Packets','number'],['PesoNeto','Net weight (kg)','number'],['Treatment','Treatment','text'],['AsignID','Asig','id',1],['Comentario','Comment (optional)','text']],
+    'Envio de tejido':[['FechaReq','Required date','date',1],['Packets','Packets','number'],['PesoNeto','Net Weight (kg)','number'],['ForcastID','Forcast ID','text']]}[k];
+   const inp=(r,i,c)=>{const v=r[c[0]];if(c[2]==='date')return `<input type="date" data-r="${i}" data-c="${c[0]}" value="${iso(v)}">${r.FechaPlan?`<br><span class="sub">plan ${dm(r.FechaPlan)}</span>`:''}`;if(c[2]==='pick')return `<button class="pk" data-pick="${i}">${v||'choose'} ▾</button>`;
+    if(c[2]==='id'){const g=R.gids.find(x=>x.ID===v);return `<button class="pk" data-id="${i}" style="border-color:${g?g.col:''}"><i class="dot" style="background:${g?g.col:'#ccc'}"></i>${v?'ID '+v:'choose'} ▾</button>`}
+    return `<input type="${c[2]}" data-r="${i}" data-c="${c[0]}" value="${esc(v)}" style="${c[2]==='number'?'width:85px':''}">`};
+   B.innerHTML=`<div class="note i">Required date starts with the <b>planned date of each set</b> (${stName(R.act.st)} expected). Change it per row, or use the <b>Apply to all</b> row for one value for every set (dates, texts and attachments).</div>
+    <div class="tsc" style="max-height:46vh"><table class="t"><tr><th>Set Name</th>${C.map(c=>`<th>${c[1]}${c[3]?' *':''}</th>`).join('')}<th>📎 Attachments</th></tr>
+    <tr style="background:#f7fbf1"><td><b>Apply to all ↓</b></td>${C.map(c=>`<td>${c[2]==='date'?`<input type="date" data-all="${c[0]}">`:c[2]==='pick'?`<button class="pk" data-allpick="1">choose ▾</button>`:c[2]==='id'?`<button class="pk" data-allid="1">choose ▾</button>`:`<input type="${c[2]}" data-all="${c[0]}" placeholder="all" style="${c[2]==='number'?'width:85px':''}">`}</td>`).join('')}<td><label class="btn sm">📎 All<input type="file" multiple hidden id="fall"></label> <span class="sub">${R.files.length?R.files.length+' file(s)':''}</span></td></tr>
+    ${R.rows.map((r,i)=>`<tr><td><b>${esc(r.SetName)}</b><br><span class="sub">${r.Crop} · ${r.Generation||''}</span></td>${C.map(c=>`<td>${inp(r,i,c)}</td>`).join('')}<td><label class="btn sm">📎<input type="file" multiple hidden data-file="${i}"></label> <span class="sub">${r.files.length?r.files.length+' file(s)':''}</span></td></tr>`).join('')}</table></div>
+    ${k==='Colecta de Tejido'?`<div class="fld" style="margin-top:10px"><label>Comentario de la colecta (optional)</label><textarea id="rcm" rows="2">${esc(R.com)}</textarea></div>`:''}
+    <div class="note">On <b>Save</b>: one row per set in SOLICITUDESPA1 (Estatus "Solicitado", same NoSolicitud${R.act.ex?', + EXPORT-IMPORT line':''}), attachments in the Attachments column, and the email with the detail table is sent automatically to the configured group(s) and to you.</div>`;
+   const sv=()=>{B.querySelectorAll('[data-r]').forEach(x=>{const r=R.rows[+x.dataset.r];r[x.dataset.c]=x.type==='date'?pd(x.value):x.value});const c=B.querySelector('#rcm');if(c)R.com=c.value};
+   B.querySelectorAll('[data-all]').forEach(x=>x.onchange=()=>{sv();R.rows.forEach(r=>r[x.dataset.all]=x.type==='date'?pd(x.value):x.value);draw()});
+   B.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{sv();picker({title:'Request Type',items:REQ_TYPES.map(v=>({v,t:v})),all:'(none)',onApply:v=>{R.rows[+b.dataset.pick].RequestType=v;draw()}})});
+   B.querySelectorAll('[data-allpick]').forEach(b=>b.onclick=()=>{sv();picker({title:'Request Type · all sets',items:REQ_TYPES.map(v=>({v,t:v})),all:'(none)',onApply:v=>{R.rows.forEach(r=>r.RequestType=v);draw()}})});
+   const idItems=()=>R.gids.map(g=>({v:String(g.ID),t:'ID '+g.ID,s:g.SHIP_TO_LOCATION,dot:g.col}));
+   B.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{sv();picker({title:'Asig',items:idItems(),all:'(none)',onApply:v=>{R.rows[+b.dataset.id].AsignID=v?+v:'';draw()}})});
+   B.querySelectorAll('[data-allid]').forEach(b=>b.onclick=()=>{sv();picker({title:'Asig · all',items:idItems(),all:'(none)',onApply:v=>{R.rows.forEach(r=>r.AsignID=v?+v:'');draw()}})});
+   B.querySelector('#fall').onchange=e=>{sv();R.files=[...e.target.files].map(f=>f.name);draw()};B.querySelectorAll('[data-file]').forEach(x=>x.onchange=e=>{sv();R.rows[+x.dataset.file].files=[...e.target.files].map(f=>f.name);draw()});
+   F.innerHTML=`<button class="btn" id="rb1">Back</button><span class="sp"></span><button class="btn blue" id="rok">Save and send</button>`;F.querySelector('#rb1').onclick=()=>{sv();R.step=ex()?3:2;draw()};
+   F.querySelector('#rok').onclick=()=>{sv();const req=C.filter(c=>c[3]),miss=R.rows.filter(r=>req.some(c=>!r[c[0]]));if(miss.length){toast(`${miss.length} set(s) without ${req.map(c=>c[1]).join(' / ')}`);return}
+    if(R.rows.some(r=>r.FechaReq&&r.FechaReq<TODAY)&&C.some(c=>c[2]==='date')){toast('Required date cannot be in the past');return}
+    const no='SOL-'+S.anio+'-'+String(solN++).padStart(5,'0');R.rows.forEach(r=>SOL.push({ID:900+SOL.length,NoSolicitud:no,Actividad:k,SetName:r.SetName,SetID:r.SetID,Crop:r.Crop,'Requested Date':r.FechaReq||gloFechaEntregaEst(),RequestTypes:r.RequestType,SourceSets:r.SourceSets,Comment:[r.Comentario,R.com].filter(Boolean).join(' · '),'Forcast ID':r.ForcastID,Plates:r.Plates,Packets:r.Packets,Net_Weight:r.PesoNeto,IdColectaOrigen:r.IdColectaOrigen,Estatus:'Solicitado',FechaSolicitud:new Date(),BOA:'Ardo R.',Prioridad:R.prio,Attachments:R.files.concat(r.files)}));
+    const grp=MAILS.filter(m=>m.acts.includes(k)&&(!m.crops.length||R.rows.some(r=>m.crops.includes(r.Crop))));const to=[...new Set(grp.flatMap(m=>m.to.concat(m.cc)))];
+    closePop();S.sum.sel.clear();toast(`${no} saved · ${R.rows.length} row(s) · email sent to you and ${to.length} recipient(s): ${to.slice(0,3).join(', ')}${to.length>3?'…':''}`);render()}}}
+ draw()}
+function myRequests(){const M=SOL.filter(r=>r.BOA==='Ardo R.'),G={};M.forEach(r=>(G[r.NoSolicitud]=G[r.NoSolicitud]||[]).push(r));
+ pop(`${ph('My requests','cntPopMisSolicitudes')}<div class="pb"><div class="sub">Follow-up and analysis stay in procesos01. Here you only see what you requested.</div>${Object.entries(G).sort((a,b)=>b[1][0].FechaSolicitud-a[1][0].FechaSolicitud).map(([no,it])=>`<div class="cyc" style="margin-top:8px"><div class="ch"><b style="color:var(--ink)">${no}</b><span class="sub">${dd(it[0].FechaSolicitud)} · ${actN(it[0].Actividad)} · ${it.length} set(s)</span><span class="sp"></span>${it[0].Prioridad==='Alta'?'<span class="pill p-red">Alta</span>':''}</div>
+  ${it.map(i=>`<div class="vrow" style="grid-template-columns:1fr 120px 110px"><span><b>${esc(i.SetName)}</b>${i.RequestTypes?' <span class="sub">· '+i.RequestTypes+'</span>':''}${i.Attachments&&i.Attachments.length?' <span class="sub">📎'+i.Attachments.length+'</span>':''}</span><span class="sub">${dd(i['Requested Date'])}</span><span class="pill ${i.Estatus==='Solicitado'?'p-blue':i.Estatus==='Recibido'?'p-pur':i.Estatus==='En Proceso'?'p-amb':'p-ok'}">${i.Estatus}</span></div>`).join('')}</div>`).join('')||'<div class="empty">No requests yet.</div>'}</div>`,'lg')}
+
+/* ============ CONFIGURATION (single place) ============ */
+const CTABS=[['crop','Crops & cycle'],['cat','Catalogs'],['cols','Summary columns'],['plan','Planning parameters'],['mail','Emails'],['imp','Import Excel'],['usr','Users & roles']];
+function pageCfg(){$('main').innerHTML=`<div class="stabs">${CTABS.map(([k,n])=>`<button class="${S.cfg.tab===k?'on':''}" onclick="S.cfg.tab='${k}';pageCfg()">${n}</button>`).join('')}</div><div id="cb"></div>`;
+ ({crop:cfgCrop,cat:cfgCat,cols:cfgCols,plan:cfgPlan,mail:cfgMail,imp:cfgImp,usr:cfgUsr})[S.cfg.tab]()}
+const cropBar=fn=>`<div class="row" style="margin-bottom:8px">${CROPS.map(x=>`<button class="fb ${x.c===S.cfg.crop?'on':''}" onclick="S.cfg.crop='${x.c}';${fn}()"><i class="dot" style="background:${x.hex}"></i>${x.c} <small class="sub">${x.fam}</small></button>`).join('')}<button class="btn sm" onclick="addCrop()">+ Crop</button></div>`;
+function cfgCrop(){const cn=S.cfg.crop,c=crop(cn),T=TPL[cn];
+ $('cb').innerHTML=cropBar('cfgCrop')+`<div class="cols2"><div class="card pad"><b>${cn} · cycle (PLN_Parametros)</b><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px">
+   ${[['fam','Family',c.fam],['nur','Nursery days (Nursery time)',c.nur],['gh','Greenhouse days',c.gh],['win','Cleaning window days',c.win]].map(([k,l,v])=>`<div class="ptile" onclick="cropEdit('${cn}','${k}')"><div class="sub">${l}</div><div class="v" style="font-size:18px">${v}</div></div>`).join('')}</div>
+   <div class="sub" style="margin-top:8px">Total in greenhouse ${c.gh+c.win} d · ${(365/(c.gh+c.win)).toFixed(2)} cycles/year · Current cycle length (sowing → last harvest) ${T.HarvestLast.off} d</div></div>
+  <div class="card pad"><b>Overrides by Trial intent</b><div class="sub">Optional: when a Trial intent needs different days (e.g. HMU harvests later)</div>${OVR.filter(o=>o.crop===cn).map((o,i)=>`<div class="row" style="margin-top:6px"><span class="pill p-gry">${o.ti||'any Trial intent'}</span><span>${stName(o.k)}</span><b>${o.off} d</b><span class="sp"></span><button class="btn sm danger" onclick="OVR.splice(OVR.indexOf(OVR.filter(x=>x.crop==='${cn}')[${i}]),1);recalc();cfgCrop()">✕</button></div>`).join('')||'<div class="empty" style="padding:12px">None</div>'}<button class="btn sm" style="margin-top:8px" onclick="ovrAdd('${cn}')">+ Override</button></div></div>
+ <div class="sec">Stages for ${cn} (PHENOLOGY_CONFIG1) · applies / days from sowing</div>
+ <div class="tsc" style="max-height:none"><table class="t"><tr><th>Stage</th><th>Applies to ${cn}</th><th>Days from sowing</th><th>Days from previous stage</th><th></th></tr>
+ ${STAGES.map((x,i)=>{const t=T[x.k],prev=STAGES.slice(0,i).reverse().find(z=>T[z.k].ap);return `<tr><td><b>${stName(x.k,cn)}</b></td><td><button class="pill ${t.ap?'p-ok':'p-gry'}" style="border:0;cursor:pointer" onclick="TPL['${cn}']['${x.k}'].ap=!TPL['${cn}']['${x.k}'].ap;recalc();cfgCrop()">${t.ap?'Applies':'Does not apply'}</button></td><td>${t.ap?t.off+' d':'—'}</td><td class="sub">${t.ap&&prev?'+'+(t.off-T[prev.k].off)+' d after '+stName(prev.k,cn):''}</td><td>${t.ap?`<button class="btn sm" onclick="numPop('${x.n} · ${cn}','Days after sowing. Used for the expected dates in the Summary and the suggested Required date in New request.',TPL['${cn}']['${x.k}'].off,v=>{TPL['${cn}']['${x.k}'].off=v;recalc();cfgCrop()})">✎</button>`:''}</td></tr>`}).join('')}</table></div>
+ ${c.fam==='Cucurbits'?'<div class="note w">Cucurbits days are provisional (the curve still has to be collected). Adjust them here.</div>':''}`}
+function cropEdit(cn,k){const c=crop(cn);if(k==='fam')return picker({title:'Family · '+cn,items:FAMILIES.map(f=>({v:f.n,t:f.ic+' '+f.n})),all:c.fam,onApply:v=>{if(v){c.fam=v;recalc()}cfgCrop()}});
+ numPop({nur:'Nursery days',gh:'Greenhouse days',win:'Cleaning window days'}[k]+' · '+cn,'Saved in PLN_Parametros. Applies to new cycles and to Nursery time in the Summary.',c[k],v=>{c[k]=v;recalc();cfgCrop()})}
+function ovrAdd(cn){let ti='',k='HarvestLast';const w=pop(`${ph('Override · '+cn)}<div class="pb"><div class="frm"><div class="fld"><label>Trial intent</label><button class="pk" id="ot">any ▾</button></div><div class="fld"><label>Stage</label><button class="pk" id="ok">Last harvest ▾</button></div><div class="fld"><label>Days from sowing</label><input id="ov" type="number" value="${TPL[cn].HarvestLast.off}"></div></div></div><div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="oo">Add</button></div>`);
+ w.querySelector('#ot').onclick=()=>picker({title:'Trial intent',all:'any',items:catV(cn,'Trial intent').map(v=>({v,t:v})),onApply:v=>{ti=v;w.querySelector('#ot').textContent=(v||'any')+' ▾'}});
+ w.querySelector('#ok').onclick=()=>picker({title:'Stage',items:STAGES.filter(x=>TPL[cn][x.k].ap).map(x=>({v:x.k,t:x.n})),onApply:v=>{if(v){k=v;w.querySelector('#ok').textContent=stName(v)+' ▾'}}});
+ w.querySelector('#oo').onclick=()=>{OVR.push({crop:cn,ti,k,off:+$('ov').value});closePop();recalc();cfgCrop()}}
+function addCrop(){const w=pop(`${ph('New crop')}<div class="pb"><div class="frm"><div class="fld"><label>Crop</label><input id="nc"></div><div class="fld"><label>Family</label><button class="pk" id="nf">Solanaceas ▾</button></div><div class="fld"><label>Color</label><input id="nh" type="color" value="#6b7a6f"></div></div><div class="note">To add a family (e.g. Onions, Corns) choose “+ New family”.</div></div><div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="no">Add</button></div>`);
+ let fam='Solanaceas';w.querySelector('#nf').onclick=()=>picker({title:'Family',items:FAMILIES.map(f=>({v:f.n,t:f.ic+' '+f.n})).concat([{v:'__new',t:'+ New family'}]),all:fam,onApply:v=>{if(v==='__new'){const n=prompt('Family name');if(n){FAMILIES.push({n,ic:'🌱'});fam=n}}else if(v)fam=v;w.querySelector('#nf').textContent=fam+' ▾'}});
+ w.querySelector('#no').onclick=()=>{const n=$('nc').value.trim();if(!n){toast('Enter the crop');return}CROPS.push({c:n,es:n,fam,hex:$('nh').value,nur:20,gh:100,win:10});TPL[n]={};STAGES.forEach(s=>TPL[n][s.k]={ap:s.k!=='SowingFem',off:SOL_OFF[s.k]});CAT[n]={'FTS Program':[],Generation:[],'Gen>>Gen':[],MCT:[],'Trial intent':[]};S.cfg.crop=n;closePop();pageCfg()}}
+function cfgCat(){const cn=S.cfg.crop,K=CAT[cn],hasMCT=famOf(cn)==='Solanaceas';
+ $('cb').innerHTML=cropBar('cfgCat')+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">${Object.keys(K).filter(t=>t!=='MCT'||hasMCT).map(t=>`<div class="card pad"><div class="row"><b>${t}</b><span class="sub">· ${cn}</span><span class="sp"></span><span class="pill p-gry">${K[t].length}</span></div><div style="margin:8px 0;max-height:170px;overflow:auto">${K[t].map((x,i)=>{const v=typeof x==='string'?x:x.v;return `<span class="chip">${esc(v)}${t==='FTS Program'?` <small class="lnk" onclick="progWf('${cn}',${i})">${esc(x.wf)} ▾</small>`:''}<button onclick="CAT['${cn}']['${t}'].splice(${i},1);cfgCat()">✕</button></span>`}).join('')}</div><button class="btn sm" onclick="catAdd('${cn}','${t}')">+ Add</button></div>`).join('')}
+  ${hasMCT?'':`<div class="card pad"><b>MCT</b><div class="sub" style="margin-top:6px">Not used by ${famOf(cn)} (column hidden in the Summary).</div></div>`}</div>
+ <div class="sec">Lists for all crops</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">
+  ${[['Operation type',OPTYPES],['Workflow (FTS Program → Workflow · Summary tabs)',WORKFLOWS],['Family',FAMILIES.map(f=>f.n)]].map(([t,L],j)=>`<div class="card pad"><div class="row"><b>${t}</b><span class="sp"></span><span class="pill p-gry">${L.length}</span></div><div style="margin:8px 0">${L.map((v,i)=>`<span class="chip">${esc(v)}<button onclick="gDel(${j},${i})">✕</button></span>`).join('')}</div><button class="btn sm" onclick="gAdd(${j})">+ Add</button></div>`).join('')}</div>`}
+function gDel(j,i){[OPTYPES,WORKFLOWS,FAMILIES][j].splice(i,1);cfgCat()}
+function gAdd(j){const v=prompt('New value');if(!v)return;j===2?FAMILIES.push({n:v,ic:'🌱'}):[OPTYPES,WORKFLOWS][j].push(v);cfgCat()}
+function progWf(cn,i){const x=CAT[cn]['FTS Program'][i];picker({title:'Workflow of '+x.v,items:WORKFLOWS.map(v=>({v,t:v})),all:x.wf,onApply:v=>{if(v){x.wf=v;SETS.filter(s=>s.Crop===cn&&s.Program===x.v).forEach(s=>s.Workflow=v)}cfgCat()}})}
+function catAdd(cn,t){let wf=WORKFLOWS[0];const w=pop(`${ph(t+' · '+cn)}<div class="pb"><div class="fld"><label>Value</label><input id="cv" placeholder="${t==='Gen>>Gen'?'F4>>F5':''}"></div>${t==='FTS Program'?`<div class="fld" style="margin-top:8px"><label>Workflow (from the Workflow list)</label><button class="pk" id="cx">${wf} ▾</button></div>`:''}${t==='Gen>>Gen'?'<div class="note">Independent from Generation: the set popup suggests the Gen>>Gen that starts with its Generation, but any value of this list can be chosen.</div>':''}</div><div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="co">Add</button></div>`);
+ const b=w.querySelector('#cx');if(b)b.onclick=()=>picker({title:'Workflow',items:WORKFLOWS.map(v=>({v,t:v})),all:wf,onApply:v=>{if(v){wf=v;b.textContent=v+' ▾'}}});
+ $('co').onclick=()=>{const v=$('cv').value.trim();if(!v){toast('Enter a value');return}if(catV(cn,t).includes(v)){toast('Already in the list');return}CAT[cn][t].push(t==='FTS Program'?{v,wf}:v);closePop();cfgCat()}}
+function cfgCols(){$('cb').innerHTML=`<div class="row"><span class="sub">Which Summary columns apply to each family / crop. A column that does not apply is hidden in the Summary, the set popup, the filters and the Excel.</span><span class="sp"></span><button class="btn sm pri" onclick="colAdd()">+ Column</button></div>
+ <div class="tsc" style="margin-top:8px"><table class="t"><tr><th>#</th><th>Column (Excel / DATASUMMARY1)</th><th>Section</th><th>Type</th>${FAMILIES.map(f=>`<th style="text-align:center">${f.n}</th>`).join('')}<th>In SharePoint</th></tr>
+ ${COLS.map((c,i)=>`<tr><td>${i+1}</td><td><b>${c[0]}</b> <code class="sub">${c[1]}</code></td><td>${c[2]}</td><td>${{t:'Text',c:'Choice',n:'Number',d:'Date',m:'Multiline text',auto:'⚙ Calculated'}[c[3]]}</td>${FAMILIES.map(f=>{const on=c[5]==='all'||c[5]===f.n||(c[5]==='Cucumber'&&f.n==='Cucurbits');return `<td style="text-align:center"><button class="pill ${on?'p-ok':'p-gry'}" style="border:0;cursor:pointer" onclick="colTog(${i},'${f.n}')">${on?(c[5]==='Cucumber'?'Cucumber only':'Yes'):'No'}</button></td>`}).join('')}<td>${c[4]?'<span class="pill p-ok">exists</span>':'<span class="pill p-amb">create</span>'}</td></tr>`).join('')}
+ ${CUSTOM.map(x=>`<tr style="background:#f7fbf1"><td>+</td><td><b>${esc(x.et)}</b> <code class="sub">CamposExtra.${x.k}</code></td><td>${x.sec}</td><td>${x.tipo}</td><td colspan="${FAMILIES.length}">${x.crops.length?x.crops.join(', '):'all crops'}</td><td><button class="btn sm danger" onclick="CUSTOM.splice(CUSTOM.indexOf(CUSTOM.find(z=>z.k==='${x.k}')),1);cfgCols()">✕</button></td></tr>`).join('')}</table></div>
+ <div class="note w">Please confirm which Excel columns Cucurbits does not use. Marked now: MCT and the ToBRFV columns = Solanaceas only · Female Sowing Date = Cucumber only · Inspección plantas madre (FPPO) = Cucurbits only.</div>`}
+function colTog(i,f){const c=COLS[i];const fams=FAMILIES.map(x=>x.n).filter(n=>c[5]==='all'||c[5]===n||(c[5]==='Cucumber'&&n==='Cucurbits'));const on=fams.includes(f);const nf=on?fams.filter(x=>x!==f):fams.concat(f);c[5]=nf.length===FAMILIES.length?'all':nf.length===1?nf[0]:nf.length?nf[0]:'none';cfgCols()}
+function colAdd(){let crops=[];const w=pop(`${ph('New column','cntPopCampo')}<div class="pb"><div class="frm"><div class="fld"><label>Label</label><input id="ce"></div><div class="fld"><label>Type</label><select id="ct"><option>Text</option><option>Multiline text</option><option>Number</option><option>Date</option><option>Yes/No</option><option>Choice</option></select></div>
+ <div class="fld"><label>Section</label><select id="cs">${[...new Set(COLS.map(c=>c[2]))].map(s=>`<option>${s}</option>`).join('')}</select></div><div class="fld"><label>Applies to crops</label><button class="pk" id="cc">All crops ▾</button></div></div><div class="note">Saved in CFG_CAMPOS; the values go to DATASUMMARY1.CamposExtra, so no SharePoint column has to be created.</div></div><div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="co">Create</button></div>`);
+ w.querySelector('#cc').onclick=()=>picker({title:'Crops',multi:true,sel:crops,all:'All crops',items:CROPS.map(c=>({v:c.c,t:c.c,dot:c.hex})),onApply:v=>{crops=v;w.querySelector('#cc').textContent=(v.join(', ')||'All crops')+' ▾'}});
+ w.querySelector('#co').onclick=()=>{const e=$('ce').value.trim();if(!e){toast('Enter a label');return}CUSTOM.push({k:e.normalize('NFD').replace(/[^\w]/g,''),et:e,tipo:$('ct').value,crops,sec:$('cs').value});closePop();cfgCols()}}
+function cfgPlan(){const P=[['Gracia','Expiry days','Days after the Latest start date while a VCR can still be placed.'],['Agrupar','Group days','Max. difference of transplant date to share a cycle.'],['Sobre','Overfill %','Extra plants allowed over the capacity.'],['Ventana','Cleaning window (all crops)','Overwrites the cleaning days of every crop.'],['Prox','Grouping days','Window that builds the sowing groups in VCR requests.'],['VentTras','Transplant window per period','Days a crop period stays open for transplanting (Greenhouses → crop plan by period).']];
+ $('cb').innerHTML=`<div class="sub">PLN_Config · used by Greenhouse Planner (Plan pending, Re-plan future, VCR requests). Days per crop are in “Crops & cycle”.</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px">${P.map(([k,l,h])=>`<div class="ptile" onclick="numPop('${l}','${h}',CFG.${k},v=>{CFG.${k}=v;${k==='Ventana'?'CROPS.forEach(c=>c.win=v);':''}cfgPlan()})"><div class="sub">${l}</div><div class="v">${CFG[k]}${k==='Sobre'?' %':' d'}</div><div class="sub" style="font-size:10.5px">${h}</div></div>`).join('')}
+ <div class="ptile" onclick="picker({title:'Criteria',items:[{v:'vent',t:'Shared planting window'},{v:'early',t:'Same earliest start'}],all:'Shared planting window',onApply:v=>{CFG.Criterio=v||'vent';cfgPlan()}})"><div class="sub">Criteria</div><div class="v" style="font-size:15px">${CFG.Criterio==='vent'?'Shared planting window':'Same earliest start'}</div></div></div>`}
+function cfgMail(){$('cb').innerHTML=`<div class="row"><span class="sub">CFG_CORREOS · New request sends automatically to every group that matches the Actividad and crop, plus the requester.</span><span class="sp"></span><button class="btn sm pri" onclick="mailEdit(-1)">+ Group</button></div>
+ <div class="gcards" style="margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">${MAILS.map((m,i)=>`<div class="card pad"><div class="row"><b style="color:var(--ink)">${esc(m.g)}</b><span class="sp"></span><button class="btn sm" onclick="mailEdit(${i})">✎</button><button class="btn sm danger" onclick="MAILS.splice(${i},1);cfgMail()">✕</button></div>
+  <div class="sub" style="margin:4px 0">Crops: ${m.crops.length?m.crops.join(', '):'all'} · Actividad: ${m.acts.map(actN).join(', ')}</div><div class="sub"><b>To</b></div><div>${m.to.map(e=>`<span class="chip" style="padding-right:9px">${e}</span>`).join('')}</div><div class="sub" style="margin-top:4px"><b>CC</b></div><div>${m.cc.map(e=>`<span class="chip" style="padding-right:9px">${e}</span>`).join('')||'—'}</div></div>`).join('')}</div>`}
+function mailEdit(i){const m=i<0?{g:'',crops:[],acts:[],to:[],cc:[]}:JSON.parse(JSON.stringify(MAILS[i]));
+ const w=pop(`${ph(i<0?'New email group':'Email group','cntPopCorreo')}<div class="pb" id="mb"></div><div class="pf"><button class="btn" onclick="closePop()">Cancel</button><button class="btn pri" id="mo">Save</button></div>`,'lg');
+ const draw=()=>{w.querySelector('#mb').innerHTML=`<div class="fld"><label>Group name</label><input id="mg" value="${esc(m.g)}"></div><div class="frm" style="margin-top:10px"><div class="fld"><label>Crops</label><button class="pk" data-p="crops">${m.crops.join(', ')||'All crops'} ▾</button></div><div class="fld"><label>Actividad</label><button class="pk" data-p="acts">${m.acts.map(actN).join(', ')||'choose'} ▾</button></div></div>
+  ${['to','cc'].map(k=>`<div class="sec">${k.toUpperCase()}</div><div>${m[k].map((e,j)=>`<span class="chip">${e}<button data-rm="${k}:${j}">✕</button></span>`).join('')}</div><div class="row" style="margin-top:6px"><input class="search" id="ma_${k}" placeholder="name@company.com; other@company.com"><button class="btn sm" data-add="${k}">Add</button></div>`).join('')}`;
+  const P={crops:[CROPS.map(c=>({v:c.c,t:c.c,dot:c.hex})),'All crops'],acts:[ACTS.map(a=>({v:a.k,t:a.n})),'—']};
+  w.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{m.g=$('mg').value;const k=b.dataset.p;picker({title:k==='crops'?'Crops':'Actividad',multi:true,sel:m[k],items:P[k][0],all:P[k][1],onApply:v=>{m[k]=v;draw()}})});
+  w.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{m.g=$('mg').value;const[k,j]=b.dataset.rm.split(':');m[k].splice(+j,1);draw()});
+  w.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{m.g=$('mg').value;const k=b.dataset.add,v=$('ma_'+k).value.split(/[;,\s]+/).filter(Boolean),bad=v.filter(e=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));if(bad.length){toast('Invalid: '+bad.join(', '));return}v.forEach(e=>{if(!m[k].includes(e))m[k].push(e)});draw()})};draw();
+ w.querySelector('#mo').onclick=()=>{m.g=$('mg').value.trim();if(!m.g||!m.to.length||!m.acts.length){toast('Name, Actividad and one To are required');return}i<0?MAILS.push(m):MAILS[i]=m;closePop();cfgMail()}}
+function cfgImp(){const log=[['12','Female Sowing Date','31/02/2026','Invalid date → empty','w'],['15','Expected transplanting date','45231','Excel serial → 01/11/2023','ok'],['18','Required plants','N/A','Not a number → empty','w'],['22','Real Pollination start date','3/4/26','d/m/yy → 03/04/2026','ok'],['27','VCR ID','410,215.00','Number → text "410215"','ok'],['31','Set Name','(empty)','Row without key → skipped','x'],['33','Set Name',' 26YA-FIR-S-SSDF3 ','Trim + upper → same KeySet as row 8: duplicate, last row wins','w'],['40','Status','Cancel','→ Cancelled (record kept)','ok'],['44','Real transplanting date','#VALUE!','Excel error → empty','w']];
+ $('cb').innerHTML=`<div class="cols2"><div class="card pad"><b>Upload Excel</b><div class="sub">Office Script <b>LimpiarExcel</b> + flow <b>PIPE_ImportExcel</b>. Summary sheets → DATASUMMARY1 (key <b>KeySet</b> = Set Name trimmed, upper case) · VCR plan → PLN_VCR (key <b>VCRID as text</b> + Anio + Sitio).</div>
+  <div style="border:2px dashed var(--line2);border-radius:10px;padding:22px;text-align:center;margin:10px 0;color:var(--muted)">⤒ Drop the Excel or <button class="btn sm" onclick="toast('Power Automate flow processes the file')">choose file</button><br><span class="sub">Destination: <b>Summary → DATASUMMARY1</b> or <b>VCR → PLN_VCR</b></span></div>
+  <div class="kpis">${kpi('Rows read','1,248','2 sheets, 31 empty rows ignored')}${kpi('New','61','created','ok')}${kpi('Updated','143','only rows that changed')}${kpi('Unchanged','1,029','skipped (same SyncHash)','')}${kpi('Warnings','14','review','mal')}</div></div>
+  <div class="card pad"><b>Rules of the load</b><div class="sub" style="line-height:1.6;margin-top:6px">
+   1 · The header row is found automatically (the row that contains “Set Name” / “VCR ID”); empty rows and columns are ignored.<br>
+   2 · Each Excel column is matched to the SharePoint column by its title (spaces, accents and case do not matter); unknown columns go to the log.<br>
+   3 · Dates: Excel serial, dd/mm/yyyy, d/m/yy, yyyy-mm-dd and text months are read; impossible dates, #VALUE!, N/A, “-” → empty + warning.<br>
+   4 · VCR ID is always text (410215, “410,215.00” and “ 410215 ” are the same).<br>
+   5 · A row whose values did not change is not sent again (SyncHash). Rows that changed update <b>only the Excel columns</b>; columns the app fills (expected dates, requests, custom fields) are never touched.<br>
+   6 · An empty cell clears the value in SharePoint (the Excel is the source while it is still used). Protected columns are never cleared.<br>
+   7 · Sets that disappear from the Excel are not deleted: they are marked <b>EnExcel = No</b> to review.</div>
+   <div class="row" style="margin-top:8px"><button class="fb on">Empty cell clears the value: Yes ▾</button><button class="fb">Protected columns: 4 ▾</button></div></div></div>
+ <div class="card pad" style="margin-top:12px"><b>Last run · LOG_CARGA</b><div class="tsc" style="margin-top:6px"><table class="t"><tr><th>Row</th><th>Column</th><th>Excel value</th><th>Action</th></tr>${log.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><code>${esc(r[2])}</code></td><td><span class="pill ${r[4]==='ok'?'p-ok':r[4]==='w'?'p-amb':'p-red'}">${r[3]}</span></td></tr>`).join('')}</table></div></div>`}
+function cfgUsr(){$('cb').innerHTML=`<div class="note">ACCESOS_USUARIOS + ROLES_PERMISOS with fxPuede(). Keys: pipeline_summary_edit · pipeline_plan · pipeline_config · pipeline_request (New request is available to everyone with procesos01 access).</div><div class="gcards">${[['Administrator','Everything'],['Planner','Greenhouse Planner + Summary edit'],['Breeder / PEA','Summary edit of own sets + New request'],['Viewer','Read only + New request']].map(r=>`<div class="card pad"><b>${r[0]}</b><div class="sub">${r[1]}</div></div>`).join('')}</div>`}
+
+render();
+</script>
+</body>
+</html>

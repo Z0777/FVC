@@ -1,0 +1,392 @@
+- btnCfgBuild:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varCfgTab, Coalesce(varCfgTab, "crop"));
+        If(IsBlank(varCfgCrop) || IsBlank(LookUp(colCrops, Cultivo = varCfgCrop).Cultivo), Set(varCfgCrop, First(SortByColumns(colCrops, "Orden", SortOrder.Ascending)).Cultivo));
+        ClearCollect(colCfgEt, ForAll(nfEtapas As e, With({r: LookUp(colEtapasCfg, Cultivo = varCfgCrop && Etapa = e.Key && TI = "")},
+            {Key: e.Key, Nombre: e.Nombre, Orden: e.Orden, Aplica: Coalesce(r.Aplica, false), Dias: Coalesce(r.Dias, 0), SpId: Coalesce(r.SpId, 0)})));
+        ClearCollect(colCfgOvr, Filter(colEtapasCfg, Cultivo = varCfgCrop && TI <> ""));
+        ClearCollect(colCfgCat, ForAll(Table({T: "FTS Program"}, {T: "Generation"}, {T: "Gen>>Gen"}, {T: "MCT"}, {T: "Trial intent"}) As t,
+            {T: t.T, Vals: SortByColumns(Filter(colCat, Tipo = t.T && Cultivo = varCfgCrop), "Orden", SortOrder.Ascending)}));
+        ClearCollect(colCfgGlob, ForAll(Table({T: "Operation type"}, {T: "Workflow"}, {T: "Family"}) As t, {T: t.T, Vals: SortByColumns(Filter(colCat, Tipo = t.T), "Orden", SortOrder.Ascending)}));
+        ClearCollect(colCfgMail, ForAll(CFG_CORREOS As c, {SpId: c.ID, Grupo: c.Title, Cultivos: Coalesce(c.Cultivos, ""), Actividades: Coalesce(c.Actividades, ""), Para: Coalesce(c.Para, ""), CC: Coalesce(c.CC, ""), Activo: c.Activo}));
+        If(varCfgTab = "imp", ClearCollect(colCfgLog, FirstN(SortByColumns(LOG_CARGA, "ID", SortOrder.Descending), 200)))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnCfgBuild"
+      Width: =1
+      X: =2
+      Y: =0
+- btnCfgPick:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =With({v: First(colPickSel).V},
+            Switch(varPickCtx,
+                "CFG:fam", Patch(PLN_Parametros, LookUp(PLN_Parametros, ID = LookUp(colCrops, Cultivo = varCfgCrop).SpId), {Familia: v}); Select(btnCargar); Set(varPlanCargado, false); Select(btnCfgBuild),
+                "CFG:wf", Patch(CFG_CATALOGOS, LookUp(CFG_CATALOGOS, ID = varCfgCatId), {Workflow: v}); Select(btnCargar); Set(varPlanCargado, false); Select(btnCfgBuild),
+                "CFG:newprogwf", Patch(CFG_CATALOGOS, Defaults(CFG_CATALOGOS), {Title: varCfgNuevo, Tipo: "FTS Program", Cultivo: varCfgCrop, Workflow: v, Orden: CountRows(colCat) + 1, Activo: true}); Select(btnCargar); Set(varPlanCargado, false); Select(btnCfgBuild),
+                "CFG:ovrti", Set(varOvrTI, v),
+                "CFG:ovrst", Set(varOvrSt, v),
+                "CFG:campocrops", Set(varCampoCrops, Concat(colPickSel, V, ";")),
+                "CFG:mailcrops", Set(varMailCrops, Concat(colPickSel, V, ";")),
+                "CFG:mailacts", Set(varMailActs, Concat(colPickSel, V, ";"))))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnCfgPick"
+      Width: =1
+      X: =3
+      Y: =0
+- btnCfgNum:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Switch(varNumCtx,
+            "CFG:nur", Patch(PLN_Parametros, LookUp(PLN_Parametros, ID = LookUp(colCrops, Cultivo = varCfgCrop).SpId), {DiasSemillero: varNumVal}),
+            "CFG:gh", Patch(PLN_Parametros, LookUp(PLN_Parametros, ID = LookUp(colCrops, Cultivo = varCfgCrop).SpId), {DiasCiclo: varNumVal}),
+            "CFG:win", Patch(PLN_Parametros, LookUp(PLN_Parametros, ID = LookUp(colCrops, Cultivo = varCfgCrop).SpId), {DiasVentana: varNumVal}),
+            "CFG:dias", If(varCfgEtSp > 0, Patch(CFG_ETAPAS, LookUp(CFG_ETAPAS, ID = varCfgEtSp), {Dias: varNumVal}),
+                           Patch(CFG_ETAPAS, Defaults(CFG_ETAPAS), {Title: varCfgCrop & "|" & varCfgEtKey, Cultivo: varCfgCrop, Etapa: varCfgEtKey, Aplica: true, Dias: varNumVal, TrialIntent: "", Orden: LookUp(nfEtapas, Key = varCfgEtKey).Orden})),
+            "CFG:param", If(IsBlank(LookUp(colPlnCfg, K = varCfgParam).K), Patch(PLN_Config, Defaults(PLN_Config), {Title: varCfgParam, Valor: varNumVal}), Patch(PLN_Config, LookUp(PLN_Config, ID = LookUp(colPlnCfg, K = varCfgParam).SpId), {Valor: varNumVal}));
+                         If(varCfgParam = "Ventana", ForAll(colCrops As c, Patch(PLN_Parametros, LookUp(PLN_Parametros, ID = c.SpId), {DiasVentana: varNumVal}))));
+        Select(btnCargar); Set(varPlanCargado, false); Select(btnCfgBuild)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnCfgNum"
+      Width: =1
+      X: =4
+      Y: =0
+- btnCfgTxt:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Switch(varTxtCtx,
+            "CFG:addcat", If(varCfgTipo = "FTS Program",
+                             Set(varCfgNuevo, varTxtRes); ClearCollect(colPickItems, ForAll(Filter(colCat, Tipo = "Workflow") As w, {V: w.Valor, T: w.Valor, S: "", Hex: ""})); Clear(colPickSel);
+                             Set(varPickCtx, "CFG:newprogwf"); Set(varPickTit, "Workflow of " & varTxtRes); Set(varPickMulti, false); Set(varPickQ, ""); Set(varPickVacio, ""); Set(varPick, true),
+                             Patch(CFG_CATALOGOS, Defaults(CFG_CATALOGOS), {Title: varTxtRes, Tipo: varCfgTipo, Cultivo: If(varCfgTipo in ["Operation type", "Workflow", "Family"], "", varCfgCrop), Workflow: "", Orden: CountRows(colCat) + 1, Activo: true}); Select(btnCargar); Set(varPlanCargado, false); Select(btnCfgBuild)),
+            "CFG:newcrop", With({f: First(colFamilias).Fam, base: First(SortByColumns(colCrops, "Orden", SortOrder.Ascending)).Cultivo},
+                             Patch(PLN_Parametros, Defaults(PLN_Parametros), {Cultivo: varTxtRes, Familia: f, ColorHex: "#6b7a6f", DiasSemillero: 20, DiasCiclo: 100, DiasVentana: 10, Orden: CountRows(colCrops) + 1});
+                             ForAll(nfEtapas As e, Patch(CFG_ETAPAS, Defaults(CFG_ETAPAS), {Title: varTxtRes & "|" & e.Key, Cultivo: varTxtRes, Etapa: e.Key, Aplica: e.Key <> "SowingFem", Dias: Coalesce(LookUp(colEtapasCfg, Cultivo = base && Etapa = e.Key && TI = "").Dias, 0), TrialIntent: "", Orden: e.Orden}));
+                             Set(varCfgCrop, varTxtRes); Select(btnCargar); Set(varPlanCargado, false); Select(btnCfgBuild)))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnCfgTxt"
+      Width: =1
+      X: =5
+      Y: =0
+- btnOvrGuardar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =If(IsBlank(varOvrSt) || IsBlank(txtOvrDias.Text), Notify("Choose the stage and the days", NotificationType.Warning),
+            Patch(CFG_ETAPAS, Defaults(CFG_ETAPAS), {Title: varCfgCrop & "|" & varOvrSt & "|" & varOvrTI, Cultivo: varCfgCrop, Etapa: varOvrSt, Aplica: true, Dias: Value(txtOvrDias.Text), TrialIntent: varOvrTI, Orden: LookUp(nfEtapas, Key = varOvrSt).Orden});
+            Set(varPop, ""); Select(btnCargar); Set(varPlanCargado, false); Select(btnCfgBuild))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnOvrGuardar"
+      Width: =1
+      X: =6
+      Y: =0
+- btnCampoGuardar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =If(IsBlank(Trim(txtCampoEt.Text)), Notify("Enter a label", NotificationType.Warning),
+            Patch(CFG_CAMPOS, Defaults(CFG_CAMPOS), {Title: Trim(txtCampoEt.Text), Clave: Substitute(Substitute(Substitute(Trim(txtCampoEt.Text), " ", ""), ":", ""), "§", ""), TipoCampo: varCampoTipo, Seccion: varCampoSec, Cultivos: varCampoCrops, Opciones: "", Orden: CountRows(colCampos) + 1, Activo: true});
+            Set(varPop, ""); Select(btnCargar); Set(varPlanCargado, false); Select(btnCfgBuild))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnCampoGuardar"
+      Width: =1
+      X: =7
+      Y: =0
+- btnMailGuardar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =If(IsBlank(Trim(txtMailGrupo.Text)) || IsBlank(Trim(txtMailPara.Text)), Notify("Group name and To are required", NotificationType.Warning),
+            If(varMailId = 0,
+                Patch(CFG_CORREOS, Defaults(CFG_CORREOS), {Title: Trim(txtMailGrupo.Text), Cultivos: varMailCrops, Actividades: varMailActs, Para: Trim(txtMailPara.Text), CC: Trim(txtMailCC.Text), Activo: true}),
+                Patch(CFG_CORREOS, LookUp(CFG_CORREOS, ID = varMailId), {Title: Trim(txtMailGrupo.Text), Cultivos: varMailCrops, Actividades: varMailActs, Para: Trim(txtMailPara.Text), CC: Trim(txtMailCC.Text)}));
+            Set(varPop, ""); Select(btnCfgBuild))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnMailGuardar"
+      Width: =1
+      X: =8
+      Y: =0
+- btnCfgColTog:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =With({c: LookUp(colCfgCols, Clave = varColK)},
+            With({on: Filter(colFamilias, c.Familias = "all" || c.Familias = Fam || (c.Familias = "Cucumber" && Fam = "Cucurbits"))},
+                Patch(CFG_COLUMNAS, LookUp(CFG_COLUMNAS, ID = c.SpId), {Familias:
+                    If(varColFam in on.Fam,
+                        With({rest: Filter(on, Fam <> varColFam)}, If(CountRows(rest) = 0, "none", First(rest).Fam)),
+                        If(CountRows(on) + 1 >= CountRows(colFamilias), "all", CountRows(on) = 0, varColFam, First(on).Fam))})));
+        ClearCollect(colCfgCols, ForAll(CFG_COLUMNAS As c, {Clave: c.Clave, Etiqueta: c.Title, Seccion: c.Seccion, Tipo: c.TipoDato, Familias: Coalesce(c.Familias, "all"), Orden: Coalesce(c.Orden, 0), PorDefecto: Coalesce(c.PorDefecto, false), Calculada: Coalesce(c.Calculada, false), SpId: c.ID}))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnCfgColTog"
+      Width: =1
+      X: =9
+      Y: =0

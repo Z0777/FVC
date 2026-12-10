@@ -1,0 +1,2412 @@
+- cntPopReq:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Fill: |-
+        =RGBA(17, 24, 39, 0.45)
+      Height: =Parent.Height
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      Visible: |-
+        =varPop = "REQ"
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - btnPopReqFondo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: |-
+              =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.Solid
+            BorderThickness: =0
+            Color: =ColorValue(nfCol.Ink)
+            DisabledColor: |-
+              =RGBA(148, 163, 184, 1)
+            DisabledFill: |-
+              =RGBA(229, 231, 235, 1)
+            Fill: |-
+              =RGBA(0, 0, 0, 0)
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =Parent.Height
+            HoverColor: =ColorValue(nfCol.Ink)
+            HoverFill: |-
+              =RGBA(0, 0, 0, 0)
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            OnSelect: |-
+              =Set(varPop, "")
+            PressedColor: =ColorValue(nfCol.Ink)
+            PressedFill: |-
+              =RGBA(0, 0, 0, 0)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            TabIndex: |-
+              =-1
+            Text: |-
+              =""
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - cntPopReqBox:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.ExtraBold
+            Fill: |-
+              =RGBA(255, 255, 255, 1)
+            Height: |-
+              =If(nfMovil, Parent.Height, Min(Parent.Height - 24, 760))
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            PaddingBottom: =14
+            PaddingLeft: |-
+              =If(nfMovil, 10, 16)
+            PaddingRight: |-
+              =If(nfMovil, 10, 16)
+            PaddingTop: =14
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: |-
+              =If(nfMovil, Parent.Width, Min(Parent.Width - 24, 1180))
+            X: =(Parent.Width - Self.Width) / 2
+            Y: |-
+              =Max(0, (Parent.Height - Self.Height) / 2)
+          Children:
+            - cntPopReqHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =36
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblPopReqTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        FillPortions: =1
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =36
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =13
+                        Text: |-
+                          =If(varReqPaso = 5, "Request saved", "+ New request" & If(IsBlank(varReqAct.K), "", " · " & varReqAct.N))
+                        VerticalAlign: =VerticalAlign.Middle
+                  - icoPopReqX:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        Height: =36
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: |-
+                          =RGBA(0, 0, 0, 0.05)
+                        Icon: =Icon.Cancel
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varPop, "")
+                        PaddingBottom: =9
+                        PaddingLeft: =9
+                        PaddingRight: =9
+                        PaddingTop: =9
+                        Width: =36
+            - galReqPasos:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =0
+                  Height: =28
+                  Items: |-
+                    =Filter(Table({N: 1, T: "1 · Activity"}, {N: 2, T: "2 · Sets"}, {N: 3, T: "3 · Shipment"}, {N: 4, T: If(varReqAct.Ex, "4 · Details", "3 · Details")}, {N: 5, T: "Done · attachments"}), N <> 3 || varReqAct.Ex)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =Self.Width / CountRows(Self.AllItems)
+                Children:
+                  - lblReqPaso:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: |-
+                          =If(varReqPaso = ThisItem.N, ColorValue(nfCol.G9), varReqPaso > ThisItem.N, ColorValue(nfCol.G7), ColorValue(nfCol.Muted))
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =8
+                        Text: =ThisItem.T
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =4
+                  - rectReqPaso:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: |-
+                          =If(varReqPaso >= ThisItem.N, ColorValue(nfCol.Lime), RGBA(230, 230, 221, 1))
+                        Height: =4
+                        Width: =Parent.TemplateWidth - 6
+                        X: =0
+                        Y: =0
+            - conReqP1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Visible: =varReqPaso = 1
+                Children:
+                  - lblReqActT:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.G9)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =22
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =9
+                        Text: |-
+                          ="ACTIVIDAD"
+                  - galReqAct:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        FillPortions: =0
+                        Height: |-
+                          =If(nfMovil, 4, 2) * 72
+                        Items: =nfActs
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =72
+                        WrapCount: |-
+                          =If(nfMovil, 1, 2)
+                      Children:
+                        - btnReqAct:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderColor: |-
+                                =If(varReqAct.K = ThisItem.K, ColorValue(nfCol.Blue), ColorValue(nfCol.Line))
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =If(varReqAct.K = ThisItem.K, RGBA(246, 249, 255, 1), RGBA(255, 255, 255, 1))
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =Parent.TemplateHeight - 8
+                              HoverColor: =ColorValue(nfCol.Ink)
+                              HoverFill: |-
+                                =If(varReqAct.K = ThisItem.K, RGBA(246, 249, 255, 1), RGBA(255, 255, 255, 1))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =Set(varReqAct, ThisItem); Clear(colReqSel); Clear(colReqGsr)
+                              PaddingLeft: =14
+                              PressedColor: =ColorValue(nfCol.Ink)
+                              PressedFill: |-
+                                =If(varReqAct.K = ThisItem.K, RGBA(246, 249, 255, 1), RGBA(255, 255, 255, 1))
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Size: =10
+                              Text: |-
+                                =ThisItem.Ic & "  " & ThisItem.N & Char(10) & ThisItem.K
+                              Width: =Parent.TemplateWidth - 8
+                              X: =4
+                              Y: =4
+                  - lblReqPrioT:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.G9)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =22
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =9
+                        Text: |-
+                          ="PRIORIDAD"
+                  - conReqPrio:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =36
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - btnReqEst:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: |-
+                                =If(varReqPrio = "Estandar", ColorValue(nfCol.G7), ColorValue(nfCol.Line2))
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: |-
+                                =If(varReqPrio = "Estandar", ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =If(varReqPrio = "Estandar", ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              FillPortions: =0
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =36
+                              HoverColor: |-
+                                =If(varReqPrio = "Estandar", ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              HoverFill: |-
+                                =If(varReqPrio = "Estandar", ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =Set(varReqPrio, "Estandar")
+                              PressedColor: |-
+                                =If(varReqPrio = "Estandar", ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              PressedFill: |-
+                                =If(varReqPrio = "Estandar", ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10
+                              Text: |-
+                                ="Estandar"
+                              Width: =130
+                        - btnReqAlta:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: |-
+                                =If(varReqPrio = "Alta", ColorValue(nfCol.G7), ColorValue(nfCol.Line2))
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: |-
+                                =If(varReqPrio = "Alta", ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =If(varReqPrio = "Alta", ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              FillPortions: =0
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =36
+                              HoverColor: |-
+                                =If(varReqPrio = "Alta", ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              HoverFill: |-
+                                =If(varReqPrio = "Alta", ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =Set(varReqPrio, "Alta")
+                              PressedColor: |-
+                                =If(varReqPrio = "Alta", ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              PressedFill: |-
+                                =If(varReqPrio = "Alta", ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10
+                              Text: |-
+                                ="Alta"
+                              Width: =130
+                  - lblReqPre:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Blue)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Height: =24
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =9
+                        Text: |-
+                          =CountRows(colReqPre) & " set(s) already selected from the Summary."
+                        Visible: |-
+                          =!IsEmpty(colReqPre)
+                  - spReqP1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        Height: =4
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =4
+            - conReqP2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Visible: =varReqPaso = 2
+                Children:
+                  - conReqFiltros:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: |-
+                          =If(nfMovil, 5 * 42, 2 * 42)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutWrap: =true
+                      Children:
+                        - galReqFam:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+                            Properties:
+                              BorderStyle: =BorderStyle.None
+                              FillPortions: =0
+                              Height: =34
+                              Items: =colFamTodas
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              ShowScrollbar: =false
+                              TemplatePadding: =0
+                              TemplateSize: =104
+                              Visible: |-
+                                =varReqAct.K <> "Envio de tejido"
+                              Width: |-
+                                =CountRows(colFamTodas) * 104
+                            Children:
+                              - btnReqFam:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: |-
+                                      =If(varReqFam = ThisItem.Fam, ColorValue(nfCol.G7), ColorValue(nfCol.Line2))
+                                    BorderStyle: =BorderStyle.Solid
+                                    BorderThickness: =1
+                                    Color: |-
+                                      =If(varReqFam = ThisItem.Fam, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                                    DisabledColor: |-
+                                      =RGBA(148, 163, 184, 1)
+                                    DisabledFill: |-
+                                      =RGBA(229, 231, 235, 1)
+                                    Fill: |-
+                                      =If(varReqFam = ThisItem.Fam, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                                    Font: |-
+                                      =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =Parent.TemplateHeight
+                                    HoverColor: |-
+                                      =If(varReqFam = ThisItem.Fam, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                                    HoverFill: |-
+                                      =If(varReqFam = ThisItem.Fam, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =Set(varReqFam, ThisItem.Fam); Set(varReqCrop, ""); Select(btnReqFiltrar)
+                                    PressedColor: |-
+                                      =If(varReqFam = ThisItem.Fam, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                                    PressedFill: |-
+                                      =If(varReqFam = ThisItem.Fam, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Size: =10
+                                    Text: |-
+                                      =If(ThisItem.Fam = "", "All", ThisItem.Fam)
+                                    Width: =Parent.TemplateWidth - 4
+                                    X: =0
+                                    Y: =0
+                        - btnReqCrop:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line2)
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34
+                              HoverColor: =ColorValue(nfCol.Ink)
+                              HoverFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =ClearCollect(colPickItems, ForAll(SortByColumns(Filter(colCrops, varReqFam = "" || Familia = varReqFam), "Orden", SortOrder.Ascending) As c, {V: c.Cultivo, T: c.Cultivo, S: c.Familia, Hex: c.Hex})); Clear(colPickSel); Set(varPickCtx, "REQ:crop"); Set(varPickTit, "Crop"); Set(varPickMulti, false); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, "(empty)"); Set(varPick, true)
+                              PressedColor: =ColorValue(nfCol.Ink)
+                              PressedFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10
+                              Text: |-
+                                =Coalesce(varReqCrop, "All crops") & "  ▾"
+                              Visible: |-
+                                =varReqAct.K <> "Envio de tejido"
+                              Width: =150
+                        - btnReqRango:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: |-
+                                =RGBA(159, 195, 238, 1)
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: |-
+                                =RGBA(30, 79, 160, 1)
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =RGBA(242, 247, 254, 1)
+                              FillPortions: =0
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34
+                              HoverColor: |-
+                                =RGBA(30, 79, 160, 1)
+                              HoverFill: |-
+                                =RGBA(242, 247, 254, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =Set(varPopVolver, "REQ"); Select(btnAnio)
+                              PressedColor: |-
+                                =RGBA(30, 79, 160, 1)
+                              PressedFill: |-
+                                =RGBA(242, 247, 254, 1)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10
+                              Text: |-
+                                ="📅 " & If(varReqAct.K = "Envio de tejido", "Requested Date", varReqAct.N & " expected") & ": " & If(IsBlank(varRngD) && IsBlank(varRngH), "any date", Coalesce(Text(varRngD, "[$-es]dd/mm"), "…") & " – " & Coalesce(Text(varRngH, "[$-es]dd/mm"), "…")) & "  ▾"
+                              Tooltip: |-
+                                ="Same range as the Year popup"
+                              Width: =280
+                        - txtReqBuscar:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line2)
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              Default: |-
+                                =""
+                              DelayOutput: =true
+                              Fill: |-
+                                =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              FocusedBorderColor: =ColorValue(nfCol.G7)
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Height: =34
+                              HintText: |-
+                                ="Search Set Name"
+                              HoverBorderColor: =ColorValue(nfCol.G7)
+                              HoverFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: |-
+                                =Set(varReqQ, Trim(Self.Text))
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10
+                              Width: |-
+                                =If(nfMovil, Parent.Width, 200)
+                        - spReqFil:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =1
+                              Height: =4
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =0
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =4
+                        - btnReqTodos:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line2)
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34
+                              HoverColor: =ColorValue(nfCol.Ink)
+                              HoverFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =ForAll(Filter(colReqLista, (IsBlank(varReqQ) || varReqQ in SetName) && !(ID in colReqSel.ID)) As x, Collect(colReqSel, {ID: x.ID}))
+                              PressedColor: =ColorValue(nfCol.Ink)
+                              PressedFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10
+                              Text: |-
+                                ="Select filtered"
+                              Width: =120
+                        - btnReqNinguno:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line2)
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34
+                              HoverColor: =ColorValue(nfCol.Ink)
+                              HoverFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Clear(colReqSel)
+                              PressedColor: =ColorValue(nfCol.Ink)
+                              PressedFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10
+                              Text: |-
+                                ="Clear"
+                              Width: =70
+                  - lblReqCuenta:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =9
+                        Text: |-
+                          =CountRows(colReqSel) & " selected · " & If(varReqAct.K = "Envio de tejido", "tissue collections in Estatus Solicitado", "live sets of " & varAnio & " where " & varReqAct.N & " has no real date yet")
+                  - galReqSets:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        FillPortions: =1
+                        Items: |-
+                          =FirstN(Filter(colReqLista, IsBlank(varReqQ) || varReqQ in SetName), 200)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =true
+                        TemplatePadding: =0
+                        TemplateSize: =72
+                        WrapCount: |-
+                          =Max(1, RoundDown(Self.Width / 260, 0))
+                      Children:
+                        - btnReqSetBg:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: |-
+                                =If(ThisItem.ID in colReqSel.ID, ColorValue(nfCol.G7), ColorValue(nfCol.Line))
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =If(ThisItem.ID in colReqSel.ID, RGBA(234, 244, 226, 1), RGBA(255, 255, 255, 1))
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =Parent.TemplateHeight - 6
+                              HoverColor: =ColorValue(nfCol.Ink)
+                              HoverFill: |-
+                                =If(ThisItem.ID in colReqSel.ID, RGBA(234, 244, 226, 1), RGBA(255, 255, 255, 1))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =If(ThisItem.ID in colReqSel.ID, RemoveIf(colReqSel, ID = ThisItem.ID), Collect(colReqSel, {ID: ThisItem.ID}))
+                              PressedColor: =ColorValue(nfCol.Ink)
+                              PressedFill: |-
+                                =If(ThisItem.ID in colReqSel.ID, RGBA(234, 244, 226, 1), RGBA(255, 255, 255, 1))
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10
+                              Text: |-
+                                =""
+                              Width: =Parent.TemplateWidth - 6
+                              X: =3
+                              Y: =3
+                        - rectReqSetCrop:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: |-
+                                =ColorValue(Coalesce(LookUp(colCrops, Cultivo = ThisItem.Crop).Hex, "#6b7a6f"))
+                              Height: =4
+                              Width: =Parent.TemplateWidth - 12
+                              X: =6
+                              Y: =6
+                        - lblReqSetNom:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Ink)
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =9
+                              Text: =ThisItem.SetName
+                              Width: =Parent.TemplateWidth - 50
+                              X: =12
+                              Y: =12
+                        - lblReqSetInfo:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Muted)
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Height: =32
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =8
+                              Text: |-
+                                =ThisItem.Crop & " · " & ThisItem.Info
+                              Width: =Parent.TemplateWidth - 24
+                              Wrap: =true
+                              X: =12
+                              Y: =32
+                        - icoReqSetSel:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              Color: =ColorValue(nfCol.G7)
+                              Height: =28
+                              HoverColor: =ColorValue(nfCol.Ink)
+                              HoverFill: |-
+                                =RGBA(0, 0, 0, 0.05)
+                              Icon: |-
+                                =If(ThisItem.ID in colReqSel.ID, Icon.CheckboxOn, Icon.CheckboxOff)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =If(ThisItem.ID in colReqSel.ID, RemoveIf(colReqSel, ID = ThisItem.ID), Collect(colReqSel, {ID: ThisItem.ID}))
+                              PaddingBottom: =4
+                              PaddingLeft: =4
+                              PaddingRight: =4
+                              PaddingTop: =4
+                              Width: =28
+                              X: =Parent.TemplateWidth - 38
+                              Y: =8
+            - conReqP3:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Visible: =varReqPaso = 3
+                Children:
+                  - lblReqP3:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.G9)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =24
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =9
+                        Text: |-
+                          =If(varReqAct.K = "Envio de tejido", "SHIP_TO_LOCATION", "Global Shipping Requests · select one or more IDs; each ID gets a color for the Asig column")
+                  - galReqPais:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        FillPortions: =0
+                        Height: =80
+                        Items: |-
+                          =Table({P: "EURO"}, {P: "EEUU"})
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =80
+                        Visible: |-
+                          =varReqAct.K = "Envio de tejido"
+                        Width: |-
+                          =If(nfMovil, Parent.Width, 360)
+                        WrapCount: =2
+                      Children:
+                        - btnReqPais:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: |-
+                                =If(varReqPais = ThisItem.P, ColorValue(nfCol.G7), ColorValue(nfCol.Line2))
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: |-
+                                =If(varReqPais = ThisItem.P, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =If(varReqPais = ThisItem.P, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =Parent.TemplateHeight - 8
+                              HoverColor: |-
+                                =If(varReqPais = ThisItem.P, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              HoverFill: |-
+                                =If(varReqPais = ThisItem.P, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =Set(varReqPais, ThisItem.P)
+                              PressedColor: |-
+                                =If(varReqPais = ThisItem.P, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              PressedFill: |-
+                                =If(varReqPais = ThisItem.P, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =12
+                              Text: |-
+                                =If(ThisItem.P = "EURO", "🇪🇺  EURO", "🇺🇸  EEUU")
+                              Width: =Parent.TemplateWidth - 8
+                              X: =4
+                              Y: =4
+                  - galReqGsr:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        FillPortions: =1
+                        Items: =colGsrLista
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =true
+                        TemplatePadding: =0
+                        TemplateSize: =74
+                        Visible: |-
+                          =varReqAct.K = "Envio de semillas"
+                        WrapCount: |-
+                          =Max(1, RoundDown(Self.Width / 260, 0))
+                      Children:
+                        - btnGsr:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderColor: |-
+                                =If(ThisItem.ID in colReqGsr.ID, ColorValue(LookUp(colReqGsr, ID = ThisItem.ID).Col), ColorValue(nfCol.Line))
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: |-
+                                =If(ThisItem.ID in colReqGsr.ID, 3, 1)
+                              Color: =ColorValue(nfCol.Ink)
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =If(ThisItem.ID in colReqGsr.ID, RGBA(246, 249, 255, 1), RGBA(255, 255, 255, 1))
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              Height: =Parent.TemplateHeight - 8
+                              HoverColor: =ColorValue(nfCol.Ink)
+                              HoverFill: |-
+                                =If(ThisItem.ID in colReqGsr.ID, RGBA(246, 249, 255, 1), RGBA(255, 255, 255, 1))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =If(ThisItem.ID in colReqGsr.ID, RemoveIf(colReqGsr, ID = ThisItem.ID),
+                                    Collect(colReqGsr, {ID: ThisItem.ID, Loc: ThisItem.Loc, Col: Switch(Mod(CountRows(colReqGsr), 5), 0, "#d35442", 1, "#2f9e5f", 2, "#2e9fd6", 3, "#d39a2a", "#8a5cd0")}))
+                              PaddingLeft: =10
+                              PressedColor: =ColorValue(nfCol.Ink)
+                              PressedFill: |-
+                                =If(ThisItem.ID in colReqGsr.ID, RGBA(246, 249, 255, 1), RGBA(255, 255, 255, 1))
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =8
+                              Text: |-
+                                ="ID " & ThisItem.ID & Char(10) & ThisItem.Loc & ", " & ThisItem.Pais & Char(10) & ThisItem.Tipo & " · " & ThisItem.Prog & " · " & Text(ThisItem.Fecha, "[$-es]dd/mm/yyyy")
+                              Width: =Parent.TemplateWidth - 8
+                              X: =4
+                              Y: =4
+                  - spReqP3:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        Height: =4
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Visible: |-
+                          =varReqAct.K = "Envio de tejido"
+                        Width: =4
+            - conReqP4:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Visible: =varReqPaso = 4
+                Children:
+                  - lblReqP4Nota:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: |-
+                          =RGBA(30, 79, 160, 1)
+                        Fill: |-
+                          =RGBA(242, 247, 254, 1)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Height: =36
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingLeft: =8
+                        Size: =8
+                        Text: |-
+                          ="Required date starts with the planned date of each set (" & varReqAct.N & " expected). Change it per row, or use “Apply to all”. SRC Set and comments are optional. Attachments go in the next step (all rows or one by one)."
+                        Wrap: =true
+                  - conReqTodos:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: |-
+                          =RGBA(247, 251, 241, 1)
+                        FillPortions: =0
+                        Height: |-
+                          =If(nfMovil, 5 * 42, 2 * 42)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutWrap: =true
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingTop: =4
+                      Children:
+                        - lblReqTodos:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Ink)
+                              FillPortions: =0
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =9
+                              Text: |-
+                                ="Apply to all ↓"
+                              Width: =110
+                        - conReqTodosF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =36
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =0
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: |-
+                                =varReqAct.K <> "Envio de semillas"
+                              Width: =150
+                            Children:
+                              - dpReqTodos:
+                                  Control: ModernDatePicker@1.0.2
+                                  Properties:
+                                    DefaultDate: =Blank()
+                                    FillPortions: =0
+                                    Format: |-
+                                      ="dd/mm/yyyy"
+                                    Height: =34
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnChange: |-
+                                      =If(!IsBlank(Self.SelectedDate), UpdateIf(colReqFilas, true, {FechaReq: Self.SelectedDate}))
+                                    Placeholder: |-
+                                      ="dd/mm/yyyy"
+                                    Width: =150
+                        - btnReqRtTodos:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line2)
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34
+                              HoverColor: =ColorValue(nfCol.Ink)
+                              HoverFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =ClearCollect(colPickItems, ForAll(nfRequestTypes As t, {V: t.Value, T: t.Value, S: "", Hex: ""})); Clear(colPickSel); Set(varPickCtx, "REQ:rtall"); Set(varPickTit, "Request Type · all sets"); Set(varPickMulti, false); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, "(empty)"); Set(varPick, true)
+                              PressedColor: =ColorValue(nfCol.Ink)
+                              PressedFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10
+                              Text: |-
+                                ="Request Type ▾"
+                              Visible: |-
+                                =varReqAct.K = "Colecta de Tejido"
+                              Width: =140
+                        - btnReqAsigTodos:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line2)
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34
+                              HoverColor: =ColorValue(nfCol.Ink)
+                              HoverFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =ClearCollect(colPickItems, ForAll(colReqGsr As g, {V: g.ID, T: "ID " & g.ID, S: g.Loc, Hex: g.Col})); Clear(colPickSel); Set(varPickCtx, "REQ:asigall"); Set(varPickTit, "Asig · all sets"); Set(varPickMulti, false); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, "(empty)"); Set(varPick, true)
+                              PressedColor: =ColorValue(nfCol.Ink)
+                              PressedFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10
+                              Text: |-
+                                ="Asig ▾"
+                              Visible: |-
+                                =varReqAct.K = "Envio de semillas"
+                              Width: =100
+                        - btnReqTrtTodos:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line2)
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34
+                              HoverColor: =ColorValue(nfCol.Ink)
+                              HoverFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =ClearCollect(colPickItems, ForAll(nfTreatments As t, {V: t.Value, T: t.Value, S: "", Hex: ""})); Clear(colPickSel); Set(varPickCtx, "REQ:trtall"); Set(varPickTit, "Treatment · all sets"); Set(varPickMulti, false); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, "(empty)"); Set(varPick, true)
+                              PressedColor: =ColorValue(nfCol.Ink)
+                              PressedFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10
+                              Text: |-
+                                ="Treatment ▾"
+                              Visible: |-
+                                =varReqAct.K = "Envio de semillas"
+                              Width: =120
+                        - txtReqSrcTodos:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line2)
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              Default: |-
+                                =""
+                              DelayOutput: =true
+                              Fill: |-
+                                =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              FocusedBorderColor: =ColorValue(nfCol.G7)
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Height: =34
+                              HintText: |-
+                                ="SRC Set (all)"
+                              HoverBorderColor: =ColorValue(nfCol.G7)
+                              HoverFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: |-
+                                =UpdateIf(colReqFilas, true, {SourceSets: Self.Text})
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10
+                              Visible: |-
+                                =varReqAct.K = "Preparacion de semilla para siembra"
+                              Width: =140
+                        - txtReqFcTodos:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line2)
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              Default: |-
+                                =""
+                              DelayOutput: =true
+                              Fill: |-
+                                =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              FocusedBorderColor: =ColorValue(nfCol.G7)
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Height: =34
+                              HintText: |-
+                                ="Forcast ID (all)"
+                              HoverBorderColor: =ColorValue(nfCol.G7)
+                              HoverFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: |-
+                                =UpdateIf(colReqFilas, true, {ForcastID: Self.Text})
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10
+                              Visible: |-
+                                =varReqAct.K in ["Colecta de Tejido", "Envio de tejido"]
+                              Width: =140
+                        - txtReqPkTodos:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line2)
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              Default: |-
+                                =""
+                              DelayOutput: =true
+                              Fill: |-
+                                =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              FocusedBorderColor: =ColorValue(nfCol.G7)
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Height: =34
+                              HintText: |-
+                                ="Packets (all)"
+                              HoverBorderColor: =ColorValue(nfCol.G7)
+                              HoverFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: |-
+                                =UpdateIf(colReqFilas, true, {Packets: Self.Text})
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10
+                              Visible: =varReqAct.Ex
+                              Width: =110
+                        - txtReqComTodos:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue(nfCol.Line2)
+                              BorderThickness: =1
+                              Color: =ColorValue(nfCol.Ink)
+                              Default: |-
+                                =""
+                              DelayOutput: =true
+                              Fill: |-
+                                =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              FocusedBorderColor: =ColorValue(nfCol.G7)
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Height: =34
+                              HintText: |-
+                                ="Comments (all)"
+                              HoverBorderColor: =ColorValue(nfCol.G7)
+                              HoverFill: |-
+                                =RGBA(255, 255, 255, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: |-
+                                =UpdateIf(colReqFilas, true, {Comentario: Self.Text})
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10
+                              Visible: |-
+                                =varReqAct.K in ["Preparacion de semilla para siembra", "Colecta de Tejido", "Envio de semillas"]
+                              Width: =200
+                  - conReqDetScroll:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutOverflowX: =LayoutOverflow.Scroll
+                      Children:
+                        - conReqDetInner:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =0
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: |-
+                                =Max(Parent.Width, 980)
+                            Children:
+                              - galReqFilas:
+                                  Control: Gallery@2.15.0
+                                  Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                                  Properties:
+                                    BorderStyle: =BorderStyle.None
+                                    FillPortions: =1
+                                    Items: =colReqFilas
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    ShowScrollbar: =true
+                                    TemplatePadding: =0
+                                    TemplateSize: =52
+                                  Children:
+                                    - conReqFila:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          Height: =Parent.TemplateHeight - 1
+                                          LayoutAlignItems: =LayoutAlignItems.Center
+                                          LayoutDirection: =LayoutDirection.Horizontal
+                                          LayoutGap: =8
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Width: =Parent.TemplateWidth
+                                          X: =0
+                                          Y: =0
+                                        Children:
+                                          - lblReqFSet:
+                                              Control: Label@2.5.1
+                                              Properties:
+                                                Color: =ColorValue(nfCol.Ink)
+                                                FillPortions: =0
+                                                Font: |-
+                                                  =Font.'Segoe UI'
+                                                FontWeight: =FontWeight.Semibold
+                                                Height: =44
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =8
+                                                Text: |-
+                                                  =ThisItem.SetName & Char(10) & ThisItem.Crop & " · " & ThisItem.Generation
+                                                Width: =170
+                                                Wrap: =true
+                                          - conReqFFecha:
+                                              Control: GroupContainer@1.5.0
+                                              Variant: AutoLayout
+                                              Properties:
+                                                DropShadow: =DropShadow.None
+                                                FillPortions: =0
+                                                Height: =46
+                                                LayoutAlignItems: =LayoutAlignItems.Stretch
+                                                LayoutDirection: =LayoutDirection.Vertical
+                                                LayoutGap: =0
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Visible: |-
+                                                  =varReqAct.K <> "Envio de semillas"
+                                                Width: =150
+                                              Children:
+                                                - dpReqF:
+                                                    Control: ModernDatePicker@1.0.2
+                                                    Properties:
+                                                      DefaultDate: =ThisItem.FechaReq
+                                                      FillPortions: =0
+                                                      Format: |-
+                                                        ="dd/mm/yyyy"
+                                                      Height: =32
+                                                      LayoutMinHeight: =0
+                                                      LayoutMinWidth: =0
+                                                      OnChange: |-
+                                                        =Patch(colReqFilas, ThisItem, {FechaReq: Self.SelectedDate})
+                                                      Placeholder: |-
+                                                        ="dd/mm/yyyy"
+                                                - lblReqFPlan:
+                                                    Control: Label@2.5.1
+                                                    Properties:
+                                                      Color: =ColorValue(nfCol.Muted)
+                                                      FillPortions: =0
+                                                      Font: |-
+                                                        =Font.'Segoe UI'
+                                                      Height: =12
+                                                      LayoutMinHeight: =0
+                                                      LayoutMinWidth: =0
+                                                      Size: =7
+                                                      Text: |-
+                                                        =If(IsBlank(ThisItem.FechaPlan), "", "plan " & Text(ThisItem.FechaPlan, "[$-es]dd/mm"))
+                                          - btnReqFRt:
+                                              Control: Classic/Button@2.2.0
+                                              Properties:
+                                                BorderColor: =ColorValue(nfCol.Line2)
+                                                BorderStyle: =BorderStyle.Solid
+                                                BorderThickness: =1
+                                                Color: =ColorValue(nfCol.Ink)
+                                                DisabledColor: |-
+                                                  =RGBA(148, 163, 184, 1)
+                                                DisabledFill: |-
+                                                  =RGBA(229, 231, 235, 1)
+                                                Fill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                FillPortions: =0
+                                                Font: |-
+                                                  =Font.'Segoe UI'
+                                                FontWeight: =FontWeight.Semibold
+                                                Height: =34
+                                                HoverColor: =ColorValue(nfCol.Ink)
+                                                HoverFill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                OnSelect: |-
+                                                  =Set(varReqFila, ThisItem.Fila); ClearCollect(colPickItems, ForAll(nfRequestTypes As t, {V: t.Value, T: t.Value, S: "", Hex: ""})); Clear(colPickSel); Set(varPickCtx, "REQ:rt"); Set(varPickTit, "Request Type"); Set(varPickMulti, false); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, "(empty)"); Set(varPick, true)
+                                                PressedColor: =ColorValue(nfCol.Ink)
+                                                PressedFill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                Size: =10
+                                                Text: |-
+                                                  =Coalesce(ThisItem.RequestType, "Request Type") & " ▾"
+                                                Visible: |-
+                                                  =varReqAct.K = "Colecta de Tejido"
+                                                Width: =140
+                                          - btnReqFAsig:
+                                              Control: Classic/Button@2.2.0
+                                              Properties:
+                                                BorderColor: |-
+                                                  =If(IsBlank(ThisItem.AsignID), ColorValue(nfCol.Line2), ColorValue(LookUp(colReqGsr, ID = ThisItem.AsignID).Col))
+                                                BorderStyle: =BorderStyle.Solid
+                                                BorderThickness: =2
+                                                Color: =ColorValue(nfCol.Ink)
+                                                DisabledColor: |-
+                                                  =RGBA(148, 163, 184, 1)
+                                                DisabledFill: |-
+                                                  =RGBA(229, 231, 235, 1)
+                                                Fill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                FillPortions: =0
+                                                Font: |-
+                                                  =Font.'Segoe UI'
+                                                FontWeight: =FontWeight.Semibold
+                                                Height: =34
+                                                HoverColor: =ColorValue(nfCol.Ink)
+                                                HoverFill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                OnSelect: |-
+                                                  =Set(varReqFila, ThisItem.Fila); ClearCollect(colPickItems, ForAll(colReqGsr As g, {V: g.ID, T: "ID " & g.ID, S: g.Loc, Hex: g.Col})); Clear(colPickSel); Set(varPickCtx, "REQ:asig"); Set(varPickTit, "Asig"); Set(varPickMulti, false); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, "(empty)"); Set(varPick, true)
+                                                PressedColor: =ColorValue(nfCol.Ink)
+                                                PressedFill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                Size: =10
+                                                Text: |-
+                                                  =If(IsBlank(ThisItem.AsignID), "Asig ▾", "ID " & ThisItem.AsignID & " ▾")
+                                                Visible: |-
+                                                  =varReqAct.K = "Envio de semillas"
+                                                Width: =100
+                                          - btnReqFTrt:
+                                              Control: Classic/Button@2.2.0
+                                              Properties:
+                                                BorderColor: =ColorValue(nfCol.Line2)
+                                                BorderStyle: =BorderStyle.Solid
+                                                BorderThickness: =1
+                                                Color: =ColorValue(nfCol.Ink)
+                                                DisabledColor: |-
+                                                  =RGBA(148, 163, 184, 1)
+                                                DisabledFill: |-
+                                                  =RGBA(229, 231, 235, 1)
+                                                Fill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                FillPortions: =0
+                                                Font: |-
+                                                  =Font.'Segoe UI'
+                                                FontWeight: =FontWeight.Semibold
+                                                Height: =34
+                                                HoverColor: =ColorValue(nfCol.Ink)
+                                                HoverFill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                OnSelect: |-
+                                                  =Set(varReqFila, ThisItem.Fila); ClearCollect(colPickItems, ForAll(nfTreatments As t, {V: t.Value, T: t.Value, S: "", Hex: ""})); Clear(colPickSel); Set(varPickCtx, "REQ:trt"); Set(varPickTit, "Treatment"); Set(varPickMulti, false); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, "(empty)"); Set(varPick, true)
+                                                PressedColor: =ColorValue(nfCol.Ink)
+                                                PressedFill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                Size: =10
+                                                Text: |-
+                                                  =Coalesce(ThisItem.Treatment, "Treatment") & " ▾"
+                                                Visible: |-
+                                                  =varReqAct.K = "Envio de semillas"
+                                                Width: =120
+                                          - txtReqFSrc:
+                                              Control: Classic/TextInput@2.3.2
+                                              Properties:
+                                                BorderColor: =ColorValue(nfCol.Line2)
+                                                BorderThickness: =1
+                                                Color: =ColorValue(nfCol.Ink)
+                                                Default: =ThisItem.SourceSets
+                                                DelayOutput: =true
+                                                Fill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                FillPortions: =0
+                                                FocusedBorderColor: =ColorValue(nfCol.G7)
+                                                Font: |-
+                                                  =Font.'Segoe UI'
+                                                Height: =34
+                                                HintText: |-
+                                                  ="SRC Set (optional)"
+                                                HoverBorderColor: =ColorValue(nfCol.G7)
+                                                HoverFill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                OnChange: |-
+                                                  =Patch(colReqFilas, ThisItem, {SourceSets: Self.Text})
+                                                RadiusBottomLeft: =6
+                                                RadiusBottomRight: =6
+                                                RadiusTopLeft: =6
+                                                RadiusTopRight: =6
+                                                Size: =10
+                                                Visible: |-
+                                                  =varReqAct.K = "Preparacion de semilla para siembra"
+                                                Width: =140
+                                          - txtReqFFc:
+                                              Control: Classic/TextInput@2.3.2
+                                              Properties:
+                                                BorderColor: =ColorValue(nfCol.Line2)
+                                                BorderThickness: =1
+                                                Color: =ColorValue(nfCol.Ink)
+                                                Default: =ThisItem.ForcastID
+                                                DelayOutput: =true
+                                                Fill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                FillPortions: =0
+                                                FocusedBorderColor: =ColorValue(nfCol.G7)
+                                                Font: |-
+                                                  =Font.'Segoe UI'
+                                                Height: =34
+                                                HintText: |-
+                                                  ="Forcast ID"
+                                                HoverBorderColor: =ColorValue(nfCol.G7)
+                                                HoverFill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                OnChange: |-
+                                                  =Patch(colReqFilas, ThisItem, {ForcastID: Self.Text})
+                                                RadiusBottomLeft: =6
+                                                RadiusBottomRight: =6
+                                                RadiusTopLeft: =6
+                                                RadiusTopRight: =6
+                                                Size: =10
+                                                Visible: |-
+                                                  =varReqAct.K in ["Colecta de Tejido", "Envio de tejido"]
+                                                Width: =120
+                                          - txtReqFPl:
+                                              Control: Classic/TextInput@2.3.2
+                                              Properties:
+                                                BorderColor: =ColorValue(nfCol.Line2)
+                                                BorderThickness: =1
+                                                Color: =ColorValue(nfCol.Ink)
+                                                Default: =ThisItem.Plates
+                                                DelayOutput: =true
+                                                Fill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                FillPortions: =0
+                                                FocusedBorderColor: =ColorValue(nfCol.G7)
+                                                Font: |-
+                                                  =Font.'Segoe UI'
+                                                Height: =34
+                                                HintText: |-
+                                                  ="#Plate"
+                                                HoverBorderColor: =ColorValue(nfCol.G7)
+                                                HoverFill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                OnChange: |-
+                                                  =Patch(colReqFilas, ThisItem, {Plates: Self.Text})
+                                                RadiusBottomLeft: =6
+                                                RadiusBottomRight: =6
+                                                RadiusTopLeft: =6
+                                                RadiusTopRight: =6
+                                                Size: =10
+                                                Visible: |-
+                                                  =varReqAct.K = "Colecta de Tejido"
+                                                Width: =80
+                                          - txtReqFPk:
+                                              Control: Classic/TextInput@2.3.2
+                                              Properties:
+                                                BorderColor: =ColorValue(nfCol.Line2)
+                                                BorderThickness: =1
+                                                Color: =ColorValue(nfCol.Ink)
+                                                Default: =ThisItem.Packets
+                                                DelayOutput: =true
+                                                Fill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                FillPortions: =0
+                                                FocusedBorderColor: =ColorValue(nfCol.G7)
+                                                Font: |-
+                                                  =Font.'Segoe UI'
+                                                Height: =34
+                                                HintText: |-
+                                                  ="Packets"
+                                                HoverBorderColor: =ColorValue(nfCol.G7)
+                                                HoverFill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                OnChange: |-
+                                                  =Patch(colReqFilas, ThisItem, {Packets: Self.Text})
+                                                RadiusBottomLeft: =6
+                                                RadiusBottomRight: =6
+                                                RadiusTopLeft: =6
+                                                RadiusTopRight: =6
+                                                Size: =10
+                                                Visible: =varReqAct.Ex
+                                                Width: =80
+                                          - txtReqFPeso:
+                                              Control: Classic/TextInput@2.3.2
+                                              Properties:
+                                                BorderColor: =ColorValue(nfCol.Line2)
+                                                BorderThickness: =1
+                                                Color: =ColorValue(nfCol.Ink)
+                                                Default: =ThisItem.PesoNeto
+                                                DelayOutput: =true
+                                                Fill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                FillPortions: =0
+                                                FocusedBorderColor: =ColorValue(nfCol.G7)
+                                                Font: |-
+                                                  =Font.'Segoe UI'
+                                                Height: =34
+                                                HintText: |-
+                                                  ="Net weight (kg)"
+                                                HoverBorderColor: =ColorValue(nfCol.G7)
+                                                HoverFill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                OnChange: |-
+                                                  =Patch(colReqFilas, ThisItem, {PesoNeto: Self.Text})
+                                                RadiusBottomLeft: =6
+                                                RadiusBottomRight: =6
+                                                RadiusTopLeft: =6
+                                                RadiusTopRight: =6
+                                                Size: =10
+                                                Visible: =varReqAct.Ex
+                                                Width: =110
+                                          - txtReqFCom:
+                                              Control: Classic/TextInput@2.3.2
+                                              Properties:
+                                                BorderColor: =ColorValue(nfCol.Line2)
+                                                BorderThickness: =1
+                                                Color: =ColorValue(nfCol.Ink)
+                                                Default: =ThisItem.Comentario
+                                                DelayOutput: =true
+                                                Fill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                FillPortions: =1
+                                                FocusedBorderColor: =ColorValue(nfCol.G7)
+                                                Font: |-
+                                                  =Font.'Segoe UI'
+                                                Height: =34
+                                                HintText: |-
+                                                  ="Comments (optional)"
+                                                HoverBorderColor: =ColorValue(nfCol.G7)
+                                                HoverFill: |-
+                                                  =RGBA(255, 255, 255, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                OnChange: |-
+                                                  =Patch(colReqFilas, ThisItem, {Comentario: Self.Text})
+                                                RadiusBottomLeft: =6
+                                                RadiusBottomRight: =6
+                                                RadiusTopLeft: =6
+                                                RadiusTopRight: =6
+                                                Size: =10
+                                                Visible: |-
+                                                  =varReqAct.K in ["Preparacion de semilla para siembra", "Colecta de Tejido", "Envio de semillas"]
+                                    - rectReqFila:
+                                        Control: Rectangle@2.3.0
+                                        Properties:
+                                          Fill: |-
+                                            =RGBA(240, 239, 233, 1)
+                                          Height: =1
+                                          Width: =Parent.TemplateWidth
+                                          X: =0
+                                          Y: =Parent.TemplateHeight - 1
+            - conReqP5:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Visible: =varReqPaso = 5
+                Children:
+                  - lblReqP5:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =40
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =10
+                        Text: |-
+                          ="✅ " & varReqNo & " saved (" & CountRows(colReqGuardadas) & " row(s)) and the email was sent. Optional: attach files to all rows or to one set."
+                        Wrap: =true
+                  - conAdjModo:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =34
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - btnAdjTodos:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: |-
+                                =If(varAdjTodos, ColorValue(nfCol.G7), ColorValue(nfCol.Line2))
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: |-
+                                =If(varAdjTodos, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =If(varAdjTodos, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              FillPortions: =0
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34
+                              HoverColor: |-
+                                =If(varAdjTodos, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              HoverFill: |-
+                                =If(varAdjTodos, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =Set(varAdjTodos, true); Set(varAdjId, First(colReqGuardadas).ID); ResetForm(frmReqAdj)
+                              PressedColor: |-
+                                =If(varAdjTodos, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              PressedFill: |-
+                                =If(varAdjTodos, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10
+                              Text: |-
+                                ="All rows"
+                              Width: =120
+                        - lblAdjModo:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Muted)
+                              FillPortions: =1
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Height: =34
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =9
+                              Text: |-
+                                =If(varAdjTodos, "the files are saved in every row of " & varReqNo, "choose the set below")
+                  - galAdjFilas:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        FillPortions: =0
+                        Height: |-
+                          =Min(4, RoundUp(CountRows(colReqGuardadas) / Self.WrapCount, 0)) * 34
+                        Items: =colReqGuardadas
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =true
+                        TemplatePadding: =0
+                        TemplateSize: =34
+                        WrapCount: |-
+                          =If(nfMovil, 1, 3)
+                      Children:
+                        - btnAdjFila:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderColor: |-
+                                =If(!varAdjTodos && varAdjId = ThisItem.ID, ColorValue(nfCol.G7), ColorValue(nfCol.Line2))
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =1
+                              Color: |-
+                                =If(!varAdjTodos && varAdjId = ThisItem.ID, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              DisabledColor: |-
+                                =RGBA(148, 163, 184, 1)
+                              DisabledFill: |-
+                                =RGBA(229, 231, 235, 1)
+                              Fill: |-
+                                =If(!varAdjTodos && varAdjId = ThisItem.ID, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              Height: =Parent.TemplateHeight - 4
+                              HoverColor: |-
+                                =If(!varAdjTodos && varAdjId = ThisItem.ID, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              HoverFill: |-
+                                =If(!varAdjTodos && varAdjId = ThisItem.ID, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =Set(varAdjTodos, false); Set(varAdjId, ThisItem.ID); ResetForm(frmReqAdj)
+                              PaddingLeft: =8
+                              PressedColor: |-
+                                =If(!varAdjTodos && varAdjId = ThisItem.ID, ColorValue(nfCol.G9), ColorValue(nfCol.Ink))
+                              PressedFill: |-
+                                =If(!varAdjTodos && varAdjId = ThisItem.ID, ColorValue(nfCol.GSoft), RGBA(255, 255, 255, 1))
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =8
+                              Text: =ThisItem.SetName
+                              Width: =Parent.TemplateWidth - 4
+                              X: =0
+                              Y: =2
+                  - conReqForm:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =232
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - frmReqAdj:
+                            Control: Form@2.4.4
+                            Variant: Classic
+                            Layout: Vertical
+                            Properties:
+                              DataSource: =SOLICITUDESPA1
+                              DefaultMode: =FormMode.Edit
+                              Height: =230
+                              Item: |-
+                                =LookUp(SOLICITUDESPA1, ID = varAdjId)
+                              OnFailure: |-
+                                =Notify("Files not saved: " & frmReqAdj.Error, NotificationType.Error)
+                              OnSuccess: |-
+                                =If(varAdjTodos,
+                                    IfError(
+                                        ForAll(Filter(colReqGuardadas, ID <> frmReqAdj.LastSubmit.ID) As g,
+                                            Patch(SOLICITUDESPA1, LookUp(SOLICITUDESPA1, ID = g.ID), {Attachments: dcvReqAdj.Attachments})),
+                                        Notify("The files were saved in the first row only. Add them to the other rows one by one.", NotificationType.Warning)));
+                                Notify("📎 Files saved", NotificationType.Success);
+                                ResetForm(frmReqAdj)
+                              Width: =Parent.Width
+                              X: =0
+                              Y: =0
+                            Children:
+                              - dcReqAdj:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: ClassicAttachmentsEdit
+                                  Properties:
+                                    DataField: |-
+                                      ="{Attachments}"
+                                    Default: =ThisItem.Attachments
+                                    DisplayName: |-
+                                      ="Attachments"
+                                    Height: =220
+                                    Required: =false
+                                    Update: =dcvReqAdj.Attachments
+                                    Width: =Parent.Width
+                                    X: =0
+                                    Y: =0
+                                  Children:
+                                    - dcvReqAdj:
+                                        Control: Attachments@2.3.0
+                                        Properties:
+                                          AddAttachmentText: |-
+                                            ="📎 Attach file"
+                                          BorderColor: =ColorValue(nfCol.Line2)
+                                          DisplayMode: =Parent.DisplayMode
+                                          Height: =200
+                                          Items: =Parent.Default
+                                          MaxAttachmentSize: =10
+                                          MaxAttachments: =20
+                                          NoAttachmentsText: |-
+                                            ="No files yet"
+                                          Width: =Parent.Width - 20
+                                          X: =10
+                                          Y: =10
+                  - spReqP5:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        Height: =4
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =4
+            - cntPopReqPie:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =40
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - btnReqAtras:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue(nfCol.Line2)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =ColorValue(nfCol.Ink)
+                        DisabledColor: |-
+                          =RGBA(148, 163, 184, 1)
+                        DisabledFill: |-
+                          =RGBA(229, 231, 235, 1)
+                        Fill: |-
+                          =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: |-
+                          =RGBA(255, 255, 255, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varReqPaso, If(varReqPaso = 4 && !varReqAct.Ex, 2, varReqPaso - 1))
+                        PressedColor: =ColorValue(nfCol.Ink)
+                        PressedFill: |-
+                          =RGBA(255, 255, 255, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          ="Back"
+                        Visible: |-
+                          =varReqPaso in [2, 3, 4]
+                        Width: =100
+                  - spReqPie:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        Height: =4
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =4
+                  - btnReqCancelar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue(nfCol.Line2)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Color: =ColorValue(nfCol.Ink)
+                        DisabledColor: |-
+                          =RGBA(148, 163, 184, 1)
+                        DisabledFill: |-
+                          =RGBA(229, 231, 235, 1)
+                        Fill: |-
+                          =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: |-
+                          =RGBA(255, 255, 255, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varPop, "")
+                        PressedColor: =ColorValue(nfCol.Ink)
+                        PressedFill: |-
+                          =RGBA(255, 255, 255, 1)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          =If(varReqPaso = 5, "Close", "Cancel")
+                        Width: =100
+                  - btnReqSig:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: |-
+                          =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =0
+                        Color: |-
+                          =RGBA(255, 255, 255, 1)
+                        DisabledColor: |-
+                          =RGBA(148, 163, 184, 1)
+                        DisabledFill: |-
+                          =RGBA(229, 231, 235, 1)
+                        Fill: =ColorValue(nfCol.G9)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        HoverColor: |-
+                          =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorValue(nfCol.G9)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Switch(varReqPaso,
+                              1, If(IsBlank(varReqAct.K) || IsBlank(varReqPrio), Notify("Choose Actividad and Prioridad", NotificationType.Warning), Set(varReqPaso, 2); Select(btnReqFiltrar)),
+                              2, If(IsEmpty(colReqSel), Notify("Select at least one set", NotificationType.Warning), varReqAct.Ex, Set(varReqPaso, 3); If(varReqAct.K = "Envio de semillas", Select(btnGsrCargar)), Select(btnReqDetalle)),
+                              3, If(varReqAct.K = "Envio de tejido" && IsBlank(varReqPais), Notify("Choose SHIP_TO_LOCATION", NotificationType.Warning), varReqAct.K = "Envio de semillas" && IsEmpty(colReqGsr), Notify("Select at least one ID", NotificationType.Warning), Select(btnReqDetalle)))
+                        PressedColor: |-
+                          =RGBA(255, 255, 255, 1)
+                        PressedFill: =ColorValue(nfCol.G9)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          ="Next"
+                        Visible: |-
+                          =varReqPaso in [1, 2, 3]
+                        Width: =110
+                  - btnReqOk:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: |-
+                          =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =0
+                        Color: |-
+                          =RGBA(255, 255, 255, 1)
+                        DisabledColor: |-
+                          =RGBA(148, 163, 184, 1)
+                        DisabledFill: |-
+                          =RGBA(229, 231, 235, 1)
+                        Fill: =ColorValue(nfCol.Blue)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        HoverColor: |-
+                          =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorValue(nfCol.Blue)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =Select(btnReqGuardar)
+                        PressedColor: |-
+                          =RGBA(255, 255, 255, 1)
+                        PressedFill: =ColorValue(nfCol.Blue)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          ="Save and send"
+                        Visible: =varReqPaso = 4
+                        Width: =150
+                  - btnAdjOk:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: |-
+                          =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =0
+                        Color: |-
+                          =RGBA(255, 255, 255, 1)
+                        DisabledColor: |-
+                          =RGBA(148, 163, 184, 1)
+                        DisabledFill: |-
+                          =RGBA(229, 231, 235, 1)
+                        Fill: =ColorValue(nfCol.G9)
+                        FillPortions: =0
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        HoverColor: |-
+                          =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorValue(nfCol.G9)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =SubmitForm(frmReqAdj)
+                        PressedColor: |-
+                          =RGBA(255, 255, 255, 1)
+                        PressedFill: =ColorValue(nfCol.G9)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =10
+                        Text: |-
+                          ="📎 Save files"
+                        Visible: =varReqPaso = 5
+                        Width: =140
+- cntPopMisSol:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Fill: |-
+        =RGBA(17, 24, 39, 0.45)
+      Height: =Parent.Height
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      Visible: |-
+        =varPop = "MISSOL"
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - btnPopMisSolFondo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: |-
+              =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.Solid
+            BorderThickness: =0
+            Color: =ColorValue(nfCol.Ink)
+            DisabledColor: |-
+              =RGBA(148, 163, 184, 1)
+            DisabledFill: |-
+              =RGBA(229, 231, 235, 1)
+            Fill: |-
+              =RGBA(0, 0, 0, 0)
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =Parent.Height
+            HoverColor: =ColorValue(nfCol.Ink)
+            HoverFill: |-
+              =RGBA(0, 0, 0, 0)
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            OnSelect: |-
+              =Set(varPop, "")
+            PressedColor: =ColorValue(nfCol.Ink)
+            PressedFill: |-
+              =RGBA(0, 0, 0, 0)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            TabIndex: |-
+              =-1
+            Text: |-
+              =""
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - cntPopMisSolBox:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.ExtraBold
+            Fill: |-
+              =RGBA(255, 255, 255, 1)
+            Height: |-
+              =If(nfMovil, Parent.Height, Min(Parent.Height - 24, 700))
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            PaddingBottom: =14
+            PaddingLeft: |-
+              =If(nfMovil, 10, 16)
+            PaddingRight: |-
+              =If(nfMovil, 10, 16)
+            PaddingTop: =14
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: |-
+              =If(nfMovil, Parent.Width, Min(Parent.Width - 24, 900))
+            X: =(Parent.Width - Self.Width) / 2
+            Y: |-
+              =Max(0, (Parent.Height - Self.Height) / 2)
+          Children:
+            - cntPopMisSolHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =36
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblPopMisSolTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        FillPortions: =1
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =36
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =13
+                        Text: |-
+                          ="My requests"
+                        VerticalAlign: =VerticalAlign.Middle
+                  - icoPopMisSolX:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =ColorValue(nfCol.Muted)
+                        Height: =36
+                        HoverColor: =ColorValue(nfCol.Ink)
+                        HoverFill: |-
+                          =RGBA(0, 0, 0, 0.05)
+                        Icon: =Icon.Cancel
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varPop, "")
+                        PaddingBottom: =9
+                        PaddingLeft: =9
+                        PaddingRight: =9
+                        PaddingTop: =9
+                        Width: =36
+            - lblMisNota:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.Muted)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Height: =22
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =8
+                  Text: |-
+                    ="Follow-up and analysis stay in procesos01. Here you only see what you requested (last 300 rows)."
+            - galMisSol:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  FillPortions: =1
+                  Items: |-
+                    =SortByColumns(colMisNo, "Fecha", SortOrder.Descending)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  ShowScrollbar: =true
+                  TemplatePadding: =0
+                  TemplateSize: |-
+                    =40 + 28 * 6
+                Children:
+                  - lblMisNo:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(nfCol.Ink)
+                        Fill: =ColorValue(nfCol.Surf2)
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingLeft: =8
+                        Size: =9
+                        Text: |-
+                          =ThisItem.No & "   ·   " & Text(ThisItem.Fecha, "[$-es]dd/mm/yyyy") & "   ·   " & ThisItem.Act & "   ·   " & ThisItem.N & " set(s)" & If(ThisItem.Prio = "Alta", "   ·   ALTA", "")
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =0
+                  - galMisFilas:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        Height: |-
+                          =CountRows(ThisItem.Filas) * 28
+                        Items: =ThisItem.Filas
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =28
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =32
+                      Children:
+                        - lblMisFila:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(nfCol.Ink)
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Height: =Parent.TemplateHeight
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =8
+                              Text: |-
+                                =ThisItem.SetName & "   ·   " & Text(ThisItem.Fecha, "[$-es]dd/mm/yyyy") & If(IsBlank(ThisItem.Tipo), "", "   ·   " & ThisItem.Tipo)
+                              Width: =Parent.TemplateWidth - 120
+                              X: =8
+                              Y: =0
+                        - lblMisEst:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              Color: |-
+                                =RGBA(255, 255, 255, 1)
+                              Fill: |-
+                                =Switch(ThisItem.Estatus, "Solicitado", ColorValue(nfCol.Blue), "Recibido", RGBA(92, 70, 140, 1), "En Proceso", ColorValue(nfCol.Amb), RGBA(12, 163, 12, 1))
+                              Font: |-
+                                =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: =Parent.TemplateHeight - 8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =8
+                              Text: =ThisItem.Estatus
+                              Width: =104
+                              X: =Parent.TemplateWidth - 110
+                              Y: =4

@@ -1,0 +1,962 @@
+- btnCargar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varMsgCarga, "Loading " & varSitio & " · " & varAnio & "…");
+        Concurrent(
+            ClearCollect(colCrops, ForAll(PLN_Parametros As p, {Cultivo: p.Cultivo, Familia: Coalesce(p.Familia, "Solanaceas"), Hex: Coalesce(p.ColorHex, "#6b7a6f"), Nur: Coalesce(p.DiasSemillero, 0), Gh: Coalesce(p.DiasCiclo, 0), Win: Coalesce(p.DiasVentana, 0), Orden: Coalesce(p.Orden, 99), SpId: p.ID})),
+            ClearCollect(colEtapasCfg, ForAll(CFG_ETAPAS As e, {Cultivo: e.Cultivo, Etapa: e.Etapa, Aplica: e.Aplica, Dias: Coalesce(e.Dias, 0), TI: Coalesce(e.TrialIntent, ""), SpId: e.ID})),
+            ClearCollect(colCat, ForAll(Filter(CFG_CATALOGOS, Activo = true) As c, {Tipo: c.Tipo, Cultivo: Coalesce(c.Cultivo, ""), Valor: c.Title, Workflow: Coalesce(c.Workflow, ""), Orden: Coalesce(c.Orden, 0), SpId: c.ID})),
+            ClearCollect(colCfgCols, ForAll(CFG_COLUMNAS As c, {Clave: c.Clave, Etiqueta: c.Title, Seccion: c.Seccion, Tipo: c.TipoDato, Familias: Coalesce(c.Familias, "all"), Orden: Coalesce(c.Orden, 0), PorDefecto: Coalesce(c.PorDefecto, false), Calculada: Coalesce(c.Calculada, false), SpId: c.ID})),
+            ClearCollect(colCampos, ForAll(Filter(CFG_CAMPOS, Activo = true) As c, {Clave: c.Clave, Etiqueta: c.Title, Tipo: c.TipoCampo, Seccion: c.Seccion, Cultivos: Coalesce(c.Cultivos, ""), Opciones: Coalesce(c.Opciones, ""), Orden: Coalesce(c.Orden, 0), SpId: c.ID})),
+            ClearCollect(colPlnCfg, ForAll(PLN_Config As k, {K: k.Title, V: k.Valor, SpId: k.ID})),
+            ClearCollect(colDS, Filter(DATASUMMARY1, StartsWith(Season, Text(varAnio)))),
+            ClearCollect(colVcrSp, Filter(PLN_VCR, Anio = varAnio && SiteName = varSitio && VCRPlants > 0)),
+            ClearCollect(colAsgSp, Filter(PLN_Asignacion, Anio = varAnio && Sitio = varSitio && TipoPlan = "Real"))
+        );
+        If(CountRows(colDS) >= 2000, Notify("More than 2000 sets in " & varAnio & ": only the first 2000 were loaded. Choose seasons in the Year popup.", NotificationType.Warning));
+        Set(varGracia, Coalesce(LookUp(colPlnCfg, K = "Gracia").V, 21));
+        ClearCollect(colFamilias, ForAll(SortByColumns(Filter(colCat, Tipo = "Family"), "Orden", SortOrder.Ascending) As f, {Fam: f.Valor}));
+        ClearCollect(colWorkflows, ForAll(SortByColumns(Filter(colCat, Tipo = "Workflow"), "Orden", SortOrder.Ascending) As f, {Wf: f.Valor}));
+        ClearCollect(colFamTodas, {Fam: ""}, colFamilias);
+        ClearCollect(colWfTodas, {Wf: ""}, colWorkflows);
+        ClearCollect(colTPLw,
+            ForAll(Distinct(colEtapasCfg, Cultivo & "|" & TI) As g,
+                With({cu: First(Split(g.Value, "|")).Value, ti: Last(Split(g.Value, "|")).Value},
+                    {Cultivo: cu, TI: ti,
+                    aSowingMale: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "SowingMale" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "SowingMale" && TI = "").Aplica, false),
+                    oSowingMale: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "SowingMale" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "SowingMale" && TI = "").Dias, 0),
+                    aSowingFem: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "SowingFem" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "SowingFem" && TI = "").Aplica, false),
+                    oSowingFem: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "SowingFem" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "SowingFem" && TI = "").Dias, 0),
+                    aTissuePre: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "TissuePre" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "TissuePre" && TI = "").Aplica, false),
+                    oTissuePre: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "TissuePre" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "TissuePre" && TI = "").Dias, 0),
+                    aFingerprintTissue: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "FingerprintTissue" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "FingerprintTissue" && TI = "").Aplica, false),
+                    oFingerprintTissue: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "FingerprintTissue" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "FingerprintTissue" && TI = "").Dias, 0),
+                    aTransplant: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Transplant" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Transplant" && TI = "").Aplica, false),
+                    oTransplant: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Transplant" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Transplant" && TI = "").Dias, 0),
+                    aTissuePost: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "TissuePost" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "TissuePost" && TI = "").Aplica, false),
+                    oTissuePost: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "TissuePost" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "TissuePost" && TI = "").Dias, 0),
+                    aPolStart: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "PolStart" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "PolStart" && TI = "").Aplica, false),
+                    oPolStart: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "PolStart" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "PolStart" && TI = "").Dias, 0),
+                    aPolEnd: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "PolEnd" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "PolEnd" && TI = "").Aplica, false),
+                    oPolEnd: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "PolEnd" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "PolEnd" && TI = "").Dias, 0),
+                    aMiniprint: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Miniprint" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Miniprint" && TI = "").Aplica, false),
+                    oMiniprint: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Miniprint" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Miniprint" && TI = "").Dias, 0),
+                    aHarvestFirst: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "HarvestFirst" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "HarvestFirst" && TI = "").Aplica, false),
+                    oHarvestFirst: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "HarvestFirst" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "HarvestFirst" && TI = "").Dias, 0),
+                    aHarvestLast: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "HarvestLast" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "HarvestLast" && TI = "").Aplica, false),
+                    oHarvestLast: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "HarvestLast" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "HarvestLast" && TI = "").Dias, 0),
+                    aProcessing: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Processing" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Processing" && TI = "").Aplica, false),
+                    oProcessing: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Processing" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Processing" && TI = "").Dias, 0),
+                    aFingerprintSeeds: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "FingerprintSeeds" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "FingerprintSeeds" && TI = "").Aplica, false),
+                    oFingerprintSeeds: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "FingerprintSeeds" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "FingerprintSeeds" && TI = "").Dias, 0),
+                    aSPA: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "SPA" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "SPA" && TI = "").Aplica, false),
+                    oSPA: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "SPA" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "SPA" && TI = "").Dias, 0),
+                    aShipping: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Shipping" && TI = ti).Aplica, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Shipping" && TI = "").Aplica, false),
+                    oShipping: Coalesce(LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Shipping" && TI = ti).Dias, LookUp(colEtapasCfg, Cultivo = cu && Etapa = "Shipping" && TI = "").Dias, 0)})));
+        ClearCollect(colSets, ForAll(colDS As s,
+            With({cu: s.Crop.Value, ti: Coalesce(s.TrialIntent.Value, "")},
+            With({t: Coalesce(LookUp(colTPLw, Cultivo = cu && TI = ti), LookUp(colTPLw, Cultivo = cu && TI = "")), cr: LookUp(colCrops, Cultivo = cu)},
+            With({b1: {d: Coalesce(s.SowingMaleReal, s.SowingPlan, s.EarliestStartDate), o: 0}},
+            With({b2: If(t.aSowingMale && !IsBlank(s.SowingMaleReal), {d: s.SowingMaleReal, o: t.oSowingMale}, b1)},
+            With({b3: If(t.aSowingFem && !IsBlank(s.SowingFemReal), {d: s.SowingFemReal, o: t.oSowingFem}, b2)},
+            With({b4: If(t.aTissuePre && !IsBlank(s.TissuePreReal), {d: s.TissuePreReal, o: t.oTissuePre}, b3)},
+            With({b5: If(t.aFingerprintTissue && !IsBlank(s.FingerprintTissueReal), {d: s.FingerprintTissueReal, o: t.oFingerprintTissue}, b4)},
+            With({b6: If(t.aTransplant && !IsBlank(s.TransplantReal), {d: s.TransplantReal, o: t.oTransplant}, b5)},
+            With({b7: If(t.aTissuePost && !IsBlank(s.TissuePostReal), {d: s.TissuePostReal, o: t.oTissuePost}, b6)},
+            With({b8: If(t.aPolStart && !IsBlank(s.PolStartReal), {d: s.PolStartReal, o: t.oPolStart}, b7)},
+            With({b9: If(t.aPolEnd && !IsBlank(s.PolEndReal), {d: s.PolEndReal, o: t.oPolEnd}, b8)},
+            With({b10: If(t.aMiniprint && !IsBlank(s.MiniprintReal), {d: s.MiniprintReal, o: t.oMiniprint}, b9)},
+            With({b11: If(t.aHarvestFirst && !IsBlank(s.HarvestFirstReal), {d: s.HarvestFirstReal, o: t.oHarvestFirst}, b10)},
+            With({b12: If(t.aHarvestLast && !IsBlank(s.HarvestLastReal), {d: s.HarvestLastReal, o: t.oHarvestLast}, b11)},
+            With({b13: If(t.aProcessing && !IsBlank(s.ProcessingReal), {d: s.ProcessingReal, o: t.oProcessing}, b12)},
+            With({b14: If(t.aFingerprintSeeds && !IsBlank(s.FingerprintSeedsReal), {d: s.FingerprintSeedsReal, o: t.oFingerprintSeeds}, b13)},
+            With({b15: If(t.aSPA && !IsBlank(s.SPAReal), {d: s.SPAReal, o: t.oSPA}, b14)},
+            With({
+            e1: If(!IsBlank(s.SowingMaleReal), s.SowingMaleReal, If(IsBlank(b1.d), Blank(), DateAdd(b1.d, t.oSowingMale - b1.o, TimeUnit.Days))),
+            e2: If(!IsBlank(s.SowingFemReal), s.SowingFemReal, If(IsBlank(b2.d), Blank(), DateAdd(b2.d, t.oSowingFem - b2.o, TimeUnit.Days))),
+            e3: If(!IsBlank(s.TissuePreReal), s.TissuePreReal, If(IsBlank(b3.d), Blank(), DateAdd(b3.d, t.oTissuePre - b3.o, TimeUnit.Days))),
+            e4: If(!IsBlank(s.FingerprintTissueReal), s.FingerprintTissueReal, If(IsBlank(b4.d), Blank(), DateAdd(b4.d, t.oFingerprintTissue - b4.o, TimeUnit.Days))),
+            e5: If(!IsBlank(s.TransplantReal), s.TransplantReal, If(IsBlank(b5.d), Blank(), DateAdd(b5.d, t.oTransplant - b5.o, TimeUnit.Days))),
+            e6: If(!IsBlank(s.TissuePostReal), s.TissuePostReal, If(IsBlank(b6.d), Blank(), DateAdd(b6.d, t.oTissuePost - b6.o, TimeUnit.Days))),
+            e7: If(!IsBlank(s.PolStartReal), s.PolStartReal, If(IsBlank(b7.d), Blank(), DateAdd(b7.d, t.oPolStart - b7.o, TimeUnit.Days))),
+            e8: If(!IsBlank(s.PolEndReal), s.PolEndReal, If(IsBlank(b8.d), Blank(), DateAdd(b8.d, t.oPolEnd - b8.o, TimeUnit.Days))),
+            e9: If(!IsBlank(s.MiniprintReal), s.MiniprintReal, If(IsBlank(b9.d), Blank(), DateAdd(b9.d, t.oMiniprint - b9.o, TimeUnit.Days))),
+            e10: If(!IsBlank(s.HarvestFirstReal), s.HarvestFirstReal, If(IsBlank(b10.d), Blank(), DateAdd(b10.d, t.oHarvestFirst - b10.o, TimeUnit.Days))),
+            e11: If(!IsBlank(s.HarvestLastReal), s.HarvestLastReal, If(IsBlank(b11.d), Blank(), DateAdd(b11.d, t.oHarvestLast - b11.o, TimeUnit.Days))),
+            e12: If(!IsBlank(s.ProcessingReal), s.ProcessingReal, If(IsBlank(b12.d), Blank(), DateAdd(b12.d, t.oProcessing - b12.o, TimeUnit.Days))),
+            e13: If(!IsBlank(s.FingerprintSeedsReal), s.FingerprintSeedsReal, If(IsBlank(b13.d), Blank(), DateAdd(b13.d, t.oFingerprintSeeds - b13.o, TimeUnit.Days))),
+            e14: If(!IsBlank(s.SPAReal), s.SPAReal, If(IsBlank(b14.d), Blank(), DateAdd(b14.d, t.oSPA - b14.o, TimeUnit.Days))),
+            e15: If(!IsBlank(s.ShippingReal), s.ShippingReal, If(IsBlank(b15.d), Blank(), DateAdd(b15.d, t.oShipping - b15.o, TimeUnit.Days))),
+            cur: If(t.aSowingMale && IsBlank(s.SowingMaleReal), "SowingMale", t.aSowingFem && IsBlank(s.SowingFemReal), "SowingFem", t.aTissuePre && IsBlank(s.TissuePreReal), "TissuePre", t.aFingerprintTissue && IsBlank(s.FingerprintTissueReal), "FingerprintTissue", t.aTransplant && IsBlank(s.TransplantReal), "Transplant", t.aTissuePost && IsBlank(s.TissuePostReal), "TissuePost", t.aPolStart && IsBlank(s.PolStartReal), "PolStart", t.aPolEnd && IsBlank(s.PolEndReal), "PolEnd", t.aMiniprint && IsBlank(s.MiniprintReal), "Miniprint", t.aHarvestFirst && IsBlank(s.HarvestFirstReal), "HarvestFirst", t.aHarvestLast && IsBlank(s.HarvestLastReal), "HarvestLast", t.aProcessing && IsBlank(s.ProcessingReal), "Processing", t.aFingerprintSeeds && IsBlank(s.FingerprintSeedsReal), "FingerprintSeeds", t.aSPA && IsBlank(s.SPAReal), "SPA", t.aShipping && IsBlank(s.ShippingReal), "Shipping", "")},
+            With({st: If(Coalesce(s.StatusManual, false), s.Status.Value, IsBlank(s.SowingMaleReal), "New", cur = "", "Completed", !IsBlank(s.TransplantReal), "In Progress", "Active")},
+            {ID: s.ID, VCR: Coalesce(s.VCR, ""),
+                SetName: Coalesce(s.SetName, s.Title),
+                Field: s.Field,
+                Rank: s.Rank,
+                Season: s.Season,
+                Crop: cu,
+                MCT: s.MCT.Value,
+                Program: s.Program.Value,
+                TrialIntent: ti,
+                Generation: s.Generation.Value,
+                GenGen: s.GenGen,
+                OperationType: s.OperationType.Value,
+                CycleLength: t.oHarvestLast,
+                Remarks: s.Remarks,
+                PlantsRequired: s.PlantsRequired,
+                Nursery: s.Nursery,
+                NurseryTime: cr.Nur,
+                Greenhouse: s.Greenhouse,
+                PlantsTransplanted: s.PlantsTransplanted,
+                PEA: s.PEA,
+                EarliestStartDate: s.EarliestStartDate,
+                LatestStartDate: s.LatestStartDate,
+                SowingPlan: Coalesce(s.SowingPlan, s.EarliestStartDate),
+                SowingMaleReal: s.SowingMaleReal,
+                SowingFemReal: s.SowingFemReal,
+                GermPct: s.GermPct,
+                TissuePreReal: s.TissuePreReal,
+                TransplantExp: e5,
+                TransplantReal: s.TransplantReal,
+                DDS: If(IsBlank(s.SowingMaleReal), Blank(), DateDiff(s.SowingMaleReal, Coalesce(s.HarvestLastReal, Today()), TimeUnit.Days)),
+                PolStartExp: e7,
+                PolStartReal: s.PolStartReal,
+                PolEndExp: e8,
+                PolEndReal: s.PolEndReal,
+                Attempts: s.Attempts,
+                HarvestFirstExp: e10,
+                HarvestFirstReal: s.HarvestFirstReal,
+                HarvestLastExp: e11,
+                HarvestLastReal: s.HarvestLastReal,
+                CycleLengthReal: If(IsBlank(s.SowingMaleReal) || IsBlank(s.HarvestLastReal), Blank(), DateDiff(s.SowingMaleReal, s.HarvestLastReal, TimeUnit.Days)),
+                CompositeSampling: s.CompositeSampling,
+                ProcessingReal: s.ProcessingReal,
+                PostHarvFinish: s.PostHarvFinish,
+                PostHarvTime: If(IsBlank(s.ProcessingReal) || IsBlank(s.PostHarvFinish), Blank(), DateDiff(s.ProcessingReal, s.PostHarvFinish, TimeUnit.Days)),
+                FNSC: s.FNSC,
+                Mapped: s.Mapped.Value,
+                FruitCount: s.FruitCount,
+                FRNUM: s.FRNUM,
+                PlantsToHarvest: s.PlantsToHarvest,
+                AreaM2: s.AreaM2,
+                AreaHas: If(IsBlank(s.AreaM2), Blank(), Round(s.AreaM2 / 10000, 3)),
+                GrSemilla: s.GrSemilla,
+                KlsSemilla: If(IsBlank(s.GrSemilla), Blank(), Round(s.GrSemilla / 1000, 3)),
+                SourceSet: s.SourceSet,
+                HARVINS: s.HARVINS,
+                Modulo: s.Modulo,
+                Linea: s.Linea,
+                MASSampling: s.MASSampling,
+                MASShipment: s.MASShipment,
+                MASResults: s.MASResults,
+                MASSelection: s.MASSelection,
+                HandOff: s.HandOff,
+                DDSS: If(IsBlank(s.SowingMaleReal) || IsBlank(s.SPAReal), Blank(), DateDiff(s.SowingMaleReal, s.SPAReal, TimeUnit.Days)),
+                SowingDateHO: s.SowingDateHO,
+                GermcountPct: s.GermcountPct,
+                PIPAA: s.PIPAA,
+                ReciboUVG: s.ReciboUVG,
+                EnvioToBRFV: s.EnvioToBRFV,
+                ReciboToBRFV: s.ReciboToBRFV,
+                ToBRFVResult2: s.ToBRFVResult2.Value,
+                FPPO: s.FPPO,
+                SPAReal: s.SPAReal,
+                Successes: s.Successes,
+                GPS: s.GPS,
+                GermcountDate: s.GermcountDate,
+                NurseFate: s.NurseFate,
+                ShipTo: s.ShipTo,
+                FingerprintTissueReal: s.FingerprintTissueReal,
+                TissuePostReal: s.TissuePostReal,
+                MiniprintReal: s.MiniprintReal,
+                FingerprintSeedsReal: s.FingerprintSeedsReal,
+                ShippingReal: s.ShippingReal,
+                Status: st, StatusManual: Coalesce(s.StatusManual, false), Live: st in ["New", "Active", "In Progress"],
+                Fam: Coalesce(s.CropFamily.Value, cr.Familia), Hex: Coalesce(cr.Hex, "#6b7a6f"),
+                Wf: Coalesce(s.WorkflowType.Value, LookUp(colCat, Tipo = "FTS Program" && Cultivo = cu && Valor = s.Program.Value).Workflow, ""),
+                Cur: If(st in ["Completed", "Cancelled", "Locked"], "", cur), CurNom: LookUp(nfEtapas, Key = If(st in ["Completed", "Cancelled", "Locked"], "", cur)).Nombre,
+                CamposExtra: Coalesce(s.CamposExtra, ""),
+                Dev: If(IsBlank(Coalesce(s.SowingPlan, s.EarliestStartDate)), Blank(), DateDiff(DateAdd(Coalesce(s.SowingPlan, s.EarliestStartDate), t.oHarvestLast, TimeUnit.Days), e11, TimeUnit.Days))})))))))))))))))))))));
+        Clear(colEtSet);
+        ForAll(Filter(colSets, true) As s,
+            With({t: Coalesce(LookUp(colTPLw, Cultivo = s.Crop && TI = s.TrialIntent), LookUp(colTPLw, Cultivo = s.Crop && TI = ""))},
+                Collect(colEtSet, Filter(Table(
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "SowingMale", O: 1, A: t.aSowingMale, Dias: t.oSowingMale, Exp: s.SowingMaleExp, Real: s.SowingMaleReal, Cur: s.Cur = "SowingMale"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "SowingFem", O: 2, A: t.aSowingFem, Dias: t.oSowingFem, Exp: s.SowingFemExp, Real: s.SowingFemReal, Cur: s.Cur = "SowingFem"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "TissuePre", O: 3, A: t.aTissuePre, Dias: t.oTissuePre, Exp: s.TissuePreExp, Real: s.TissuePreReal, Cur: s.Cur = "TissuePre"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "FingerprintTissue", O: 4, A: t.aFingerprintTissue, Dias: t.oFingerprintTissue, Exp: s.FingerprintTissueExp, Real: s.FingerprintTissueReal, Cur: s.Cur = "FingerprintTissue"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "Transplant", O: 5, A: t.aTransplant, Dias: t.oTransplant, Exp: s.TransplantExp, Real: s.TransplantReal, Cur: s.Cur = "Transplant"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "TissuePost", O: 6, A: t.aTissuePost, Dias: t.oTissuePost, Exp: s.TissuePostExp, Real: s.TissuePostReal, Cur: s.Cur = "TissuePost"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "PolStart", O: 7, A: t.aPolStart, Dias: t.oPolStart, Exp: s.PolStartExp, Real: s.PolStartReal, Cur: s.Cur = "PolStart"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "PolEnd", O: 8, A: t.aPolEnd, Dias: t.oPolEnd, Exp: s.PolEndExp, Real: s.PolEndReal, Cur: s.Cur = "PolEnd"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "Miniprint", O: 9, A: t.aMiniprint, Dias: t.oMiniprint, Exp: s.MiniprintExp, Real: s.MiniprintReal, Cur: s.Cur = "Miniprint"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "HarvestFirst", O: 10, A: t.aHarvestFirst, Dias: t.oHarvestFirst, Exp: s.HarvestFirstExp, Real: s.HarvestFirstReal, Cur: s.Cur = "HarvestFirst"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "HarvestLast", O: 11, A: t.aHarvestLast, Dias: t.oHarvestLast, Exp: s.HarvestLastExp, Real: s.HarvestLastReal, Cur: s.Cur = "HarvestLast"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "Processing", O: 12, A: t.aProcessing, Dias: t.oProcessing, Exp: s.ProcessingExp, Real: s.ProcessingReal, Cur: s.Cur = "Processing"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "FingerprintSeeds", O: 13, A: t.aFingerprintSeeds, Dias: t.oFingerprintSeeds, Exp: s.FingerprintSeedsExp, Real: s.FingerprintSeedsReal, Cur: s.Cur = "FingerprintSeeds"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "SPA", O: 14, A: t.aSPA, Dias: t.oSPA, Exp: s.SPAExp, Real: s.SPAReal, Cur: s.Cur = "SPA"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "Shipping", O: 15, A: t.aShipping, Dias: t.oShipping, Exp: s.ShippingExp, Real: s.ShippingReal, Cur: s.Cur = "Shipping"}), A))));
+        ClearCollect(colAsign0, ForAll(colAsgSp As a, {VCRID: Text(a.VCRID), Lote: a.LoteId, Inv: a.Invernadero, Plantas: a.Plantas}));
+        ClearCollect(colVCR0,
+            ForAll(colVcrSp As v,
+                With({id: Text(v.VCRID)},
+                    With({asg: Sum(Filter(colAsign0, VCRID = id), Plantas)},
+                        {VCRID: id, VCRName: v.VCRName, Cultivo: v.CropName, Fam: LookUp(colCrops, Cultivo = v.CropName).Familia, Plantas: v.VCRPlants,
+                         Early: v.EarliestStartDate, Last: v.LatestStartDate, Asignado: asg,
+                         Sets: Concat(Filter(colSets, id in VCR), SetName, ", "),
+                         Sembrado: CountRows(Filter(colSets, id in VCR && !IsBlank(SowingMaleReal))) > 0,
+                         Expirado: asg = 0 && Today() > DateAdd(v.LatestStartDate, varGracia, TimeUnit.Days),
+                         Casas: Concat(Filter(colAsign0, VCRID = id), Inv & " (" & Text(Plantas, "[$-en-US]#,##0") & ")", ", ")}))));
+        Clear(colVcrSp); Clear(colAsgSp);
+        Set(varMsgCarga, "");
+        Select(btnBuildSt);
+        Select(btnSumBuild)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnCargar"
+      Width: =1
+      X: =1
+      Y: =0
+- btnBuildSt:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varW0, With({d: Coalesce(varRngD, Today())}, DateAdd(d, -(Weekday(d, StartOfWeek.Monday) - 1), TimeUnit.Days)));
+        Set(varWEnd, Coalesce(varRngH, DateAdd(varW0, 83, TimeUnit.Days)));
+        ClearCollect(colSemSt,
+            ForAll(Sequence(Max(1, Min(26, RoundUp((DateDiff(varW0, varWEnd, TimeUnit.Days) + 1) / 7, 0)))) As n,
+                With({i: DateAdd(varW0, (n.Value - 1) * 7, TimeUnit.Days)},
+                    {N: n.Value, Ini: i, Fin: DateAdd(i, 6, TimeUnit.Days), Sem: "W" & ISOWeekNum(i), Dia: Text(i, "[$-es]dd/mm"),
+                     Mes: If(Day(i) <= 7 || n.Value = 1, Upper(Text(i, "mmm", "en-US")), ""), Hoy: Today() >= i && Today() <= DateAdd(i, 6, TimeUnit.Days)})));
+        Set(varWEnd, Last(colSemSt).Fin);
+        ClearCollect(colFamCrops, Filter(colCrops, Familia = varFamSt));
+        ClearCollect(colStBase, Filter(colEtSet, Fam = varFamSt && Live && IsBlank(Real) && !IsBlank(Exp) && (IsEmpty(colSeasonsSel) || Season in colSeasonsSel.S)));
+        ClearCollect(colVcrSow, Filter(colVCR0, Fam = varFamSt && !Sembrado && !Expirado));
+        ClearCollect(colEtFam,
+            ForAll(nfEtapas As e,
+                {Key: e.Key, Nombre: e.Nombre, Orden: e.Orden,
+                 Ap: CountRows(Filter(colEtapasCfg, Etapa = e.Key && Aplica && TI = "" && Cultivo in colFamCrops.Cultivo)) > 0}));
+        ClearCollect(colStRows,
+            ForAll(Filter(colEtFam, Ap) As e,
+                With({sow: e.Key = "SowingMale"},
+                    With({cs: ForAll(colSemSt As w,
+                            {N: w.N, Ini: w.Ini, Fin: w.Fin, Hoy: w.Hoy,
+                             Cnt: If(sow,
+                                CountRows(Filter(colVcrSow, Early <= w.Fin && Last >= w.Ini)) + CountRows(Filter(colStBase, K = "SowingMale" && SinVCR && Exp >= w.Ini && Exp <= w.Fin)),
+                                CountRows(Filter(colStBase, K = e.Key && Exp >= w.Ini && Exp <= w.Fin)))})},
+                        {Key: e.Key, Nombre: e.Nombre, Orden: e.Orden, Sow: sow,
+                         Sub: If(sow, "VCR Earliest – Latest start", "expected date"),
+                         Over: If(sow,
+                            CountRows(Filter(colVcrSow, Last < Today())) + CountRows(Filter(colStBase, K = "SowingMale" && SinVCR && Exp < Today())),
+                            CountRows(Filter(colStBase, K = e.Key && Cur && Exp < Today()))),
+                         Tot: If(sow,
+                            CountRows(Filter(colVcrSow, Early <= varWEnd && Last >= varW0)) + CountRows(Filter(colStBase, K = "SowingMale" && SinVCR && Exp >= varW0 && Exp <= varWEnd)),
+                            CountRows(Filter(colStBase, K = e.Key && Exp >= varW0 && Exp <= varWEnd))),
+                         Celdas: With({f: Min(Filter(cs, Cnt > 0), N), l: Max(Filter(cs, Cnt > 0), N)},
+                            ForAll(cs As c, {N: c.N, Ini: c.Ini, Fin: c.Fin, Hoy: c.Hoy, Cnt: c.Cnt, K: e.Key, Sow: sow, Band: c.Cnt = 0 && c.N > f && c.N < l}))}))));
+        Set(varMaxSt, Max(1, Max(colStRows, Max(Celdas, Cnt))));
+        With({L: Filter(colSets, IsEmpty(colSeasonsSel) || Season in colSeasonsSel.S)},
+            ClearCollect(colKpiSt,
+                {Orden: 1, Lab: "Live sets", Val: Text(CountRows(Filter(L, Live)), "[$-en-US]#,##0"), Sub: "New · Active · In Progress", A: ""},
+                {Orden: 2, Lab: "Required plants", Val: Text(Sum(Filter(L, Live), PlantsRequired), "[$-en-US]#,##0"), Sub: "live sets", A: ""},
+                {Orden: 3, Lab: "Transplanted plants", Val: Text(Sum(Filter(L, Live), PlantsTransplanted), "[$-en-US]#,##0"), Sub: "live sets", A: ""},
+                {Orden: 4, Lab: "Completed sets", Val: Text(CountRows(Filter(L, Status = "Completed")), "[$-en-US]#,##0"), Sub: "all applicable real dates", A: "ok"},
+                {Orden: 5, Lab: "Sets without VCR", Val: Text(CountRows(Filter(L, IsBlank(VCR))), "[$-en-US]#,##0"), Sub: "exception / recycled", A: ""},
+                {Orden: 6, Lab: "VCR without set", Val: Text(CountRows(Filter(colVCR0, IsBlank(Sets) && !Expirado)), "[$-en-US]#,##0"), Sub: "Greenhouse Planner → VCR requests", A: ""});
+            ClearCollect(colMatriz,
+                ForAll(SortByColumns(colCrops, "Orden", SortOrder.Ascending) As c,
+                    {Cultivo: c.Cultivo, Hex: c.Hex, Total: CountRows(Filter(L, Crop = c.Cultivo)),
+                     Cels: ForAll(nfStatus As x, {Cultivo: c.Cultivo, St: x.Value, N: CountRows(Filter(L, Crop = c.Cultivo && Status = x.Value))})})));
+        With({val: Filter(colVCR0, !Expirado)},
+            ClearCollect(colPlace,
+                {Orden: 1, Lab: "Plants requested", Val: Text(Sum(val, Plantas), "[$-en-US]#,##0"), Sub: CountRows(val) & " valid VCR", A: ""},
+                {Orden: 2, Lab: "Plants placed", Val: Text(Sum(colAsign0, Plantas), "[$-en-US]#,##0"), Sub: Text(Sum(colAsign0, Plantas) / Max(1, Sum(val, Plantas)) * 100, "[$-en-US]0") & "% of demand", A: ""},
+                {Orden: 3, Lab: "Plants not placed", Val: Text(Sum(val, Max(0, Plantas - Asignado)), "[$-en-US]#,##0"), Sub: "Greenhouse Planner → Plan pending", A: If(Sum(val, Max(0, Plantas - Asignado)) > 0, "mal", "ok")},
+                {Orden: 4, Lab: "Expired VCR", Val: Text(CountRows(Filter(colVCR0, Expirado))), Sub: "not placed, past Latest + " & varGracia & " days", A: If(CountRows(Filter(colVCR0, Expirado)) > 0, "mal", "ok")}))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnBuildSt"
+      Width: =1
+      X: =2
+      Y: =0
+- btnStGo:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =If(varStK = "SowingMale",
+            With({ini: If(varStModo = "tot", varW0, varStIni), fin: If(varStModo = "tot", varWEnd, varStFin)},
+                ClearCollect(colSowList,
+                    ForAll(Filter(colVcrSow, If(varStModo = "over", Last < Today(), Early <= fin && Last >= ini)) As v,
+                        {VCRID: v.VCRID, Nombre: v.VCRName, Cultivo: v.Cultivo, Plantas: v.Plantas, Early: v.Early, Last: v.Last, Casas: v.Casas, Sets: v.Sets}),
+                    ForAll(Filter(colStBase, K = "SowingMale" && SinVCR && If(varStModo = "over", Exp < Today(), Exp >= ini && Exp <= fin)) As r,
+                        With({s: LookUp(colSets, ID = r.SetID)},
+                            {VCRID: "No VCR", Nombre: "planned sowing", Cultivo: s.Crop, Plantas: s.PlantsRequired, Early: s.SowingPlan, Last: s.SowingPlan, Casas: s.Greenhouse, Sets: s.SetName})));
+                Set(varSowTit, If(varStModo = "over", "Latest start passed", Text(ini, "[$-es]dd/mm") & " – " & Text(fin, "[$-es]dd/mm"))));
+            Set(varPop, "SIEMBRA"),
+            Set(varSumFam, varFamSt);
+            ClearCollect(colFCur, {K: varStK});
+            Clear(colFSum); Clear(colFTx); Clear(colFRg);
+            Set(varSumOver, varStModo = "over");
+            Set(varSumWkD, If(varStModo = "over", Blank(), varStModo = "tot", varW0, varStIni));
+            Set(varSumWkH, If(varStModo = "over", Blank(), varStModo = "tot", varWEnd, varStFin));
+            Set(varPagina, "sum");
+            Select(btnSumBuild)
+        )
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnStGo"
+      Width: =1
+      X: =3
+      Y: =0
+- btnSetRecalc:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varSetRaw, LookUp(DATASUMMARY1, ID = varSetId));
+        RemoveIf(colDS, ID = varSetId);
+        Collect(colDS, varSetRaw);
+        RemoveIf(colSets, ID = varSetId);
+        Collect(colSets, ForAll(Table(varSetRaw) As s,
+            With({cu: s.Crop.Value, ti: Coalesce(s.TrialIntent.Value, "")},
+            With({t: Coalesce(LookUp(colTPLw, Cultivo = cu && TI = ti), LookUp(colTPLw, Cultivo = cu && TI = "")), cr: LookUp(colCrops, Cultivo = cu)},
+            With({b1: {d: Coalesce(s.SowingMaleReal, s.SowingPlan, s.EarliestStartDate), o: 0}},
+            With({b2: If(t.aSowingMale && !IsBlank(s.SowingMaleReal), {d: s.SowingMaleReal, o: t.oSowingMale}, b1)},
+            With({b3: If(t.aSowingFem && !IsBlank(s.SowingFemReal), {d: s.SowingFemReal, o: t.oSowingFem}, b2)},
+            With({b4: If(t.aTissuePre && !IsBlank(s.TissuePreReal), {d: s.TissuePreReal, o: t.oTissuePre}, b3)},
+            With({b5: If(t.aFingerprintTissue && !IsBlank(s.FingerprintTissueReal), {d: s.FingerprintTissueReal, o: t.oFingerprintTissue}, b4)},
+            With({b6: If(t.aTransplant && !IsBlank(s.TransplantReal), {d: s.TransplantReal, o: t.oTransplant}, b5)},
+            With({b7: If(t.aTissuePost && !IsBlank(s.TissuePostReal), {d: s.TissuePostReal, o: t.oTissuePost}, b6)},
+            With({b8: If(t.aPolStart && !IsBlank(s.PolStartReal), {d: s.PolStartReal, o: t.oPolStart}, b7)},
+            With({b9: If(t.aPolEnd && !IsBlank(s.PolEndReal), {d: s.PolEndReal, o: t.oPolEnd}, b8)},
+            With({b10: If(t.aMiniprint && !IsBlank(s.MiniprintReal), {d: s.MiniprintReal, o: t.oMiniprint}, b9)},
+            With({b11: If(t.aHarvestFirst && !IsBlank(s.HarvestFirstReal), {d: s.HarvestFirstReal, o: t.oHarvestFirst}, b10)},
+            With({b12: If(t.aHarvestLast && !IsBlank(s.HarvestLastReal), {d: s.HarvestLastReal, o: t.oHarvestLast}, b11)},
+            With({b13: If(t.aProcessing && !IsBlank(s.ProcessingReal), {d: s.ProcessingReal, o: t.oProcessing}, b12)},
+            With({b14: If(t.aFingerprintSeeds && !IsBlank(s.FingerprintSeedsReal), {d: s.FingerprintSeedsReal, o: t.oFingerprintSeeds}, b13)},
+            With({b15: If(t.aSPA && !IsBlank(s.SPAReal), {d: s.SPAReal, o: t.oSPA}, b14)},
+            With({
+            e1: If(!IsBlank(s.SowingMaleReal), s.SowingMaleReal, If(IsBlank(b1.d), Blank(), DateAdd(b1.d, t.oSowingMale - b1.o, TimeUnit.Days))),
+            e2: If(!IsBlank(s.SowingFemReal), s.SowingFemReal, If(IsBlank(b2.d), Blank(), DateAdd(b2.d, t.oSowingFem - b2.o, TimeUnit.Days))),
+            e3: If(!IsBlank(s.TissuePreReal), s.TissuePreReal, If(IsBlank(b3.d), Blank(), DateAdd(b3.d, t.oTissuePre - b3.o, TimeUnit.Days))),
+            e4: If(!IsBlank(s.FingerprintTissueReal), s.FingerprintTissueReal, If(IsBlank(b4.d), Blank(), DateAdd(b4.d, t.oFingerprintTissue - b4.o, TimeUnit.Days))),
+            e5: If(!IsBlank(s.TransplantReal), s.TransplantReal, If(IsBlank(b5.d), Blank(), DateAdd(b5.d, t.oTransplant - b5.o, TimeUnit.Days))),
+            e6: If(!IsBlank(s.TissuePostReal), s.TissuePostReal, If(IsBlank(b6.d), Blank(), DateAdd(b6.d, t.oTissuePost - b6.o, TimeUnit.Days))),
+            e7: If(!IsBlank(s.PolStartReal), s.PolStartReal, If(IsBlank(b7.d), Blank(), DateAdd(b7.d, t.oPolStart - b7.o, TimeUnit.Days))),
+            e8: If(!IsBlank(s.PolEndReal), s.PolEndReal, If(IsBlank(b8.d), Blank(), DateAdd(b8.d, t.oPolEnd - b8.o, TimeUnit.Days))),
+            e9: If(!IsBlank(s.MiniprintReal), s.MiniprintReal, If(IsBlank(b9.d), Blank(), DateAdd(b9.d, t.oMiniprint - b9.o, TimeUnit.Days))),
+            e10: If(!IsBlank(s.HarvestFirstReal), s.HarvestFirstReal, If(IsBlank(b10.d), Blank(), DateAdd(b10.d, t.oHarvestFirst - b10.o, TimeUnit.Days))),
+            e11: If(!IsBlank(s.HarvestLastReal), s.HarvestLastReal, If(IsBlank(b11.d), Blank(), DateAdd(b11.d, t.oHarvestLast - b11.o, TimeUnit.Days))),
+            e12: If(!IsBlank(s.ProcessingReal), s.ProcessingReal, If(IsBlank(b12.d), Blank(), DateAdd(b12.d, t.oProcessing - b12.o, TimeUnit.Days))),
+            e13: If(!IsBlank(s.FingerprintSeedsReal), s.FingerprintSeedsReal, If(IsBlank(b13.d), Blank(), DateAdd(b13.d, t.oFingerprintSeeds - b13.o, TimeUnit.Days))),
+            e14: If(!IsBlank(s.SPAReal), s.SPAReal, If(IsBlank(b14.d), Blank(), DateAdd(b14.d, t.oSPA - b14.o, TimeUnit.Days))),
+            e15: If(!IsBlank(s.ShippingReal), s.ShippingReal, If(IsBlank(b15.d), Blank(), DateAdd(b15.d, t.oShipping - b15.o, TimeUnit.Days))),
+            cur: If(t.aSowingMale && IsBlank(s.SowingMaleReal), "SowingMale", t.aSowingFem && IsBlank(s.SowingFemReal), "SowingFem", t.aTissuePre && IsBlank(s.TissuePreReal), "TissuePre", t.aFingerprintTissue && IsBlank(s.FingerprintTissueReal), "FingerprintTissue", t.aTransplant && IsBlank(s.TransplantReal), "Transplant", t.aTissuePost && IsBlank(s.TissuePostReal), "TissuePost", t.aPolStart && IsBlank(s.PolStartReal), "PolStart", t.aPolEnd && IsBlank(s.PolEndReal), "PolEnd", t.aMiniprint && IsBlank(s.MiniprintReal), "Miniprint", t.aHarvestFirst && IsBlank(s.HarvestFirstReal), "HarvestFirst", t.aHarvestLast && IsBlank(s.HarvestLastReal), "HarvestLast", t.aProcessing && IsBlank(s.ProcessingReal), "Processing", t.aFingerprintSeeds && IsBlank(s.FingerprintSeedsReal), "FingerprintSeeds", t.aSPA && IsBlank(s.SPAReal), "SPA", t.aShipping && IsBlank(s.ShippingReal), "Shipping", "")},
+            With({st: If(Coalesce(s.StatusManual, false), s.Status.Value, IsBlank(s.SowingMaleReal), "New", cur = "", "Completed", !IsBlank(s.TransplantReal), "In Progress", "Active")},
+            {ID: s.ID, VCR: Coalesce(s.VCR, ""),
+                SetName: Coalesce(s.SetName, s.Title),
+                Field: s.Field,
+                Rank: s.Rank,
+                Season: s.Season,
+                Crop: cu,
+                MCT: s.MCT.Value,
+                Program: s.Program.Value,
+                TrialIntent: ti,
+                Generation: s.Generation.Value,
+                GenGen: s.GenGen,
+                OperationType: s.OperationType.Value,
+                CycleLength: t.oHarvestLast,
+                Remarks: s.Remarks,
+                PlantsRequired: s.PlantsRequired,
+                Nursery: s.Nursery,
+                NurseryTime: cr.Nur,
+                Greenhouse: s.Greenhouse,
+                PlantsTransplanted: s.PlantsTransplanted,
+                PEA: s.PEA,
+                EarliestStartDate: s.EarliestStartDate,
+                LatestStartDate: s.LatestStartDate,
+                SowingPlan: Coalesce(s.SowingPlan, s.EarliestStartDate),
+                SowingMaleReal: s.SowingMaleReal,
+                SowingFemReal: s.SowingFemReal,
+                GermPct: s.GermPct,
+                TissuePreReal: s.TissuePreReal,
+                TransplantExp: e5,
+                TransplantReal: s.TransplantReal,
+                DDS: If(IsBlank(s.SowingMaleReal), Blank(), DateDiff(s.SowingMaleReal, Coalesce(s.HarvestLastReal, Today()), TimeUnit.Days)),
+                PolStartExp: e7,
+                PolStartReal: s.PolStartReal,
+                PolEndExp: e8,
+                PolEndReal: s.PolEndReal,
+                Attempts: s.Attempts,
+                HarvestFirstExp: e10,
+                HarvestFirstReal: s.HarvestFirstReal,
+                HarvestLastExp: e11,
+                HarvestLastReal: s.HarvestLastReal,
+                CycleLengthReal: If(IsBlank(s.SowingMaleReal) || IsBlank(s.HarvestLastReal), Blank(), DateDiff(s.SowingMaleReal, s.HarvestLastReal, TimeUnit.Days)),
+                CompositeSampling: s.CompositeSampling,
+                ProcessingReal: s.ProcessingReal,
+                PostHarvFinish: s.PostHarvFinish,
+                PostHarvTime: If(IsBlank(s.ProcessingReal) || IsBlank(s.PostHarvFinish), Blank(), DateDiff(s.ProcessingReal, s.PostHarvFinish, TimeUnit.Days)),
+                FNSC: s.FNSC,
+                Mapped: s.Mapped.Value,
+                FruitCount: s.FruitCount,
+                FRNUM: s.FRNUM,
+                PlantsToHarvest: s.PlantsToHarvest,
+                AreaM2: s.AreaM2,
+                AreaHas: If(IsBlank(s.AreaM2), Blank(), Round(s.AreaM2 / 10000, 3)),
+                GrSemilla: s.GrSemilla,
+                KlsSemilla: If(IsBlank(s.GrSemilla), Blank(), Round(s.GrSemilla / 1000, 3)),
+                SourceSet: s.SourceSet,
+                HARVINS: s.HARVINS,
+                Modulo: s.Modulo,
+                Linea: s.Linea,
+                MASSampling: s.MASSampling,
+                MASShipment: s.MASShipment,
+                MASResults: s.MASResults,
+                MASSelection: s.MASSelection,
+                HandOff: s.HandOff,
+                DDSS: If(IsBlank(s.SowingMaleReal) || IsBlank(s.SPAReal), Blank(), DateDiff(s.SowingMaleReal, s.SPAReal, TimeUnit.Days)),
+                SowingDateHO: s.SowingDateHO,
+                GermcountPct: s.GermcountPct,
+                PIPAA: s.PIPAA,
+                ReciboUVG: s.ReciboUVG,
+                EnvioToBRFV: s.EnvioToBRFV,
+                ReciboToBRFV: s.ReciboToBRFV,
+                ToBRFVResult2: s.ToBRFVResult2.Value,
+                FPPO: s.FPPO,
+                SPAReal: s.SPAReal,
+                Successes: s.Successes,
+                GPS: s.GPS,
+                GermcountDate: s.GermcountDate,
+                NurseFate: s.NurseFate,
+                ShipTo: s.ShipTo,
+                FingerprintTissueReal: s.FingerprintTissueReal,
+                TissuePostReal: s.TissuePostReal,
+                MiniprintReal: s.MiniprintReal,
+                FingerprintSeedsReal: s.FingerprintSeedsReal,
+                ShippingReal: s.ShippingReal,
+                Status: st, StatusManual: Coalesce(s.StatusManual, false), Live: st in ["New", "Active", "In Progress"],
+                Fam: Coalesce(s.CropFamily.Value, cr.Familia), Hex: Coalesce(cr.Hex, "#6b7a6f"),
+                Wf: Coalesce(s.WorkflowType.Value, LookUp(colCat, Tipo = "FTS Program" && Cultivo = cu && Valor = s.Program.Value).Workflow, ""),
+                Cur: If(st in ["Completed", "Cancelled", "Locked"], "", cur), CurNom: LookUp(nfEtapas, Key = If(st in ["Completed", "Cancelled", "Locked"], "", cur)).Nombre,
+                CamposExtra: Coalesce(s.CamposExtra, ""),
+                Dev: If(IsBlank(Coalesce(s.SowingPlan, s.EarliestStartDate)), Blank(), DateDiff(DateAdd(Coalesce(s.SowingPlan, s.EarliestStartDate), t.oHarvestLast, TimeUnit.Days), e11, TimeUnit.Days))})))))))))))))))))))));
+        RemoveIf(colEtSet, SetID = varSetId);
+        ForAll(Filter(colSets, ID = varSetId) As s,
+            With({t: Coalesce(LookUp(colTPLw, Cultivo = s.Crop && TI = s.TrialIntent), LookUp(colTPLw, Cultivo = s.Crop && TI = ""))},
+                Collect(colEtSet, Filter(Table(
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "SowingMale", O: 1, A: t.aSowingMale, Dias: t.oSowingMale, Exp: s.SowingMaleExp, Real: s.SowingMaleReal, Cur: s.Cur = "SowingMale"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "SowingFem", O: 2, A: t.aSowingFem, Dias: t.oSowingFem, Exp: s.SowingFemExp, Real: s.SowingFemReal, Cur: s.Cur = "SowingFem"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "TissuePre", O: 3, A: t.aTissuePre, Dias: t.oTissuePre, Exp: s.TissuePreExp, Real: s.TissuePreReal, Cur: s.Cur = "TissuePre"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "FingerprintTissue", O: 4, A: t.aFingerprintTissue, Dias: t.oFingerprintTissue, Exp: s.FingerprintTissueExp, Real: s.FingerprintTissueReal, Cur: s.Cur = "FingerprintTissue"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "Transplant", O: 5, A: t.aTransplant, Dias: t.oTransplant, Exp: s.TransplantExp, Real: s.TransplantReal, Cur: s.Cur = "Transplant"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "TissuePost", O: 6, A: t.aTissuePost, Dias: t.oTissuePost, Exp: s.TissuePostExp, Real: s.TissuePostReal, Cur: s.Cur = "TissuePost"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "PolStart", O: 7, A: t.aPolStart, Dias: t.oPolStart, Exp: s.PolStartExp, Real: s.PolStartReal, Cur: s.Cur = "PolStart"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "PolEnd", O: 8, A: t.aPolEnd, Dias: t.oPolEnd, Exp: s.PolEndExp, Real: s.PolEndReal, Cur: s.Cur = "PolEnd"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "Miniprint", O: 9, A: t.aMiniprint, Dias: t.oMiniprint, Exp: s.MiniprintExp, Real: s.MiniprintReal, Cur: s.Cur = "Miniprint"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "HarvestFirst", O: 10, A: t.aHarvestFirst, Dias: t.oHarvestFirst, Exp: s.HarvestFirstExp, Real: s.HarvestFirstReal, Cur: s.Cur = "HarvestFirst"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "HarvestLast", O: 11, A: t.aHarvestLast, Dias: t.oHarvestLast, Exp: s.HarvestLastExp, Real: s.HarvestLastReal, Cur: s.Cur = "HarvestLast"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "Processing", O: 12, A: t.aProcessing, Dias: t.oProcessing, Exp: s.ProcessingExp, Real: s.ProcessingReal, Cur: s.Cur = "Processing"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "FingerprintSeeds", O: 13, A: t.aFingerprintSeeds, Dias: t.oFingerprintSeeds, Exp: s.FingerprintSeedsExp, Real: s.FingerprintSeedsReal, Cur: s.Cur = "FingerprintSeeds"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "SPA", O: 14, A: t.aSPA, Dias: t.oSPA, Exp: s.SPAExp, Real: s.SPAReal, Cur: s.Cur = "SPA"},
+                        {SetID: s.ID, Season: s.Season, Fam: s.Fam, Crop: s.Crop, Live: s.Live, SinVCR: IsBlank(s.VCR), K: "Shipping", O: 15, A: t.aShipping, Dias: t.oShipping, Exp: s.ShippingExp, Real: s.ShippingReal, Cur: s.Cur = "Shipping"}), A))));
+        Set(varSet, LookUp(colSets, ID = varSetId));
+        Select(btnBuildSt);
+        Select(btnSumBuild)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnSetRecalc"
+      Width: =1
+      X: =4
+      Y: =0
+- conApp:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Fill: =ColorValue(nfCol.Bg)
+      Height: =Parent.Height
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =0
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - conHeader:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =ColorValue(nfCol.Surf)
+            FillPortions: =0
+            Height: |-
+              =If(nfMovil, 98, 56)
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =8
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutWrap: =true
+            PaddingBottom: =6
+            PaddingLeft: |-
+              =If(nfMovil, 8, 16)
+            PaddingRight: |-
+              =If(nfMovil, 8, 16)
+            PaddingTop: =6
+          Children:
+            - lblSeccion:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(nfCol.G9)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =40
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: |-
+                    =If(nfMovil, 14, 17)
+                  Text: |-
+                    =LookUp(nfPaginas, K = varPagina).T
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: |-
+                    =If(nfMovil, Parent.Width - 60, 260)
+            - lblMsgCarga:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =ColorValue(nfCol.Muted)
+                  FillPortions: =1
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Height: =40
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Size: =9
+                  Text: =varMsgCarga
+                  Visible: |-
+                    =!IsBlank(varMsgCarga) && !nfMovil
+            - spHeader:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  Height: =4
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =0
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Visible: |-
+                    =IsBlank(varMsgCarga) || nfMovil
+                  Width: =4
+            - btnSitio:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  DisabledColor: |-
+                    =RGBA(148, 163, 184, 1)
+                  DisabledFill: |-
+                    =RGBA(229, 231, 235, 1)
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  HoverColor: =ColorValue(nfCol.Ink)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =Set(varPop, "SITIO")
+                  PressedColor: =ColorValue(nfCol.Ink)
+                  PressedFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    ="📍 " & varSitio & "  ▾"
+                  Width: |-
+                    =If(nfMovil, 160, 180)
+            - btnAnio:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  DisabledColor: |-
+                    =RGBA(148, 163, 184, 1)
+                  DisabledFill: |-
+                    =RGBA(229, 231, 235, 1)
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  HoverColor: =ColorValue(nfCol.Ink)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =Set(varAnioTmp, varAnio); ClearCollect(colSeasonsTmp, colSeasonsSel); Set(varPop, "ANIO"); Reset(dpRngD); Reset(dpRngH)
+                  PressedColor: =ColorValue(nfCol.Ink)
+                  PressedFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    =varAnio & "  " & If(IsEmpty(colSeasonsSel), "all seasons", Concat(colSeasonsSel, S, ", ")) & If(IsBlank(varRngD) && IsBlank(varRngH), "", "  · 📅 " & Coalesce(Text(varRngD, "[$-es]dd/mm"), "…") & "–" & Coalesce(Text(varRngH, "[$-es]dd/mm"), "…")) & "  ▾"
+                  Width: |-
+                    =If(nfMovil, 200, 280)
+            - btnMisSol:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ColorValue(nfCol.Line2)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =ColorValue(nfCol.Ink)
+                  DisabledColor: |-
+                    =RGBA(148, 163, 184, 1)
+                  DisabledFill: |-
+                    =RGBA(229, 231, 235, 1)
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  HoverColor: =ColorValue(nfCol.Ink)
+                  HoverFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =Set(varPop, "MISSOL"); Select(btnMisSolCargar)
+                  PressedColor: =ColorValue(nfCol.Ink)
+                  PressedFill: |-
+                    =RGBA(255, 255, 255, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    =If(nfMovil, "📨", "📨 My requests")
+                  Width: |-
+                    =If(nfMovil, 44, 140)
+            - btnNewReq:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: |-
+                    =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =0
+                  Color: |-
+                    =RGBA(255, 255, 255, 1)
+                  DisabledColor: |-
+                    =RGBA(148, 163, 184, 1)
+                  DisabledFill: |-
+                    =RGBA(229, 231, 235, 1)
+                  Fill: =ColorValue(nfCol.Blue)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  HoverColor: |-
+                    =RGBA(255, 255, 255, 1)
+                  HoverFill: =ColorValue(nfCol.Blue)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: =Clear(colReqPre); Select(btnReqNuevo)
+                  PressedColor: |-
+                    =RGBA(255, 255, 255, 1)
+                  PressedFill: =ColorValue(nfCol.Blue)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =10
+                  Text: |-
+                    =If(nfMovil, "+ Request", "+ New request")
+                  Width: |-
+                    =If(nfMovil, 100, 140)
+            - btnAvatar:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: |-
+                    =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =0
+                  Color: |-
+                    =RGBA(255, 255, 255, 1)
+                  DisabledColor: |-
+                    =RGBA(148, 163, 184, 1)
+                  DisabledFill: |-
+                    =RGBA(229, 231, 235, 1)
+                  Fill: =ColorValue(nfCol.G7)
+                  FillPortions: =0
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =32
+                  HoverColor: |-
+                    =RGBA(255, 255, 255, 1)
+                  HoverFill: =ColorValue(nfCol.G7)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: =false
+                  PressedColor: |-
+                    =RGBA(255, 255, 255, 1)
+                  PressedFill: =ColorValue(nfCol.G7)
+                  RadiusBottomLeft: =16
+                  RadiusBottomRight: =16
+                  RadiusTopLeft: =16
+                  RadiusTopRight: =16
+                  Size: =10
+                  Text: |-
+                    =Upper(Left(First(Split(varUsuario, " ")).Value, 1) & Left(Last(Split(varUsuario, " ")).Value, 1))
+                  Tooltip: |-
+                    =varUsuario & " · " & varUsuarioEmail
+                  Width: =32
+      - galMenu:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+          Properties:
+            BorderStyle: =BorderStyle.None
+            Fill: =ColorValue(nfCol.Surf)
+            FillPortions: =0
+            Height: =44
+            Items: =nfPaginas
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            ShowScrollbar: =false
+            TemplatePadding: =0
+            TemplateSize: |-
+              =If(nfMovil, Self.Width / 4, 180)
+          Children:
+            - btnMenu:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: |-
+                    =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =0
+                  Color: |-
+                    =If(varPagina = ThisItem.K, ColorValue(nfCol.G9), RGBA(85, 84, 76, 1))
+                  DisabledColor: |-
+                    =RGBA(148, 163, 184, 1)
+                  DisabledFill: |-
+                    =RGBA(229, 231, 235, 1)
+                  Fill: |-
+                    =RGBA(0, 0, 0, 0)
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =Parent.TemplateHeight - 3
+                  HoverColor: |-
+                    =If(varPagina = ThisItem.K, ColorValue(nfCol.G9), RGBA(85, 84, 76, 1))
+                  HoverFill: =ColorValue(nfCol.GSoft)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  OnSelect: |-
+                    =Set(varPagina, ThisItem.K); If(ThisItem.K = "plan" && !varPlanCargado, Set(varPlanCargado, true); Select(btnPlanCargar)); If(ThisItem.K = "cfg", Select(btnCfgBuild))
+                  PressedColor: |-
+                    =If(varPagina = ThisItem.K, ColorValue(nfCol.G9), RGBA(85, 84, 76, 1))
+                  PressedFill: |-
+                    =RGBA(0, 0, 0, 0)
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Size: |-
+                    =If(nfMovil, 9, 11)
+                  Text: =ThisItem.T
+                  Width: =Parent.TemplateWidth
+                  X: =0
+                  Y: =0
+            - rectMenu:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =ColorValue(nfCol.Lime)
+                  Height: =3
+                  Visible: =varPagina = ThisItem.K
+                  Width: =Parent.TemplateWidth - 16
+                  X: =8
+                  Y: =Parent.TemplateHeight - 3
+      - rectHdLine:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue(nfCol.Line)
+            FillPortions: =0
+            Height: =1
+            LayoutMinHeight: =0
+      - conBody:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            FillPortions: =1
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingBottom: =60
+            PaddingLeft: |-
+              =If(nfMovil, 6, 16)
+            PaddingRight: |-
+              =If(nfMovil, 6, 16)
+            PaddingTop: |-
+              =If(nfMovil, 8, 14)

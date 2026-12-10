@@ -1,0 +1,586 @@
+- btnSetAbrir:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varSet, LookUp(colSets, ID = varSetId));
+        Set(varSetTab, "id");
+        Select(btnSetCampos);
+        Set(varPop, "SET")
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnSetAbrir"
+      Width: =1
+      X: =9
+      Y: =0
+- btnSetCampos:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =ClearCollect(colSetCampos,
+            ForAll(SortByColumns(Filter(colCfgCols,
+                    Seccion in Switch(varSetTab, "id", ["Identification"], "plan", ["Initial planning"], "prod", ["Production & count"], "trz", ["Traceability", "Lab samples"], "trk", ["Tracking"], [""])
+                    && (Familias = "all" || Familias = varSet.Fam || Familias = varSet.Crop)), "Orden", SortOrder.Ascending) As c,
+                {K: c.Clave, Etiqueta: c.Etiqueta,
+                 Tipo: If(c.Clave in ["VCR", "MCT", "Program", "TrialIntent", "Generation", "GenGen", "OperationType", "Season", "Status", "Mapped", "ToBRFVResult2"], "c",
+                          c.Calculada || c.Clave = "Crop" || (c.Clave in ["EarliestStartDate", "LatestStartDate"] && !IsBlank(varSet.VCR)), "a",
+                          c.Tipo = "Date", "d", c.Tipo = "Number", "n", c.Tipo = "Multiline text", "m", "t"),
+                 Val: Switch(c.Clave, "VCR", varSet.VCR, "SetName", varSet.SetName, "Field", varSet.Field, "Rank", varSet.Rank, "Season", varSet.Season, "Crop", varSet.Crop, "MCT", varSet.MCT, "Program", varSet.Program, "TrialIntent", varSet.TrialIntent, "Generation", varSet.Generation, "GenGen", varSet.GenGen, "OperationType", varSet.OperationType, "Status", varSet.Status, "CycleLength", Text(varSet.CycleLength), "Remarks", varSet.Remarks, "PlantsRequired", Text(varSet.PlantsRequired), "Nursery", varSet.Nursery, "NurseryTime", Text(varSet.NurseryTime), "Greenhouse", varSet.Greenhouse, "PlantsTransplanted", Text(varSet.PlantsTransplanted), "PEA", varSet.PEA, "EarliestStartDate", Text(varSet.EarliestStartDate, "[$-es]dd/mm/yyyy"), "LatestStartDate", Text(varSet.LatestStartDate, "[$-es]dd/mm/yyyy"), "SowingPlan", Text(varSet.SowingPlan, "[$-es]dd/mm/yyyy"), "SowingMaleReal", Text(varSet.SowingMaleReal, "[$-es]dd/mm/yyyy"), "SowingFemReal", Text(varSet.SowingFemReal, "[$-es]dd/mm/yyyy"), "GermPct", Text(varSet.GermPct), "TissuePreReal", Text(varSet.TissuePreReal, "[$-es]dd/mm/yyyy"), "TransplantExp", Text(varSet.TransplantExp, "[$-es]dd/mm/yyyy"), "TransplantReal", Text(varSet.TransplantReal, "[$-es]dd/mm/yyyy"), "DDS", Text(varSet.DDS), "PolStartExp", Text(varSet.PolStartExp, "[$-es]dd/mm/yyyy"), "PolStartReal", Text(varSet.PolStartReal, "[$-es]dd/mm/yyyy"), "PolEndExp", Text(varSet.PolEndExp, "[$-es]dd/mm/yyyy"), "PolEndReal", Text(varSet.PolEndReal, "[$-es]dd/mm/yyyy"), "Attempts", Text(varSet.Attempts), "HarvestFirstExp", Text(varSet.HarvestFirstExp, "[$-es]dd/mm/yyyy"), "HarvestFirstReal", Text(varSet.HarvestFirstReal, "[$-es]dd/mm/yyyy"), "HarvestLastExp", Text(varSet.HarvestLastExp, "[$-es]dd/mm/yyyy"), "HarvestLastReal", Text(varSet.HarvestLastReal, "[$-es]dd/mm/yyyy"), "CycleLengthReal", Text(varSet.CycleLengthReal), "CompositeSampling", Text(varSet.CompositeSampling, "[$-es]dd/mm/yyyy"), "ProcessingReal", Text(varSet.ProcessingReal, "[$-es]dd/mm/yyyy"), "PostHarvFinish", Text(varSet.PostHarvFinish, "[$-es]dd/mm/yyyy"), "PostHarvTime", Text(varSet.PostHarvTime), "FNSC", Text(varSet.FNSC), "Mapped", varSet.Mapped, "FruitCount", Text(varSet.FruitCount), "FRNUM", varSet.FRNUM, "PlantsToHarvest", Text(varSet.PlantsToHarvest), "AreaM2", Text(varSet.AreaM2), "AreaHas", Text(varSet.AreaHas), "GrSemilla", Text(varSet.GrSemilla), "KlsSemilla", Text(varSet.KlsSemilla), "SourceSet", varSet.SourceSet, "HARVINS", varSet.HARVINS, "Modulo", varSet.Modulo, "Linea", varSet.Linea, "MASSampling", Text(varSet.MASSampling, "[$-es]dd/mm/yyyy"), "MASShipment", Text(varSet.MASShipment, "[$-es]dd/mm/yyyy"), "MASResults", Text(varSet.MASResults, "[$-es]dd/mm/yyyy"), "MASSelection", Text(varSet.MASSelection, "[$-es]dd/mm/yyyy"), "HandOff", varSet.HandOff, "DDSS", Text(varSet.DDSS), "SowingDateHO", Text(varSet.SowingDateHO, "[$-es]dd/mm/yyyy"), "GermcountPct", Text(varSet.GermcountPct), "PIPAA", Text(varSet.PIPAA, "[$-es]dd/mm/yyyy"), "ReciboUVG", Text(varSet.ReciboUVG, "[$-es]dd/mm/yyyy"), "EnvioToBRFV", Text(varSet.EnvioToBRFV, "[$-es]dd/mm/yyyy"), "ReciboToBRFV", Text(varSet.ReciboToBRFV, "[$-es]dd/mm/yyyy"), "ToBRFVResult2", varSet.ToBRFVResult2, "FPPO", Text(varSet.FPPO, "[$-es]dd/mm/yyyy"), "SPAReal", Text(varSet.SPAReal, "[$-es]dd/mm/yyyy"), "Successes", Text(varSet.Successes), "GPS", varSet.GPS, "GermcountDate", Text(varSet.GermcountDate, "[$-es]dd/mm/yyyy"), "NurseFate", varSet.NurseFate, "ShipTo", varSet.ShipTo, ""),
+                 Fecha: Switch(c.Clave, "EarliestStartDate", varSet.EarliestStartDate, "LatestStartDate", varSet.LatestStartDate, "SowingPlan", varSet.SowingPlan, "SowingMaleReal", varSet.SowingMaleReal, "SowingFemReal", varSet.SowingFemReal, "TissuePreReal", varSet.TissuePreReal, "TransplantExp", varSet.TransplantExp, "TransplantReal", varSet.TransplantReal, "PolStartExp", varSet.PolStartExp, "PolStartReal", varSet.PolStartReal, "PolEndExp", varSet.PolEndExp, "PolEndReal", varSet.PolEndReal, "HarvestFirstExp", varSet.HarvestFirstExp, "HarvestFirstReal", varSet.HarvestFirstReal, "HarvestLastExp", varSet.HarvestLastExp, "HarvestLastReal", varSet.HarvestLastReal, "CompositeSampling", varSet.CompositeSampling, "ProcessingReal", varSet.ProcessingReal, "PostHarvFinish", varSet.PostHarvFinish, "MASSampling", varSet.MASSampling, "MASShipment", varSet.MASShipment, "MASResults", varSet.MASResults, "MASSelection", varSet.MASSelection, "SowingDateHO", varSet.SowingDateHO, "PIPAA", varSet.PIPAA, "ReciboUVG", varSet.ReciboUVG, "EnvioToBRFV", varSet.EnvioToBRFV, "ReciboToBRFV", varSet.ReciboToBRFV, "FPPO", varSet.FPPO, "SPAReal", varSet.SPAReal, "GermcountDate", varSet.GermcountDate, Blank())}));
+        ClearCollect(colSetKV, ForAll(Filter(Split(varSet.CamposExtra, "§§"), !IsBlank(Value)) As p, {K: First(Split(p.Value, "::")).Value, V: Last(Split(p.Value, "::")).Value}));
+        ClearCollect(colSetExtra, ForAll(SortByColumns(Filter(colCampos, IsBlank(Cultivos) || varSet.Crop in Split(Cultivos, ";")), "Orden", SortOrder.Ascending) As c,
+            {K: c.Clave, Etiqueta: c.Etiqueta, Tipo: c.Tipo, V: LookUp(colSetKV, K = c.Clave).V}))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnSetCampos"
+      Width: =1
+      X: =10
+      Y: =0
+- btnSetGuardarCampo:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =IfError(
+            Switch(varFCampo,
+                "VCR", With({v: LookUp(colVCR0, VCRID = varFValTxt)}, If(IsBlank(varFValTxt), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {VCR: ""}), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {VCR: varFValTxt, EarliestStartDate: v.Early, LatestStartDate: v.Last, SowingPlan: Coalesce(varSet.SowingPlan, v.Early), PlantsRequired: Coalesce(varSet.PlantsRequired, v.Plantas)}))),
+                "SetName", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {SetName: varFValTxt, Title: varFValTxt}),
+                "Field", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Field: varFValTxt}),
+                "Rank", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Rank: varFValTxt}),
+                "Season", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Season: varFValTxt}),
+                "MCT", If(IsBlank(varFValTxt), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {MCT: Blank()}), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {MCT: {Value: varFValTxt}})),
+                "Program", If(IsBlank(varFValTxt), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Program: Blank()}), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Program: {Value: varFValTxt}})),
+                "TrialIntent", If(IsBlank(varFValTxt), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {TrialIntent: Blank()}), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {TrialIntent: {Value: varFValTxt}})),
+                "Generation", If(IsBlank(varFValTxt), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Generation: Blank()}), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Generation: {Value: varFValTxt}})),
+                "GenGen", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {GenGen: varFValTxt}),
+                "OperationType", If(IsBlank(varFValTxt), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {OperationType: Blank()}), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {OperationType: {Value: varFValTxt}})),
+                "Status", If(varFValTxt = "Automatic", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {StatusManual: false}), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Status: {Value: varFValTxt}, StatusManual: true})),
+                "Remarks", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Remarks: varFValTxt}),
+                "PlantsRequired", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {PlantsRequired: If(IsBlank(varFValTxt), Blank(), Value(varFValTxt))}),
+                "Nursery", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Nursery: varFValTxt}),
+                "Greenhouse", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Greenhouse: varFValTxt}),
+                "PlantsTransplanted", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {PlantsTransplanted: If(IsBlank(varFValTxt), Blank(), Value(varFValTxt))}),
+                "PEA", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {PEA: varFValTxt}),
+                "EarliestStartDate", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {EarliestStartDate: varFValFecha}),
+                "LatestStartDate", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {LatestStartDate: varFValFecha}),
+                "SowingPlan", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {SowingPlan: varFValFecha}),
+                "SowingMaleReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {SowingMaleReal: varFValFecha}),
+                "SowingFemReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {SowingFemReal: varFValFecha}),
+                "GermPct", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {GermPct: If(IsBlank(varFValTxt), Blank(), Value(varFValTxt))}),
+                "TissuePreReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {TissuePreReal: varFValFecha}),
+                "TransplantReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {TransplantReal: varFValFecha}),
+                "PolStartReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {PolStartReal: varFValFecha}),
+                "PolEndReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {PolEndReal: varFValFecha}),
+                "Attempts", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Attempts: If(IsBlank(varFValTxt), Blank(), Value(varFValTxt))}),
+                "HarvestFirstReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {HarvestFirstReal: varFValFecha}),
+                "HarvestLastReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {HarvestLastReal: varFValFecha}),
+                "CompositeSampling", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {CompositeSampling: varFValFecha}),
+                "ProcessingReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {ProcessingReal: varFValFecha}),
+                "PostHarvFinish", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {PostHarvFinish: varFValFecha}),
+                "FNSC", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {FNSC: If(IsBlank(varFValTxt), Blank(), Value(varFValTxt))}),
+                "Mapped", If(IsBlank(varFValTxt), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Mapped: Blank()}), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Mapped: {Value: varFValTxt}})),
+                "FruitCount", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {FruitCount: If(IsBlank(varFValTxt), Blank(), Value(varFValTxt))}),
+                "FRNUM", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {FRNUM: varFValTxt}),
+                "PlantsToHarvest", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {PlantsToHarvest: If(IsBlank(varFValTxt), Blank(), Value(varFValTxt))}),
+                "AreaM2", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {AreaM2: If(IsBlank(varFValTxt), Blank(), Value(varFValTxt))}),
+                "GrSemilla", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {GrSemilla: If(IsBlank(varFValTxt), Blank(), Value(varFValTxt))}),
+                "SourceSet", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {SourceSet: varFValTxt}),
+                "HARVINS", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {HARVINS: varFValTxt}),
+                "Modulo", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Modulo: varFValTxt}),
+                "Linea", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Linea: varFValTxt}),
+                "MASSampling", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {MASSampling: varFValFecha}),
+                "MASShipment", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {MASShipment: varFValFecha}),
+                "MASResults", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {MASResults: varFValFecha}),
+                "MASSelection", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {MASSelection: varFValFecha}),
+                "HandOff", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {HandOff: varFValTxt}),
+                "SowingDateHO", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {SowingDateHO: varFValFecha}),
+                "GermcountPct", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {GermcountPct: If(IsBlank(varFValTxt), Blank(), Value(varFValTxt))}),
+                "PIPAA", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {PIPAA: varFValFecha}),
+                "ReciboUVG", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {ReciboUVG: varFValFecha}),
+                "EnvioToBRFV", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {EnvioToBRFV: varFValFecha}),
+                "ReciboToBRFV", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {ReciboToBRFV: varFValFecha}),
+                "ToBRFVResult2", If(IsBlank(varFValTxt), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {ToBRFVResult2: Blank()}), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {ToBRFVResult2: {Value: varFValTxt}})),
+                "FPPO", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {FPPO: varFValFecha}),
+                "SPAReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {SPAReal: varFValFecha}),
+                "Successes", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {Successes: If(IsBlank(varFValTxt), Blank(), Value(varFValTxt))}),
+                "GPS", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {GPS: varFValTxt}),
+                "GermcountDate", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {GermcountDate: varFValFecha}),
+                "NurseFate", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {NurseFate: varFValTxt}),
+                "ShipTo", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {ShipTo: varFValTxt}),
+                "FingerprintTissueReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {FingerprintTissueReal: varFValFecha}),
+                "TissuePostReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {TissuePostReal: varFValFecha}),
+                "MiniprintReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {MiniprintReal: varFValFecha}),
+                "FingerprintSeedsReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {FingerprintSeedsReal: varFValFecha}),
+                "ShippingReal", Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {ShippingReal: varFValFecha})),
+            Notify("Not saved: " & FirstError.Message, NotificationType.Error));
+        Select(btnSetRecalc);
+        Select(btnSetCampos)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnSetGuardarCampo"
+      Width: =1
+      X: =11
+      Y: =0
+- btnSetAbrirPick:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =With({c: LookUp(colCfgCols, Clave = varFCampo)},
+            ClearCollect(colPickItems,
+                Switch(varFCampo,
+                    "VCR", ForAll(SortByColumns(Filter(colVCR0, Cultivo = varSet.Crop), "Early", SortOrder.Ascending) As v,
+                            {V: v.VCRID, T: v.VCRID, S: v.VCRName & " · " & Text(v.Plantas, "[$-en-US]#,##0") & " pl · " & Text(v.Early, "[$-es]dd/mm") & "–" & Text(v.Last, "[$-es]dd/mm") & If(IsBlank(v.Sets), "", " · has set"), Hex: ""}),
+                    "Season", ForAll(Sequence(8) As q, With({y: If(q.Value <= 4, varAnio + 1, varAnio), n: Mod(4 - q.Value, 4) + 1}, {V: y & ":0" & n, T: y & ":0" & n, S: "", Hex: ""})),
+                    "Status", ForAll(Table({x: "Automatic"}, {x: "New"}, {x: "Active"}, {x: "In Progress"}, {x: "Completed"}, {x: "Locked"}, {x: "Cancelled"}) As s, {V: s.x, T: s.x, S: If(s.x = "Automatic", "calculated from the real dates", ""), Hex: ""}),
+                    "Mapped", ForAll(Table({x: "Yes"}, {x: "No"}) As s, {V: s.x, T: s.x, S: "", Hex: ""}),
+                    "ToBRFVResult2", ForAll(Table({x: "Negative"}, {x: "Positive"}, {x: "Pending"}) As s, {V: s.x, T: s.x, S: "", Hex: ""}),
+                    "OperationType", ForAll(SortByColumns(Filter(colCat, Tipo = "Operation type"), "Orden", SortOrder.Ascending) As s, {V: s.Valor, T: s.Valor, S: "", Hex: ""}),
+                    ForAll(SortByColumns(Filter(colCat, Cultivo = varSet.Crop && Tipo = Switch(varFCampo, "MCT", "MCT", "Program", "FTS Program", "TrialIntent", "Trial intent", "Generation", "Generation", "GenGen", "Gen>>Gen", "")), "Orden", SortOrder.Ascending) As s,
+                        {V: s.Valor, T: s.Valor, S: If(varFCampo = "Program", s.Workflow, ""), Hex: ""})));
+            ClearCollect(colPickSel, {V: LookUp(colSetCampos, K = varFCampo).Val});
+            Set(varPickCtx, "SET"); Set(varPickTit, c.Etiqueta & If(varFCampo in ["MCT", "Program", "TrialIntent", "Generation", "GenGen", "VCR"], " · " & varSet.Crop, ""));
+            Set(varPickMulti, false); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, If(varFCampo = "Status", "", "(empty)")); Set(varPick, true))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnSetAbrirPick"
+      Width: =1
+      X: =12
+      Y: =0
+- btnSetPick:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varFValTxt, First(colPickSel).V);
+        Select(btnSetGuardarCampo)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnSetPick"
+      Width: =1
+      X: =13
+      Y: =0
+- btnSetExtra:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =RemoveIf(colSetKV, K = varFExtraK);
+        Collect(colSetKV, {K: varFExtraK, V: varFExtraV});
+        IfError(Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varSetId), {CamposExtra: Concat(colSetKV, K & "::" & Substitute(V, "§§", " "), "§§")}),
+            Notify("Not saved: " & FirstError.Message, NotificationType.Error));
+        Select(btnSetRecalc)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnSetExtra"
+      Width: =1
+      X: =14
+      Y: =0
+- btnNewSetIni:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varNSVcr, ""); Set(varNSCrop, ""); Set(varNSSeason, ""); Set(varNSMCT, ""); Set(varNSProgram, ""); Set(varNSTI, ""); Set(varNSGen, ""); Set(varNSGenGen, ""); Set(varNSOp, "");
+        Set(varNSEarly, Blank()); Set(varNSLast, Blank()); Set(varNSPlan, Blank()); Set(varNSPlantas, Blank());
+        Reset(txtNSSetName); Reset(txtNSField); Reset(txtNSRank); Reset(txtNSPlantas); Reset(txtNSNursery); Reset(txtNSGreenhouse); Reset(txtNSPEA); Reset(txtNSRemarks);
+        Reset(dpNSEarly); Reset(dpNSLast); Reset(dpNSPlan);
+        If(!IsBlank(varNSVcrIni), Set(varPickCtx, "NEW:VCR"); ClearCollect(colPickSel, {V: varNSVcrIni}); Select(btnNewSetPick); Set(varNSVcrIni, ""));
+        Set(varPop, "NEWSET")
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnNewSetIni"
+      Width: =1
+      X: =15
+      Y: =0
+- btnNewSetAbrirPick:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =ClearCollect(colPickItems,
+            Switch(varNSCampo,
+                "VCR", ForAll(SortByColumns(Filter(colVCR0, IsBlank(varNSCrop) || Cultivo = varNSCrop), "Early", SortOrder.Ascending) As v,
+                        {V: v.VCRID, T: v.VCRID, S: v.Cultivo & " · " & v.VCRName & " · " & Text(v.Plantas, "[$-en-US]#,##0") & " pl" & If(IsBlank(v.Sets), "", " · has set"), Hex: LookUp(colCrops, Cultivo = v.Cultivo).Hex}),
+                "Crop", ForAll(SortByColumns(colCrops, "Orden", SortOrder.Ascending) As c, {V: c.Cultivo, T: c.Cultivo, S: c.Familia, Hex: c.Hex}),
+                "Season", ForAll(Sequence(8) As q, With({y: If(q.Value <= 4, varAnio + 1, varAnio), n: Mod(4 - q.Value, 4) + 1}, {V: y & ":0" & n, T: y & ":0" & n, S: "", Hex: ""})),
+                "OperationType", ForAll(SortByColumns(Filter(colCat, Tipo = "Operation type"), "Orden", SortOrder.Ascending) As s, {V: s.Valor, T: s.Valor, S: "", Hex: ""}),
+                ForAll(SortByColumns(Filter(colCat, Cultivo = varNSCrop && Tipo = Switch(varNSCampo, "MCT", "MCT", "Program", "FTS Program", "TrialIntent", "Trial intent", "Generation", "Generation", "GenGen", "Gen>>Gen", "")), "Orden", SortOrder.Ascending) As s,
+                    {V: s.Valor, T: s.Valor, S: If(varNSCampo = "Program", s.Workflow, ""), Hex: ""})));
+        Clear(colPickSel);
+        Set(varPickCtx, "NEW:" & varNSCampo); Set(varPickTit, varNSCampo & If(IsBlank(varNSCrop), "", " · " & varNSCrop)); Set(varPickMulti, false); Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, "(empty)"); Set(varPick, true)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnNewSetAbrirPick"
+      Width: =1
+      X: =16
+      Y: =0
+- btnNewSetPick:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =With({v: First(colPickSel).V, campo: Last(Split(varPickCtx, ":")).Value},
+            Switch(campo,
+                "VCR", With({r: LookUp(colVCR0, VCRID = v)},
+                    Set(varNSVcr, v);
+                    If(!IsBlank(r.VCRID),
+                        If(r.Cultivo <> varNSCrop, Set(varNSCrop, r.Cultivo); Set(varNSMCT, ""); Set(varNSProgram, ""); Set(varNSTI, ""); Set(varNSGen, ""); Set(varNSGenGen, ""));
+                        Set(varNSEarly, r.Early); Set(varNSLast, r.Last); Set(varNSPlan, r.Early); Set(varNSPlantas, r.Plantas);
+                        Set(varNSSeason, Year(r.Early) & ":0" & RoundUp(Month(r.Early) / 3, 0));
+                        Reset(dpNSEarly); Reset(dpNSLast); Reset(dpNSPlan); Reset(txtNSPlantas))),
+                "Crop", If(v <> varNSCrop, Set(varNSCrop, v); Set(varNSMCT, ""); Set(varNSProgram, ""); Set(varNSTI, ""); Set(varNSGen, ""); Set(varNSGenGen, ""); If(!IsBlank(varNSVcr) && LookUp(colVCR0, VCRID = varNSVcr).Cultivo <> v, Set(varNSVcr, ""))),
+                "Season", Set(varNSSeason, v),
+                "MCT", Set(varNSMCT, v),
+                "Program", Set(varNSProgram, v),
+                "TrialIntent", Set(varNSTI, v),
+                "Generation", Set(varNSGen, v); Set(varNSGenGen, First(Filter(colCat, Tipo = "Gen>>Gen" && Cultivo = varNSCrop && StartsWith(Valor, v & ">>"))).Valor),
+                "GenGen", Set(varNSGenGen, v),
+                "OperationType", Set(varNSOp, v)))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnNewSetPick"
+      Width: =1
+      X: =17
+      Y: =0
+- btnNewSetGuardar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =If(IsBlank(varNSCrop), Notify("Crop is required", NotificationType.Error),
+            IfError(
+                Set(varNSNuevo, Patch(DATASUMMARY1, Defaults(DATASUMMARY1),
+                    {Title: Coalesce(Trim(txtNSSetName.Text), "(no Set Name)"), SetName: Trim(txtNSSetName.Text), Key: Upper(Trim(txtNSSetName.Text)),
+                     VCR: varNSVcr, Field: Trim(txtNSField.Text), Rank: Trim(txtNSRank.Text), Season: varNSSeason, GenGen: varNSGenGen,
+                     Crop: {Value: varNSCrop}, CropFamily: {Value: LookUp(colCrops, Cultivo = varNSCrop).Familia}, Status: {Value: "New"}, StatusManual: false,
+                     EarliestStartDate: dpNSEarly.SelectedDate, LatestStartDate: dpNSLast.SelectedDate, SowingPlan: dpNSPlan.SelectedDate,
+                     PlantsRequired: If(IsBlank(txtNSPlantas.Text), Blank(), Value(txtNSPlantas.Text)),
+                     Nursery: Trim(txtNSNursery.Text), Greenhouse: Trim(txtNSGreenhouse.Text), PEA: Trim(txtNSPEA.Text), Remarks: txtNSRemarks.Text}));
+                If(!IsBlank(varNSMCT), Patch(DATASUMMARY1, varNSNuevo, {MCT: {Value: varNSMCT}}));
+                If(!IsBlank(varNSProgram), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varNSNuevo.ID), {Program: {Value: varNSProgram}, WorkflowType: {Value: Coalesce(LookUp(colCat, Tipo = "FTS Program" && Cultivo = varNSCrop && Valor = varNSProgram).Workflow, "OTHERS")}}));
+                If(!IsBlank(varNSTI), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varNSNuevo.ID), {TrialIntent: {Value: varNSTI}}));
+                If(!IsBlank(varNSGen), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varNSNuevo.ID), {Generation: {Value: varNSGen}}));
+                If(!IsBlank(varNSOp), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = varNSNuevo.ID), {OperationType: {Value: varNSOp}}));
+                Set(varSetId, varNSNuevo.ID);
+                Select(btnSetRecalc);
+                Notify("Set saved in DATASUMMARY1" & If(IsBlank(varNSVcr), "", " · linked to VCR " & varNSVcr), NotificationType.Success);
+                Set(varPop, ""),
+                Notify("Not saved: " & FirstError.Message, NotificationType.Error)))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnNewSetGuardar"
+      Width: =1
+      X: =18
+      Y: =0

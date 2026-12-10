@@ -1,0 +1,392 @@
+- btnReqNuevo:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varReqPaso, 1); Set(varReqAct, Blank()); Set(varReqPrio, ""); Set(varReqFam, ""); Set(varReqCrop, ""); Set(varReqQ, ""); Set(varReqPais, "");
+        Clear(colReqSel); Clear(colReqGsr); Clear(colReqFilas); Clear(colReqGuardadas);
+        ForAll(colReqPre As p, Collect(colReqSel, {ID: p.ID}));
+        ClearCollect(colCorreos, ForAll(Filter(CFG_CORREOS, Activo = true) As c, {Grupo: c.Title, Cultivos: Coalesce(c.Cultivos, ""), Actividades: Coalesce(c.Actividades, ""), Para: Coalesce(c.Para, ""), CC: Coalesce(c.CC, "")}));
+        Set(varPop, "REQ")
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnReqNuevo"
+      Width: =1
+      X: =19
+      Y: =0
+- btnReqFiltrar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =If(!IsBlank(varReqAct.K),
+            If(varReqAct.K = "Envio de tejido",
+                ClearCollect(colReqColectas, Filter(SOLICITUDESPA1, Actividad = "Colecta de Tejido" && Estatus = "Solicitado"));
+                ClearCollect(colReqLista,
+                    ForAll(Filter(colReqColectas, (IsBlank(varRngD) || 'Requested Date' >= varRngD) && (IsBlank(varRngH) || 'Requested Date' <= varRngH)) As c,
+                        {ID: c.ID, SetID: Coalesce(c.SetID, LookUp(colSets, SetName = c.SetName).ID, 0), SetName: c.SetName, Crop: c.Crop, Info: Coalesce(c.NoSolicitud, "") & " · " & Coalesce(c.RequestTypes, "") & " · " & Text(c.'Requested Date', "[$-es]dd/mm/yyyy"), Fecha: c.'Requested Date'})),
+                ClearCollect(colReqLista,
+                    ForAll(Filter(colEtSet, K = varReqAct.St && Live && IsBlank(Real) && (IsBlank(varRngD) || Exp >= varRngD) && (IsBlank(varRngH) || Exp <= varRngH)
+                            && (varReqFam = "" || Fam = varReqFam) && (varReqCrop = "" || Crop = varReqCrop)) As e,
+                        With({s: LookUp(colSets, ID = e.SetID)},
+                            {ID: s.ID, SetID: s.ID, SetName: s.SetName, Crop: s.Crop, Info: s.Program & " · " & s.Generation & " · " & varReqAct.N & " expected " & Text(e.Exp, "[$-es]dd/mm/yyyy"), Fecha: e.Exp})))))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnReqFiltrar"
+      Width: =1
+      X: =20
+      Y: =0
+- btnReqDetalle:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =ClearCollect(colReqFilas,
+            ForAll(Sequence(CountRows(colReqSel)) As n,
+                With({x: Index(colReqSel, n.Value)},
+                    With({c: If(varReqAct.K = "Envio de tejido", LookUp(colReqColectas, ID = x.ID)), s: LookUp(colSets, ID = If(varReqAct.K = "Envio de tejido", Coalesce(LookUp(colReqLista, ID = x.ID).SetID, 0), x.ID))},
+                        With({pl: LookUp(colEtSet, SetID = s.ID && K = varReqAct.St).Exp},
+                            {Fila: n.Value, SetID: Coalesce(s.ID, 0), ColectaID: If(varReqAct.K = "Envio de tejido", x.ID, 0),
+                             SetName: Coalesce(s.SetName, c.SetName), Crop: Coalesce(s.Crop, c.Crop), Generation: Coalesce(s.Generation, ""),
+                             FechaPlan: pl, FechaReq: If(!IsBlank(pl) && pl > Today(), pl, nfEntregaEst),
+                             SourceSets: "", Comentario: "", RequestType: "", ForcastID: "", Plates: "", Packets: "", PesoNeto: "", Treatment: "",
+                             AsignID: If(IsEmpty(colReqGsr), "", First(colReqGsr).ID)})))));
+        Set(varReqPaso, 4)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnReqDetalle"
+      Width: =1
+      X: =21
+      Y: =0
+- btnReqGuardar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =If(varReqAct.K <> "Envio de semillas" && CountRows(Filter(colReqFilas, IsBlank(FechaReq))) > 0, Notify(CountRows(Filter(colReqFilas, IsBlank(FechaReq))) & " set(s) without Required date", NotificationType.Error),
+           varReqAct.K <> "Envio de semillas" && CountRows(Filter(colReqFilas, FechaReq < Today())) > 0, Notify("Required date cannot be in the past", NotificationType.Error),
+           varReqAct.K = "Colecta de Tejido" && CountRows(Filter(colReqFilas, IsBlank(RequestType))) > 0, Notify("Choose the Request Type of every set", NotificationType.Error),
+           varReqAct.K = "Envio de semillas" && CountRows(Filter(colReqFilas, IsBlank(AsignID))) > 0, Notify("Choose the Global Shipping ID (Asig) of every set", NotificationType.Error),
+            Set(varReqNo, "SOL-" & Text(Now(), "yymmdd-hhmmss"));
+            Clear(colReqGuardadas);
+            IfError(
+                ForAll(colReqFilas As r,
+                    With({s: LookUp(colSets, ID = r.SetID)},
+                        Collect(colReqGuardadas,
+                            Patch(SOLICITUDESPA1, Defaults(SOLICITUDESPA1),
+                                {Actividad: varReqAct.K, NoSolicitud: varReqNo, SetID: r.SetID, SetName: r.SetName, Crop: r.Crop,
+                                 Program: Coalesce(s.Program, ""), Generation: Coalesce(s.Generation, ""), MCT: Coalesce(s.MCT, ""), Trial_Intent: Coalesce(s.TrialIntent, ""),
+                                 OperationType: Coalesce(s.OperationType, ""), VCR: Coalesce(s.VCR, ""), Field: Coalesce(s.Field, ""), PEA: Coalesce(s.PEA, ""), Season: Coalesce(s.Season, ""),
+                                 'Requested Date': Coalesce(r.FechaReq, nfEntregaEst), SourceSets: r.SourceSets, Comment: r.Comentario, RequestTypes: r.RequestType,
+                                 'Forcast ID': r.ForcastID, Plates: r.Plates, Packets: r.Packets, Net_Weight: r.PesoNeto, IdColectaOrigen: r.ColectaID,
+                                 SHIP_TO_LOCATION: If(varReqAct.K = "Envio de semillas", LookUp(colReqGsr, ID = r.AsignID).Loc, varReqPais),
+                                 Estatus: "Solicitado", FechaSolicitud: Now(), BOA: varUsuario, BOAEmail: varUsuarioEmail, Prioridad: varReqPrio}))));
+                If(varReqAct.K = "Envio de tejido",
+                    ForAll(colReqFilas As r,
+                        Patch('EXPORT-IMPORT', Defaults('EXPORT-IMPORT'),
+                            {Actividad: varReqAct.K, SET: r.SetName, CROP: {Value: r.Crop}, Packets: IfError(Value(r.Packets), 0), Net_Weight: r.PesoNeto, SHIP_TO_LOCATION: varReqPais,
+                             'Forcast ID': r.ForcastID, BOA: varUsuario, Prioridad: varReqPrio, VCR: Coalesce(LookUp(colSets, ID = r.SetID).VCR, ""), Field: Coalesce(LookUp(colSets, ID = r.SetID).Field, ""),
+                             PEA: Coalesce(LookUp(colSets, ID = r.SetID).PEA, ""), Season: Coalesce(LookUp(colSets, ID = r.SetID).Season, "")})));
+                If(varReqAct.K = "Envio de semillas",
+                    ForAll(colReqFilas As r,
+                        With({s: LookUp(colSets, ID = r.SetID)},
+                            With({e: Patch('EXPORT-IMPORT', Defaults('EXPORT-IMPORT'),
+                                    {Actividad: "Envio de semillas", Request_ID: r.AsignID, SET: r.SetName, CROP: {Value: r.Crop}, Program: Coalesce(s.Program, ""), TrialIntent: Coalesce(s.TrialIntent, ""),
+                                     OperationType: Coalesce(s.OperationType, ""), VCR: Coalesce(s.VCR, ""), Field: Coalesce(s.Field, ""), Season: Coalesce(s.Season, ""), Rank: Coalesce(s.Rank, ""),
+                                     Greenhouse: Coalesce(s.Greenhouse, ""), Transplantedplants: s.PlantsTransplanted, PACKETS: IfError(Value(r.Packets), 0), Net_Weight: r.PesoNeto,
+                                     BOA: varUsuario, Prioridad: varReqPrio})},
+                                If(!IsBlank(r.Treatment), Patch('EXPORT-IMPORT', e, {Treatment: {Value: r.Treatment}}))))));
+                With({to: Concat(Filter(colCorreos, varReqAct.K in Split(Actividades, ";") && (IsBlank(Cultivos) || CountRows(Filter(colReqFilas, Crop in Split(Cultivos, ";"))) > 0)), Para, ";"),
+                      cc: Concat(Filter(colCorreos, varReqAct.K in Split(Actividades, ";") && (IsBlank(Cultivos) || CountRows(Filter(colReqFilas, Crop in Split(Cultivos, ";"))) > 0)), CC, ";")},
+                    Office365Outlook.SendEmailV2(
+                        Concat(Filter(Split(to & ";" & varUsuarioEmail, ";"), !IsBlank(Trim(Value))), Trim(Value), ";"),
+                        "New request " & varReqNo & " · " & varReqAct.N & " · " & CountRows(colReqFilas) & " set(s)" & If(varReqPrio = "Alta", " · ALTA", ""),
+                        "<div style='font-family:Segoe UI,Arial,sans-serif;color:#12120e;font-size:13px'>" &
+                        "<p><b>" & varUsuario & "</b> created the request <b>" & varReqNo & "</b> (" & varReqAct.K & ", Prioridad " & varReqPrio & ").</p>" &
+                        "<table style='border-collapse:collapse;font-size:12px'><tr style='background:#eaf4e2'>" &
+                        "<th style='padding:6px 10px;border:1px solid #e0dfd6'>Set Name</th><th style='padding:6px 10px;border:1px solid #e0dfd6'>Crop</th><th style='padding:6px 10px;border:1px solid #e0dfd6'>Requested Date</th>" &
+                        "<th style='padding:6px 10px;border:1px solid #e0dfd6'>Detail</th><th style='padding:6px 10px;border:1px solid #e0dfd6'>Comment</th></tr>" &
+                        Concat(colReqFilas As r,
+                            "<tr><td style='padding:6px 10px;border:1px solid #e0dfd6'>" & r.SetName & "</td><td style='padding:6px 10px;border:1px solid #e0dfd6'>" & r.Crop &
+                            "</td><td style='padding:6px 10px;border:1px solid #e0dfd6'>" & Text(r.FechaReq, "[$-es]dd/mm/yyyy") &
+                            "</td><td style='padding:6px 10px;border:1px solid #e0dfd6'>" & Concat(Filter(Table({v: r.RequestType}, {v: If(IsBlank(r.ForcastID), "", "Forcast " & r.ForcastID)}, {v: If(IsBlank(r.Plates), "", r.Plates & " plates")}, {v: If(IsBlank(r.Packets), "", r.Packets & " packets")}, {v: If(IsBlank(r.PesoNeto), "", r.PesoNeto & " kg")}, {v: If(IsBlank(r.AsignID), "", "Asig " & r.AsignID)}, {v: If(IsBlank(r.SourceSets), "", "SRC " & r.SourceSets)}), !IsBlank(v)), v, " · ") &
+                            "</td><td style='padding:6px 10px;border:1px solid #e0dfd6'>" & r.Comentario & "</td></tr>") &
+                        "</table><p style='font-size:11px;color:#84837a'>Breeding Pipeline · automatic message</p></div>",
+                        {Cc: Concat(Filter(Split(cc, ";"), !IsBlank(Trim(Value))), Trim(Value), ";"), Importance: If(varReqPrio = "Alta", "High", "Normal")}));
+                Notify(varReqNo & " saved · " & CountRows(colReqGuardadas) & " row(s) · email sent", NotificationType.Success);
+                Clear(colSumSel); Clear(colReqPre);
+                Set(varAdjTodos, true); Set(varAdjId, First(colReqGuardadas).ID);
+                Set(varReqPaso, 5),
+                Notify("Not saved: " & FirstError.Message, NotificationType.Error)))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnReqGuardar"
+      Width: =1
+      X: =22
+      Y: =0
+- btnReqPick:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =With({v: First(colPickSel).V},
+            Switch(varPickCtx,
+                "REQ:crop", Set(varReqCrop, v); Select(btnReqFiltrar),
+                "REQ:rtall", UpdateIf(colReqFilas, true, {RequestType: v}),
+                "REQ:rt", Patch(colReqFilas, LookUp(colReqFilas, Fila = varReqFila), {RequestType: v}),
+                "REQ:asigall", UpdateIf(colReqFilas, true, {AsignID: v}),
+                "REQ:asig", Patch(colReqFilas, LookUp(colReqFilas, Fila = varReqFila), {AsignID: v}),
+                "REQ:trtall", UpdateIf(colReqFilas, true, {Treatment: v}),
+                "REQ:trt", Patch(colReqFilas, LookUp(colReqFilas, Fila = varReqFila), {Treatment: v})))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnReqPick"
+      Width: =1
+      X: =23
+      Y: =0
+- btnMisSolCargar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =ClearCollect(colMisSol, FirstN(SortByColumns(Filter(SOLICITUDESPA1, BOAEmail = varUsuarioEmail), "ID", SortOrder.Descending), 300));
+        ClearCollect(colMisNo, ForAll(Distinct(colMisSol, Coalesce(NoSolicitud, "(no number) " & Text(FechaSolicitud, "[$-es]dd/mm/yyyy"))) As d,
+            With({g: Filter(colMisSol, Coalesce(NoSolicitud, "(no number) " & Text(FechaSolicitud, "[$-es]dd/mm/yyyy")) = d.Value)},
+                {No: d.Value, Fecha: First(g).FechaSolicitud, Act: First(g).Actividad, Prio: First(g).Prioridad, N: CountRows(g),
+                 Filas: ForAll(g As x, {SetName: x.SetName, Fecha: x.'Requested Date', Tipo: Coalesce(x.RequestTypes, ""), Estatus: x.Estatus})})))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnMisSolCargar"
+      Width: =1
+      X: =24
+      Y: =0
+- btnGsrCargar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =ClearCollect(colGsrLista, ForAll(FirstN(SortByColumns('Global Shipping Requests', "ID", SortOrder.Descending), 150) As g,
+            {ID: Text(g.ID), Loc: g.SHIP_TO_LOCATION, Pais: g.SHIP_TO_COUNTRY.Value, Tipo: g.TYPE_OF_SHIPMENT.Value, Prog: g.SHIPMENT_PROGRESS.Value, Fecha: g.REQUESTED_SHIP_DATE}))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnGsrCargar"
+      Width: =1
+      X: =25
+      Y: =0
